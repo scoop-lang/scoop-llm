@@ -7,6 +7,7 @@ public class SearchLocation public constructor(
     public val city: String? = None,
     public val timezone: String? = None
 ) {
+    @GenerateWith("scoop.codec", ["ValueEncoder<SearchLocation>", "ValueDecoder<SearchLocation>"])
     public companion object : ValueEncoder<SearchLocation>, ValueDecoder<SearchLocation>
 }
 
@@ -17,6 +18,10 @@ public class WebSearchOptions public constructor(
     public val location: SearchLocation? = None,
     public val includeSources: Boolean? = None
 ) {
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<WebSearchOptions>", "ValueDecoder<WebSearchOptions>"]
+    )
     public companion object : ValueEncoder<WebSearchOptions>, ValueDecoder<WebSearchOptions>
 }
 
@@ -25,5 +30,6 @@ public enum ServerTool {
     WebSearch(val options: WebSearchOptions = WebSearchOptions()),
     Native(val tool: NativeToolDefinition)
 
+    @GenerateWith("scoop.codec", ["ValueEncoder<ServerTool>", "ValueDecoder<ServerTool>"])
     public companion object : ValueEncoder<ServerTool>, ValueDecoder<ServerTool>
 }

@@ -12,13 +12,19 @@ internal fun readLlmHttpTiming(metrics: HttpAttemptMetrics?, origin: TimeMark): 
         connect = readLlmHttpPhase(actual.connect, origin),
         proxyTls = readLlmHttpPhase(actual.proxyTls, origin),
         proxyHandshake = readLlmHttpPhase(actual.proxyHandshake, origin),
-        originTls = readLlmHttpPhase(actual.originTls, origin))
+        originTls = readLlmHttpPhase(actual.originTls, origin)
+    )
 }
 
 private fun readLlmHttpPhase(phase: HttpPhaseTiming?, origin: TimeMark): LlmPhaseTiming? {
     val actual = phase ?: return None
-    return Some(LlmPhaseTiming(actual.startedAt - origin, when (actual.finishedAt) {
-        case Some(end) -> Some(end - origin)
-        case None -> None
-    }))
+    return Some(
+        LlmPhaseTiming(
+            actual.startedAt - origin,
+            when (actual.finishedAt) {
+                case Some(val end) -> Some(end - origin)
+                case None -> None
+            }
+        )
+    )
 }

@@ -8,6 +8,7 @@ internal class GenerateContentResponseBody public constructor(
     public val modelVersion: String? = None,
     public val usageMetadata: JsonValue? = None
 ) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<GenerateContentResponseBody>"])
     public companion object : ValueDecoder<GenerateContentResponseBody>
 }
 
@@ -18,20 +19,33 @@ internal class GenerateContentCandidateBody public constructor(
     public val groundingMetadata: JsonValue? = None,
     public val citationMetadata: JsonValue? = None
 ) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<GenerateContentCandidateBody>"])
     public companion object : ValueDecoder<GenerateContentCandidateBody>
 }
 
-internal class GenerateContentContent public constructor(public val parts: Array<JsonValue>? = None, public val role: String? = None) {
+internal class GenerateContentContent public constructor(
+    public val parts: Array<JsonValue>? = None,
+    public val role: String? = None
+) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<GenerateContentContent>"])
     public companion object : ValueDecoder<GenerateContentContent>
 }
 
-internal class GenerateContentPartHeader public constructor(public val thought: Boolean? = None, public val thoughtSignature: String? = None) {
+internal class GenerateContentPartHeader public constructor(
+    public val thought: Boolean? = None,
+    public val thoughtSignature: String? = None
+) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<GenerateContentPartHeader>"])
     public companion object : ValueDecoder<GenerateContentPartHeader>
 }
 
-internal fun <T> decodeGenerateContentValue(value: JsonValue, path: String): T where T.Companion : ValueDecoder<T> {
-    try { return Json.decodeFromValue<T>(value) }
-    catch (error: DecodingException) { throw DecodingException(path + error.path, error.message ?: "invalid generateContent field") }
+internal fun <T> decodeGenerateContentValue(value: JsonValue, path: String): T
+    where T.Companion : ValueDecoder<T> {
+    try {
+        return Json.decodeFromValue<T>(value)
+    } catch (error: DecodingException) {
+        throw DecodingException(path + error.path, error.message ?: "invalid generateContent field")
+    }
 }
 
 internal fun generateContentId(value: String?): String? = if (value == Some("")) None else value

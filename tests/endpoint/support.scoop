@@ -5,7 +5,10 @@ import scoop.llm.client.*
 
 internal class EndpointTestTokens {
     var count: Long = 0L
-    fun next(prefix: String): String { count += 1L; return prefix + count.toString() }
+    fun next(prefix: String): String {
+        count += 1L;
+        return prefix + count.toString()
+    }
 }
 
 internal class EndpointRecordingAuth(val wrapped: LlmAuth) : LlmAuth {

@@ -17,10 +17,15 @@ public interface ConverseDialect {
 public class BedrockConverseDialect public constructor() : ConverseDialect {
     public override fun modelCatalog(): LlmModelCatalog? = Some(BedrockModelCatalog(id))
     public override val id: DialectId = DialectId(ApiProtocolId("converse"), "bedrock-converse")
-    public override fun encodeOptions(request: LlmRequest): JsonValue = encodeConverseOptions(request)
+    public override fun encodeOptions(request: LlmRequest): JsonValue = encodeConverseOptions(
+        request
+    )
     public override fun readUsage(value: JsonValue): TokenUsage = readConverseUsage(value)
-    public override fun decodeError(status: UInt, body: Array<Byte>, truncated: Boolean): LlmServiceException =
-        decodeConverseError(id, status, body, truncated)
+    public override fun decodeError(
+        status: UInt,
+        body: Array<Byte>,
+        truncated: Boolean
+    ): LlmServiceException = decodeConverseError(id, status, body, truncated)
     public override fun webSearchToolName(): String? = Some("nova_grounding")
     public override fun serverToolKind(name: String): ServerToolKind = when (name) {
         case "nova_grounding" -> WebSearch

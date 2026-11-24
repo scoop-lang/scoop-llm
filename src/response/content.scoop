@@ -5,11 +5,13 @@ import scoop.json.JsonValue
 /** Model completion differs from successful transport completion. */
 public enum LlmCompletion {
     Complete, Incomplete, Refused, Failed
+    @GenerateWith("scoop.codec", ["ValueEncoder<LlmCompletion>", "ValueDecoder<LlmCompletion>"])
     public companion object : ValueEncoder<LlmCompletion>, ValueDecoder<LlmCompletion>
 }
 
 public enum LlmFinishReason {
     Stop, Length, ToolCalls, ContentFilter, Refusal, Pause, Other(String), Unknown
+    @GenerateWith("scoop.codec", ["ValueEncoder<LlmFinishReason>", "ValueDecoder<LlmFinishReason>"])
     public companion object : ValueEncoder<LlmFinishReason>, ValueDecoder<LlmFinishReason>
 }
 
@@ -20,6 +22,7 @@ public enum OutputPart {
     Media(val kind: OutputMediaKind, val source: MediaSource),
     Native(val dialect: DialectId, val value: JsonValue)
 
+    @GenerateWith("scoop.codec", ["ValueEncoder<OutputPart>", "ValueDecoder<OutputPart>"])
     public companion object : ValueEncoder<OutputPart>, ValueDecoder<OutputPart>
 }
 
@@ -31,5 +34,6 @@ public enum LlmOutputItem {
     ServerToolActivity(val activity: scoop.llm.client.ServerToolActivity),
     Native(val dialect: DialectId, val value: JsonValue)
 
+    @GenerateWith("scoop.codec", ["ValueEncoder<LlmOutputItem>", "ValueDecoder<LlmOutputItem>"])
     public companion object : ValueEncoder<LlmOutputItem>, ValueDecoder<LlmOutputItem>
 }

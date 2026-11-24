@@ -1,6 +1,6 @@
 # ConverseStream 扩展规范
 
-本规范补充 [LLM client 第 26 节](SCOOP-LLM-CLIENT-SPEC.md#26-conversestream)。ConverseProtocol 使用既有 [AWS EventStream decoder/source](SCOOP-HTTP-EVENTSTREAM-SPEC.md)，通过相同的 client.openStream／withStream 入口运行，不增加独立的简易 client。
+本规范补充 [LLM client 第 26 节](SCOOP-LLM-CLIENT-SPEC.md#26-conversestream)。ConverseProtocol 使用既有 [AWS EventStream decoder/source](https://github.com/scoop-lang/scoop/blob/main/docs/specs/SCOOP-HTTP-EVENTSTREAM-SPEC.md)，通过相同的 client.openStream／withStream 入口运行，不增加独立的简易 client。
 
 ## 1. 传输与结束
 

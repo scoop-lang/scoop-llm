@@ -1,0 +1,51 @@
+package scoop.llm.client.tests.client
+
+import scoop.asyncio.*
+import scoop.http.client.HttpClient
+import scoop.llm.client.*
+import scoop.test.*
+
+@Test
+private class LlmOpeningTest {
+    @Test
+    fun `opening waits for the queued owner and closing preserves borrowed HTTP`() {
+        val loop = eventLoop()
+        loop
+            .run suspend {
+                val scope = this
+                HttpClient
+                    .open(scope)
+                    .useAsync suspend { http ->
+                        val client = LlmClient.open(scope, Some(http))
+                        assertFalse(client.isClosed)
+                        client.close()
+                        assertTrue(client.isClosed)
+                        assertFalse(http.isClosed)
+                    }
+            }
+    }
+
+    @Test
+    fun `cancellation queued before owner startup finishes opening without closing borrowed HTTP`() {
+        val loop = eventLoop()
+        loop
+            .run suspend {
+                val scope = this
+                HttpClient
+                    .open(scope)
+                    .useAsync suspend { http ->
+                        expectLlmFailure<CancellationException> suspend {
+                            coroutineScope suspend {
+                                val owner = this
+                                owner.launch { owner.job.cancel() }
+                                LlmClient.open(owner, Some(http)).useAsync suspend { _ -> Unit }
+                            }
+                        }
+                        assertFalse(http.isClosed)
+                        LlmClient
+                            .open(scope, Some(http))
+                            .useAsync suspend { client -> assertFalse(client.isClosed) }
+                    }
+            }
+    }
+}

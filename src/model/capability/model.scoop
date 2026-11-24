@@ -1,5 +1,7 @@
 package scoop.llm.client
 
+import scoop.map
+
 /** A model's independent bounds. Missing bounds are not derived from other fields. */
 public class ModelLimits public constructor(
     public val contextWindowTokens: ULong? = None,
@@ -7,6 +9,7 @@ public class ModelLimits public constructor(
     public val maxOutputTokens: ULong? = None,
     public val maxCandidates: ULong? = None
 ) {
+    @GenerateWith("scoop.codec", ["ValueEncoder<ModelLimits>", "ValueDecoder<ModelLimits>"])
     public companion object : ValueEncoder<ModelLimits>, ValueDecoder<ModelLimits>
 }
 
@@ -33,8 +36,107 @@ public class ModelCapabilities public constructor(
     public val serverTokenCount: Capability<Unit> = Unknown,
     public val serverCompaction: Capability<Unit> = Unknown
 ) {
-    public fun forClientNativeTool(dialect: DialectId, kind: String, version: String? = None): Capability<NativeToolConfigurationCapabilities> =
-        nativeToolCapability(clientNativeTools, dialect, kind, version)
+    public fun forClientNativeTool(
+        dialect: DialectId,
+        kind: String,
+        version: String? = None
+    ): Capability<NativeToolConfigurationCapabilities> = nativeToolCapability(
+        clientNativeTools,
+        dialect,
+        kind,
+        version
+    )
 
-    public companion object : ValueEncoder<ModelCapabilities>, ValueDecoder<ModelCapabilities>
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<ModelCapabilities>"]
+    )
+    public companion object : ValueEncoder<ModelCapabilities>, ValueDecoder<ModelCapabilities> {
+        public override fun decode(decoder: Decoder): ModelCapabilities {
+            val fields = decoder.keyed()
+            val input = fields.optional("input").map { InputCapabilities.Companion.decode(it) } ?:
+                InputCapabilities()
+            val output = fields
+                .optional("output")
+                .map { OutputCapabilities.Companion.decode(it) } ?:
+                OutputCapabilities()
+            val streaming = fields
+                .optional("streaming")
+                .map { Capability<Unit>.Companion.decode(it) } ?:
+                Capability<Unit>.Unknown
+            val realtime = fields
+                .optional("realtime")
+                .map { Capability<Unit>.Companion.decode(it) } ?:
+                Capability<Unit>.Unknown
+            val functionTools = fields
+                .optional("functionTools")
+                .map { Capability<Unit>.Companion.decode(it) } ?:
+                Capability<Unit>.Unknown
+            val customTools = fields
+                .optional("customTools")
+                .map { Capability<Unit>.Companion.decode(it) } ?:
+                Capability<Unit>.Unknown
+            val parallelToolCalls = fields
+                .optional("parallelToolCalls")
+                .map { Capability<Unit>.Companion.decode(it) } ?:
+                Capability<Unit>.Unknown
+            val toolChoice = fields
+                .optional("toolChoice")
+                .map { ToolChoiceCapabilities.Companion.decode(it) } ?:
+                ToolChoiceCapabilities()
+            val sampling = fields
+                .optional("sampling")
+                .map { SamplingCapabilities.Companion.decode(it) } ?:
+                SamplingCapabilities()
+            val structuredOutput = fields
+                .optional("structuredOutput")
+                .map { StructuredOutputCapabilities.Companion.decode(it) } ?:
+                StructuredOutputCapabilities()
+            val reasoning = fields
+                .optional("reasoning")
+                .map { ReasoningCapabilities.Companion.decode(it) } ?:
+                ReasoningCapabilities()
+            val multipleCandidates = fields
+                .optional("multipleCandidates")
+                .map { Capability<Unit>.Companion.decode(it) } ?:
+                Capability<Unit>.Unknown
+            val continuation = fields
+                .optional("continuation")
+                .map { Capability<Unit>.Companion.decode(it) } ?:
+                Capability<Unit>.Unknown
+            val background = fields
+                .optional("background")
+                .map { Capability<Unit>.Companion.decode(it) } ?:
+                Capability<Unit>.Unknown
+            val limits = fields.optional("limits").map { ModelLimits.Companion.decode(it) } ?:
+                ModelLimits()
+            val clientNativeTools = fields
+                .optional("clientNativeTools")
+                .map { Capability<NativeToolCapabilities>.Companion.decode(it) } ?:
+                Capability<NativeToolCapabilities>.Unknown
+            val serverTools = fields
+                .optional("serverTools")
+                .map { ServerToolCapabilities.Companion.decode(it) } ?:
+                ServerToolCapabilities()
+            val mixedTools = fields
+                .optional("mixedTools")
+                .map { MixedToolCapabilities.Companion.decode(it) } ?:
+                MixedToolCapabilities()
+            val serverTokenCount = fields
+                .optional("serverTokenCount")
+                .map { Capability<Unit>.Companion.decode(it) } ?:
+                Capability<Unit>.Unknown
+            val serverCompaction = fields
+                .optional("serverCompaction")
+                .map { Capability<Unit>.Companion.decode(it) } ?:
+                Capability<Unit>.Unknown
+            fields.end()
+            return ModelCapabilities(
+                input, output, streaming, realtime, functionTools, customTools,
+                parallelToolCalls, toolChoice, sampling, structuredOutput, reasoning,
+                multipleCandidates, continuation, background, limits, clientNativeTools,
+                serverTools, mixedTools, serverTokenCount, serverCompaction
+            )
+        }
+    }
 }

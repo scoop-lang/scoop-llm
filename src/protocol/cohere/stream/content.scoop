@@ -8,8 +8,13 @@ internal enum CohereStreamSlot {
     Tool(val call: CohereStreamTool)
 }
 
-internal class CohereStreamContent public constructor(public val kind: String, public val location: LlmItemLocation,
-    public val partIndex: Long, private val retain: Boolean, raw: JsonValue) {
+internal class CohereStreamContent public constructor(
+    public val kind: String,
+    public val location: LlmItemLocation,
+    public val partIndex: Long,
+    private val retain: Boolean,
+    raw: JsonValue
+) {
     public var wire: JsonValue? = if (retain) Some(raw) else None
     public var stopped: Boolean = false
     public var value: String = ""
@@ -19,7 +24,9 @@ internal class CohereStreamContent public constructor(public val kind: String, p
     public fun append(fragment: String, batch: LlmStreamBatch) {
         if (retain) text.append(fragment)
         val delta = LlmTextDelta(location, fragment, partIndex)
-        batch.events.add(if (kind == "text") LlmEvent.TextDelta(delta) else LlmEvent.ReasoningDelta(delta))
+        batch
+            .events
+            .add(if (kind == "text") LlmEvent.TextDelta(delta) else LlmEvent.ReasoningDelta(delta))
         batch.observe(fragment, kind == "text")
     }
 
@@ -37,31 +44,57 @@ internal class CohereStreamContent public constructor(public val kind: String, p
     public fun part(): OutputPart = OutputPart.Text(value, citations.toArray())
 }
 
-internal fun startCohereStreamContent(state: CohereStreamDecoder, raw: JsonValue, batch: LlmStreamBatch) {
+internal fun startCohereStreamContent(
+    state: CohereStreamDecoder,
+    raw: JsonValue,
+    batch: LlmStreamBatch
+) {
     val index = cohereStreamIndex(raw)
-    if (index != state.contents.size) throw DecodingException("/index", "content indices must start at zero and increase by one")
-    val (value, _) = cohereStreamMember(state, raw, "content", batch)
+    if (index != state.contents.size)
+        throw DecodingException("/index", "content indices must start at zero and increase by one")
+    val(value, _) = cohereStreamMember(state, raw, "content", batch)
     val path = "/delta/message/content"
     cohereStreamObject(value, path)
     val type = cohereStreamString(value, "type", path)
     if (type != None) cohereNonempty(type!!, path + "/type") else state.historyAvailable = false
-    val kind = if (type == Some("text")) "text" else if (type == Some("thinking")) "thinking" else ""
+    val kind = if (type == Some("text"))
+        "text"
+    else if (type == Some("thinking")) "thinking" else ""
     var parts: ArrayList<CohereStreamContent>? = None
-    if (kind == "text" && state.slots.size != 0L) when (state.slots[state.slots.size - 1L]) {
-        case Text(previous) -> parts = Some(previous)
-        else -> {}
-    }
+    if (kind == "text" && state.slots.size != 0L)
+        when (state.slots[state.slots.size - 1L]) {
+            case Text(val previous) -> parts = Some(previous)
+            else -> {}
+        }
     val itemIndex = if (llmPresent(parts)) state.slots.size - 1L else state.slots.size
-    val block = CohereStreamContent(kind, LlmItemLocation(0L, itemIndex), if (llmPresent(parts)) parts!!.size else 0L, state.retain, value)
+    val block = CohereStreamContent(
+        kind,
+        LlmItemLocation(0L, itemIndex),
+        if (llmPresent(parts)) parts!!.size else 0L,
+        state.retain,
+        value
+    )
     state.contents.add(block)
     if (kind == "text") {
-        if (!llmPresent(parts)) { parts = Some(ArrayList<CohereStreamContent>()); state.slots.add(CohereStreamSlot.Text(parts!!)) }
+        if (!llmPresent(parts)) {
+            parts = Some(ArrayList<CohereStreamContent>());
+            state.slots.add(CohereStreamSlot.Text(parts!!))
+        }
         parts!!.add(block)
-    } else state.slots.add(CohereStreamSlot.Content(block))
-    if (kind == "") { batch.native("cohere.content", value, Some(block.location), false); batch.hasOutput = true; return }
+    } else
+        state.slots.add(CohereStreamSlot.Content(block))
+    if (kind == "") {
+        batch.native("cohere.content", value, Some(block.location), false);
+        batch.hasOutput = true;
+        return
+    }
     val other = if (kind == "text") "thinking" else "text"
-    if (cohereStreamString(value, other, path) != None) throw DecodingException(path + "/" + other, "content field disagrees with its type")
-    when (cohereStreamString(value, kind, path)) { case Some(text) -> block.append(text, batch); case None -> {} }
+    if (cohereStreamString(value, other, path) != None)
+        throw DecodingException(path + "/" + other, "content field disagrees with its type")
+    when (cohereStreamString(value, kind, path)) {
+        case Some(val text) -> block.append(text, batch);
+        case None -> {}
+    }
     val extra = llmStreamUnknown(value, ["type", kind])
     if (extra.size != 0L) batch.native("cohere.content.fields", extra, Some(block.location), false)
 }
@@ -74,21 +107,39 @@ internal fun cohereStreamContent(state: CohereStreamDecoder, raw: JsonValue): Co
     return block
 }
 
-internal fun updateCohereStreamContent(state: CohereStreamDecoder, raw: JsonValue, batch: LlmStreamBatch) {
+internal fun updateCohereStreamContent(
+    state: CohereStreamDecoder,
+    raw: JsonValue,
+    batch: LlmStreamBatch
+) {
     val block = cohereStreamContent(state, raw)
-    val (value, _) = cohereStreamMember(state, raw, "content", batch)
+    val(value, _) = cohereStreamMember(state, raw, "content", batch)
     val path = "/delta/message/content"
     cohereStreamObject(value, path)
-    if (block.kind == "") { batch.native("cohere.content.delta", value, Some(block.location)); state.historyAvailable = false; return }
+    if (block.kind == "") {
+        batch.native("cohere.content.delta", value, Some(block.location));
+        state.historyAvailable = false;
+        return
+    }
     val other = if (block.kind == "text") "thinking" else "text"
-    if (cohereStreamString(value, other, path) != None) throw DecodingException(path + "/" + other, "content delta disagrees with its type")
-    when (cohereStreamString(value, block.kind, path)) { case Some(text) -> block.append(text, batch); case None -> {} }
+    if (cohereStreamString(value, other, path) != None)
+        throw DecodingException(path + "/" + other, "content delta disagrees with its type")
+    when (cohereStreamString(value, block.kind, path)) {
+        case Some(val text) -> block.append(text, batch);
+        case None -> {}
+    }
     cohereStreamExtra(state, batch, value, [block.kind], "cohere.content.delta.fields")
 }
 
 internal fun cohereStreamPlan(state: CohereStreamDecoder): CohereStreamContent {
     if (llmPresent(state.plan)) return state.plan!!
-    val block = CohereStreamContent("plan", LlmItemLocation(0L, state.slots.size), 0L, state.retain, JsonObjectBuilder().build())
+    val block = CohereStreamContent(
+        "plan",
+        LlmItemLocation(0L, state.slots.size),
+        0L,
+        state.retain,
+        jsonObject()
+    )
     state.plan = Some(block)
     state.planPresent = true
     state.slots.add(CohereStreamSlot.Content(block))

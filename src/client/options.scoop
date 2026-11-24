@@ -11,7 +11,8 @@ public class LlmTimeouts public constructor(
 ) {
     init {
         for (value in [total, responseHeaders, readIdle, writeIdle])
-            if (value != None && value!! < Duration.ZERO) throw IllegalArgumentException(Some("negative LLM timeout"))
+            if (value != None && value!! < Duration.ZERO)
+                throw IllegalArgumentException(Some("negative LLM timeout"))
     }
 }
 
@@ -22,7 +23,15 @@ public class LlmRetryOptions public constructor(
     public val maxDelay: Duration = Duration.seconds(30L)
 ) {
     init {
-        if (maxRetries < 0L || maxRetries == Long.MAX_VALUE || initialDelay < Duration.ZERO || maxDelay < initialDelay)
+        if (maxRetries <
+            0L ||
+            maxRetries ==
+            Long.MAX_VALUE ||
+            initialDelay <
+            Duration.ZERO ||
+            maxDelay <
+            initialDelay
+        )
             throw IllegalArgumentException(Some("invalid LLM retry settings"))
     }
 }
@@ -42,5 +51,7 @@ public class LlmCallOptions public constructor(
 
 public class LlmClientClosedException public constructor() : Exception(Some("LLM client is closed"))
 
-public class LlmTimeoutException internal constructor(public val limit: Duration, public val elapsed: Duration)
-    : Exception(Some("LLM total timeout"))
+public class LlmTimeoutException internal constructor(
+    public val limit: Duration,
+    public val elapsed: Duration
+) : Exception(Some("LLM total timeout"))

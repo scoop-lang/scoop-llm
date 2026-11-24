@@ -7,7 +7,11 @@ import scoop.test.*
 private class CapabilityStateTest {
     @Test
     fun `three states and their details survive ordinary enum serialization`() {
-        val values: Array<Capability<Long>> = [Unknown, Unsupported("deployment disabled"), Supported(9007199254740993L)]
+        val values: Array<Capability<Long>> = [
+            Unknown,
+            Unsupported("deployment disabled"),
+            Supported(9007199254740993L)
+        ]
         val restored = Json.decodeFromString<Array<Capability<Long>>>(Json.encodeToString(values))
         assertTrue(isUnknownCapability(restored[0L]))
         assertEquals("deployment disabled", unsupportedReason(restored[1L]))
@@ -40,12 +44,22 @@ private class CapabilityStateTest {
             streaming = Supported(Unit),
             realtime = Unsupported("use a different protocol"),
             functionTools = Supported(Unit),
-            toolChoice = ToolChoiceCapabilities(auto = Supported(Unit), specific = Unsupported("unsupported selection")),
-            sampling = SamplingCapabilities(temperature = Unsupported("reasoning mode"), topP = Supported(Unit)),
-            structuredOutput = StructuredOutputCapabilities(jsonSchema = Supported(JsonSchemaCapabilities(
-                dialect = Some("https://json-schema.org/draft/2020-12/schema"),
-                supportedKeywords = Some(["type", "properties", "required"])
-            ))),
+            toolChoice = ToolChoiceCapabilities(
+                auto = Supported(Unit),
+                specific = Unsupported("unsupported selection")
+            ),
+            sampling = SamplingCapabilities(
+                temperature = Unsupported("reasoning mode"),
+                topP = Supported(Unit)
+            ),
+            structuredOutput = StructuredOutputCapabilities(
+                jsonSchema = Supported(
+                    JsonSchemaCapabilities(
+                        dialect = Some("https://json-schema.org/draft/2020-12/schema"),
+                        supportedKeywords = Some(["type", "properties", "required"])
+                    )
+                )
+            ),
             reasoning = ReasoningCapabilities(effort = Supported(Unit)),
             limits = ModelLimits(maxInputTokens = Some(32768UL), maxCandidates = Some(1UL))
         )
@@ -75,8 +89,27 @@ private class CapabilityStateTest {
     @Test
     fun `unknown schema vocabulary differs from a known empty one`() {
         val unknown = Json.decodeFromString<JsonSchemaCapabilities>("{}")
-        assertTrue(when (unknown.supportedKeywords) { case None -> true; else -> false })
+        assertTrue(
+            when (unknown.supportedKeywords) {
+                case None -> true;
+                else -> false
+            }
+        )
         val empty = Json.decodeFromString<JsonSchemaCapabilities>("{\"supportedKeywords\":[]}")
         assertEquals(0L, (empty.supportedKeywords ?: fail()).size)
+    }
+
+    @Test
+    fun `model decoding distinguishes omitted capabilities from explicit null`() {
+        val omitted = Json.decodeFromString<ModelCapabilities>("{}")
+        assertTrue(isUnknownCapability(omitted.serverTokenCount))
+        assertTrue(isUnknownCapability(omitted.serverCompaction))
+        for (field in ["input", "streaming", "serverTokenCount"]) {
+            val error = assertFailsWith<DecodingException> {
+                Json.decodeFromString<ModelCapabilities>("{\"" + field + "\":null}");
+                Unit
+            }
+            assertEquals("/" + field, error.path)
+        }
     }
 }

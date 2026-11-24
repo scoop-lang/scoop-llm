@@ -2,9 +2,15 @@ package scoop.llm.client
 
 import scoop.platform.concurrent.Mutex
 
-internal enum LlmStreamReader { Raw, Text }
+internal enum LlmStreamReader {
+    Raw, Text
+}
 
-internal class LlmStreamState(val call: LlmCallState, val retention: StreamRetention, val opening: LlmStreamOpening) : LlmOwnedCall {
+internal class LlmStreamState(
+    val call: LlmCallState,
+    val retention: StreamRetention,
+    val opening: LlmStreamOpening
+) : LlmOwnedCall {
     public override val lifetime: Job get() = call.lifetime
     val lock = Mutex()
     var activeAttempt: LlmAttemptState? = None
@@ -22,21 +28,30 @@ internal class LlmStreamState(val call: LlmCallState, val retention: StreamReten
     var errorDelivered = false
     var finalMetadata: LlmCallMetadata? = None
 
-    fun metadata(): LlmCallMetadata = lock.withLock {
-        when (finalMetadata) { case Some(value) -> return@withLock value; case None -> {} }
-        val attempts = ArrayList<LlmAttemptMetadata>()
-        for (attempt in call.attempts) attempts.add(attempt)
-        when (activeAttempt) { case Some(attempt) -> attempts.add(attempt.snapshot()); case None -> {} }
-        LlmCallMetadata(call.id, call.startedAt, attempts.toArray())
-    }
+    fun metadata(): LlmCallMetadata = lock
+        .withLock {
+            when (finalMetadata) {
+                case Some(val value) -> return@withLock value;
+                case None -> {}
+            }
+            val attempts = ArrayList<LlmAttemptMetadata>()
+            for (attempt in call.attempts)
+                attempts.add(attempt)
+            when (activeAttempt) {
+                case Some(val attempt) -> attempts.add(attempt.snapshot());
+                case None -> {}
+            }
+            LlmCallMetadata(call.id, call.startedAt, attempts.toArray())
+        }
 
     public override fun stop(error: Throwable) {
-        val (finished, waiting) = lock.withLock {
-            closeRequested = true
-            val waiting = wake
-            wake = None;
-            (protocolFinished || closed, waiting)
-        }
+        val(finished, waiting) = lock
+            .withLock {
+                closeRequested = true
+                val waiting = wake
+                wake = None;
+                (protocolFinished || closed, waiting)
+            }
         if (!finished) call.stop(error)
         waiting?.tryResume(Unit)
     }
@@ -47,15 +62,26 @@ internal class LlmStreamState(val call: LlmCallState, val retention: StreamReten
     }
 
     fun deliver(event: LlmEvent?) {
-        val waiting = lock.withLock { val value = pending; pending = None; value }
+        val waiting = lock
+            .withLock {
+                val value = pending;
+                pending = None;
+                value
+            }
         waiting?.resume(event)
     }
 
     suspend fun awaitDemand(): Boolean {
         suspendCancellableCoroutine<Unit> { continuation ->
-            val ready = lock.withLock {
-                if (closeRequested || llmPresent(pending)) true else { wake = Some(continuation); false }
-            }
+            val ready = lock
+                .withLock {
+                    if (closeRequested || llmPresent(pending))
+                        true
+                    else {
+                        wake = Some(continuation);
+                        false
+                    }
+                }
             if (ready) continuation.tryResume(Unit)
         }
         ensureActive()
@@ -63,4 +89,7 @@ internal class LlmStreamState(val call: LlmCallState, val retention: StreamReten
     }
 }
 
-internal fun <T> llmPresent(value: T?): Boolean = when (value) { case Some(_) -> true; case None -> false }
+internal fun <T> llmPresent(value: T?): Boolean = when (value) {
+    case Some(_) -> true;
+    case None -> false
+}

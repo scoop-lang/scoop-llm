@@ -29,12 +29,19 @@ public class LlmResponse public constructor(
     }
 
     public val text: String get() = if (candidates.size == 0L) "" else candidates[0].text
-    public val clientToolCalls: Array<ClientToolCall> get() = if (candidates.size == 0L) [] else candidates[0].clientToolCalls
-    public val serverToolActivities: Array<ServerToolActivity> get() = if (candidates.size == 0L) [] else candidates[0].serverToolActivities
+    public val clientToolCalls: Array<ClientToolCall>
+        get() = if (candidates.size == 0L) [] else candidates[0].clientToolCalls
+    public val serverToolActivities: Array<ServerToolActivity>
+        get() = if (candidates.size == 0L) [] else candidates[0].serverToolActivities
 
     public fun candidate(index: Long): LlmCandidate {
-        for (value in candidates) { if (value.index == index) return value }
-        throw LlmOutputException(MissingCandidate, "response has no candidate with index " + index.toString())
+        for (value in candidates) {
+            if (value.index == index) return value
+        }
+        throw LlmOutputException(
+            MissingCandidate,
+            "response has no candidate with index " + index.toString()
+        )
     }
 
     public fun toInput(candidateIndex: Long? = None): Array<LlmInputItem> {
@@ -43,18 +50,28 @@ public class LlmResponse public constructor(
         return [LlmInputItem.History(history)]
     }
 
-    public fun <T> decodeOutput(codec: ValueDecoder<T>, candidateIndex: Long? = None, itemIndex: Long? = None): T =
-        Json.decodeFromString(structuredOutputText(selectCandidate(this, candidateIndex), itemIndex), codec)
+    public fun <T> decodeOutput(
+        codec: ValueDecoder<T>,
+        candidateIndex: Long? = None,
+        itemIndex: Long? = None
+    ): T = Json
+        .decodeFromString(
+            structuredOutputText(selectCandidate(this, candidateIndex), itemIndex),
+            codec
+        )
 
     public fun <T> decodeOutput(candidateIndex: Long? = None, itemIndex: Long? = None): T
         where T.Companion : ValueDecoder<T> = decodeOutput(T.Companion, candidateIndex, itemIndex)
 
+    @GenerateWith("scoop.codec", ["ValueEncoder<LlmResponse>", "ValueDecoder<LlmResponse>"])
     public companion object : ValueEncoder<LlmResponse>, ValueDecoder<LlmResponse>
 }
 
 internal fun selectCandidate(response: LlmResponse, index: Long?): LlmCandidate {
     if (index != None) return response.candidate(index!!)
-    if (response.candidates.size == 0L) throw LlmOutputException(MissingCandidate, "response has no candidates")
-    if (response.candidates.size != 1L) throw LlmOutputException(AmbiguousCandidate, "select one response candidate explicitly")
+    if (response.candidates.size == 0L)
+        throw LlmOutputException(MissingCandidate, "response has no candidates")
+    if (response.candidates.size != 1L)
+        throw LlmOutputException(AmbiguousCandidate, "select one response candidate explicitly")
     return response.candidates[0]
 }

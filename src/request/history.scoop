@@ -9,7 +9,13 @@ public class ClientToolCallReference public constructor(
     public val id: String? = None,
     public val context: JsonValue? = None
 ) {
-    public companion object : ValueEncoder<ClientToolCallReference>, ValueDecoder<ClientToolCallReference>
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<ClientToolCallReference>", "ValueDecoder<ClientToolCallReference>"]
+    )
+    public companion object :
+        ValueEncoder<ClientToolCallReference>,
+        ValueDecoder<ClientToolCallReference>
 }
 
 /** Ordered native items selected for replay, not an unprojected HTTP response body. */
@@ -18,6 +24,7 @@ public class LlmHistory public constructor(
     public val items: Array<JsonValue>,
     public val context: JsonValue? = None
 ) {
+    @GenerateWith("scoop.codec", ["ValueEncoder<LlmHistory>", "ValueDecoder<LlmHistory>"])
     public companion object : ValueEncoder<LlmHistory>, ValueDecoder<LlmHistory>
 }
 
@@ -27,15 +34,25 @@ public enum LlmRole {
     System,
     Developer
 
+    @GenerateWith("scoop.codec", ["ValueEncoder<LlmRole>", "ValueDecoder<LlmRole>"])
     public companion object : ValueEncoder<LlmRole>, ValueDecoder<LlmRole>
 }
 
 /** New content, explicit application tool results, and immutable protocol history share one input. */
 public enum LlmInputItem {
-    Message(val content: Array<ContentPart>, val role: LlmRole = User, val extensions: Array<DialectExtension> = []),
-    ToolResult(val call: ClientToolCallReference, val content: Array<ContentPart>, val isError: Boolean = false,
-        val extensions: Array<DialectExtension> = []),
+    Message(
+        val content: Array<ContentPart>,
+        val role: LlmRole = User,
+        val extensions: Array<DialectExtension> = []
+    ),
+    ToolResult(
+        val call: ClientToolCallReference,
+        val content: Array<ContentPart>,
+        val isError: Boolean = false,
+        val extensions: Array<DialectExtension> = []
+    ),
     History(val history: LlmHistory)
 
+    @GenerateWith("scoop.codec", ["ValueEncoder<LlmInputItem>", "ValueDecoder<LlmInputItem>"])
     public companion object : ValueEncoder<LlmInputItem>, ValueDecoder<LlmInputItem>
 }

@@ -2,7 +2,12 @@ package scoop.llm.client
 
 import scoop.http.HttpFieldParseException
 
-private class LlmMediaCheck(val kind: InputMediaKind, val format: MediaFormat, val bytes: ULong?, val path: String)
+private class LlmMediaCheck(
+    val kind: InputMediaKind,
+    val format: MediaFormat,
+    val bytes: ULong?,
+    val path: String
+)
 
 internal fun checkModelInput(capabilities: InputCapabilities, request: LlmRequest) {
     val content = ArrayList<(Array<ContentPart>, String)>()
@@ -12,68 +17,116 @@ internal fun checkModelInput(capabilities: InputCapabilities, request: LlmReques
         val path = "/input/" + index.toString() + "/content"
         index += 1L
         when (item) {
-            case Message(parts, _, _) -> content.add((parts, path))
-            case ToolResult(_, parts, _, _) -> content.add((parts, path))
+            case Message(val parts, _, _) -> content.add((parts, path))
+            case ToolResult(_, val parts, _, _) -> content.add((parts, path))
             case History(_) -> continue
         }
     }
     checkModelContentInputs(capabilities, content.toArray())
 }
 
-internal fun checkModelContentInputs(capabilities: InputCapabilities, content: Array<(Array<ContentPart>, String)>) {
+internal fun checkModelContentInputs(
+    capabilities: InputCapabilities,
+    content: Array<(Array<ContentPart>, String)>
+) {
     val media = ArrayList<LlmMediaCheck>()
-    for ((parts, path) in content) collectModelInput(capabilities, parts, path, media)
+    for ((parts, path) in content)
+        collectModelInput(capabilities, parts, path, media)
     val counts = MutableArray<Long>(6L) { 0L }
-    for (item in media) { val slot = mediaKindSlot(item.kind); counts[slot] = counts[slot] + 1L }
+    for (item in media) {
+        val slot = mediaKindSlot(item.kind);
+        counts[slot] = counts[slot] + 1L
+    }
     for (item in media) {
         val support = capabilities.forMedia(item.kind, item.format)
         val limits = when (support) {
-            case Supported(value) -> value
-            case Unsupported(reason) -> throw LlmRequestException(item.path, reason)
+            case Supported(val value) -> value
+            case Unsupported(val reason) -> throw LlmRequestException(item.path, reason)
             case Unknown -> continue
         }
         checkMediaLimits(item, counts[mediaKindSlot(item.kind)], limits)
     }
 }
 
-private fun collectModelInput(capabilities: InputCapabilities, content: Array<ContentPart>, path: String, media: ArrayList<LlmMediaCheck>) {
+private fun collectModelInput(
+    capabilities: InputCapabilities,
+    content: Array<ContentPart>,
+    path: String,
+    media: ArrayList<LlmMediaCheck>
+) {
     var index = 0L
     for (part in content) {
         val partPath = path + "/" + index.toString()
         index += 1L
         when (part) {
             case Text(_, _) -> requireModelCapability(capabilities.text, partPath)
-            case Image(source, _) -> media.add(modelMediaCheck(Image, source, partPath + "/source"))
-            case Document(source, _, _) -> media.add(modelMediaCheck(Document, source, partPath + "/source"))
-            case Audio(source, _) -> media.add(modelMediaCheck(Audio, source, partPath + "/source"))
-            case Video(source, _) -> media.add(modelMediaCheck(Video, source, partPath + "/source"))
-            case VideoFrames(frames, _) -> {
+            case Image(val source, _) ->
+                media.add(modelMediaCheck(Image, source, partPath + "/source"))
+            case Document(val source, _, _) ->
+                media.add(modelMediaCheck(Document, source, partPath + "/source"))
+            case Audio(val source, _) ->
+                media.add(modelMediaCheck(Audio, source, partPath + "/source"))
+            case Video(val source, _) ->
+                media.add(modelMediaCheck(Video, source, partPath + "/source"))
+
+            case VideoFrames(val frames, _) -> {
                 var frameIndex = 0L
                 for (frame in frames) {
-                    media.add(modelMediaCheck(VideoFrames, frame.source, partPath + "/frames/" + frameIndex.toString() + "/source"))
+                    media
+                        .add(
+                            modelMediaCheck(
+                                VideoFrames,
+                                frame.source,
+                                partPath + "/frames/" + frameIndex.toString() + "/source"
+                            )
+                        )
                     frameIndex += 1L
                 }
             }
+
             case Native(_, _) -> continue
         }
     }
 }
 
-private fun modelMediaCheck(kind: InputMediaKind, source: MediaSource, path: String): LlmMediaCheck {
-    val (mime, form, bytes): (String, MediaForm, ULong?) = when (source) {
-        case Bytes(data, mime) -> (mime, MediaForm.Bytes, Some(data.size.toULong()))
-        case Url(_, mime) -> (mime, MediaForm.Url, None)
-        case FileReference(_, mime) -> (mime, MediaForm.FileReference, None)
+private fun modelMediaCheck(
+    kind: InputMediaKind,
+    source: MediaSource,
+    path: String
+): LlmMediaCheck {
+    val(mime, form, bytes): (String, MediaForm, ULong?) = when (source) {
+        case Bytes(val data, val mime) -> (mime, MediaForm.Bytes, Some(data.size.toULong()))
+        case Url(_, val mime) -> (mime, MediaForm.Url, None)
+        case FileReference(_, val mime) -> (mime, MediaForm.FileReference, None)
     }
-    val format = try { MediaFormat(mime, form) }
-        catch (error: HttpFieldParseException) { throw LlmRequestException(path + "/mimeType", error.message ?: "invalid media type") }
-        catch (error: IllegalArgumentException) { throw LlmRequestException(path + "/mimeType", error.message ?: "invalid media type") }
-    val selected = if (kind == InputMediaKind.Document && format.parsed.type == "application" && format.parsed.subtype == "pdf") InputMediaKind.Pdf else kind
+    val format = try {
+        MediaFormat(mime, form)
+    } catch (error: HttpFieldParseException) {
+        throw LlmRequestException(path + "/mimeType", error.message ?: "invalid media type")
+    } catch (error: IllegalArgumentException) {
+        throw LlmRequestException(path + "/mimeType", error.message ?: "invalid media type")
+    }
+    val selected = if (kind ==
+        InputMediaKind.Document &&
+        format.parsed.type ==
+        "application" &&
+        format.parsed.subtype ==
+        "pdf"
+    )
+        InputMediaKind.Pdf
+    else
+        kind
     return LlmMediaCheck(selected, format, bytes, path)
 }
 
 private fun checkMediaLimits(item: LlmMediaCheck, count: Long, limits: MediaLimits) {
-    if (item.bytes != None && limits.maxBytesPerItem != None && item.bytes!! > limits.maxBytesPerItem!!)
+    if (item.bytes !=
+        None &&
+        limits.maxBytesPerItem !=
+        None &&
+        item.bytes!! >
+        limits.maxBytesPerItem!!
+    )
         throw LlmRequestException(item.path, "media bytes exceed the model limit")
     if (limits.maxItemsPerRequest != None && count.toULong() > limits.maxItemsPerRequest!!)
         throw LlmRequestException(item.path, "media item count exceeds the model limit")
@@ -88,11 +141,16 @@ private fun mediaKindSlot(kind: InputMediaKind): Long = when (kind) {
     case Document -> 5L
 }
 
-internal fun checkSingleModelMedia(capabilities: InputCapabilities, kind: InputMediaKind, source: MediaSource, path: String) {
+internal fun checkSingleModelMedia(
+    capabilities: InputCapabilities,
+    kind: InputMediaKind,
+    source: MediaSource,
+    path: String
+) {
     val item = modelMediaCheck(kind, source, path)
     when (capabilities.forMedia(item.kind, item.format)) {
-        case Supported(limits) -> checkMediaLimits(item, 1L, limits)
-        case Unsupported(reason) -> throw LlmRequestException(path, reason)
+        case Supported(val limits) -> checkMediaLimits(item, 1L, limits)
+        case Unsupported(val reason) -> throw LlmRequestException(path, reason)
         case Unknown -> {}
     }
 }

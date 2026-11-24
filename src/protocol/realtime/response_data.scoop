@@ -4,20 +4,39 @@ import scoop.json.JsonValue
 
 /** One server message; native contains the complete wire object. */
 public class RealtimeMessage public constructor(
-    public val dialect: DialectId, public val type: String, public val eventId: String?,
-    public val event: RealtimeEvent, public val native: JsonValue
+    public val dialect: DialectId,
+    public val type: String,
+    public val eventId: String?,
+    public val event: RealtimeEvent,
+    public val native: JsonValue
 ) {
+    @GenerateWith("scoop.codec", ["ValueEncoder<RealtimeMessage>", "ValueDecoder<RealtimeMessage>"])
     public companion object : ValueEncoder<RealtimeMessage>, ValueDecoder<RealtimeMessage>
 }
 
 public class RealtimeItemPosition public constructor(
-    public val responseId: String, public val itemId: String, public val outputIndex: ULong
+    public val responseId: String,
+    public val itemId: String,
+    public val outputIndex: ULong
 ) {
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<RealtimeItemPosition>", "ValueDecoder<RealtimeItemPosition>"]
+    )
     public companion object : ValueEncoder<RealtimeItemPosition>, ValueDecoder<RealtimeItemPosition>
 }
 
-public class RealtimeContentPosition public constructor(public val item: RealtimeItemPosition, public val contentIndex: ULong) {
-    public companion object : ValueEncoder<RealtimeContentPosition>, ValueDecoder<RealtimeContentPosition>
+public class RealtimeContentPosition public constructor(
+    public val item: RealtimeItemPosition,
+    public val contentIndex: ULong
+) {
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<RealtimeContentPosition>", "ValueDecoder<RealtimeContentPosition>"]
+    )
+    public companion object :
+        ValueEncoder<RealtimeContentPosition>,
+        ValueDecoder<RealtimeContentPosition>
 }
 
 /** Field completion is not response success, playback completion or permission to execute a tool. */
@@ -35,12 +54,27 @@ public enum RealtimeEvent {
     TranscriptDone(val position: RealtimeContentPosition, val text: String),
     AudioDelta(val position: RealtimeContentPosition, val bytes: Array<Byte>),
     AudioDone(val position: RealtimeContentPosition),
-    FunctionArgumentsDelta(val position: RealtimeItemPosition, val callId: String, val delta: String),
-    FunctionArgumentsDone(val position: RealtimeItemPosition, val callId: String, val name: String, val arguments: String),
+    FunctionArgumentsDelta(
+        val position: RealtimeItemPosition,
+        val callId: String,
+        val delta: String
+    ),
+    FunctionArgumentsDone(
+        val position: RealtimeItemPosition,
+        val callId: String,
+        val name: String,
+        val arguments: String
+    ),
     McpArgumentsDelta(val position: RealtimeItemPosition, val delta: String),
     McpArgumentsDone(val position: RealtimeItemPosition, val arguments: String),
     McpActivity(val itemId: String, val status: ServerToolStatus),
-    InputTranscription(val itemId: String, val contentIndex: ULong?, val text: String?, val usage: LlmUsage),
+    InputTranscription(
+        val itemId: String,
+        val contentIndex: ULong?,
+        val text: String?,
+        val usage: LlmUsage
+    ),
     Error(val error: JsonValue), Native(val native: JsonValue)
+    @GenerateWith("scoop.codec", ["ValueEncoder<RealtimeEvent>", "ValueDecoder<RealtimeEvent>"])
     public companion object : ValueEncoder<RealtimeEvent>, ValueDecoder<RealtimeEvent>
 }

@@ -6,15 +6,26 @@ import scoop.url.UrlQuery
 
 /** OpenAI and Anthropic share the file routes and id/data envelope, but not upload options. */
 internal class MultipartFileApi(val dialect: DialectId, val openAi: Boolean) : LlmFileApi {
-    public override fun listUrl(baseUrl: Url, query: UrlQuery): Url =
-        llmModelQueryUrl(baseUrl.toBuilder().appendPathSegment("files").build(), query)
+    public override fun listUrl(baseUrl: Url, query: UrlQuery): Url = llmModelQueryUrl(
+        baseUrl.copy { appendPathSegment("files") },
+        query
+    )
     public override fun retrieveUrl(baseUrl: Url, fileId: String): Url {
-        if (fileId.length == 0L) throw LlmRequestException("/fileId", "file ID must not be empty")
-        return baseUrl.toBuilder().appendPathSegment("files").appendPathSegment(fileId).build()
+        if (fileId.charLength == 0L)
+            throw LlmRequestException("/fileId", "file ID must not be empty")
+        return baseUrl
+            .copy {
+                appendPathSegment("files")
+                appendPathSegment(fileId)
+            }
     }
-    public override fun downloadUrl(baseUrl: Url, fileId: String): Url =
-        retrieveUrl(baseUrl, fileId).toBuilder().appendPathSegment("content").build()
-    public override fun encodeUpload(upload: LlmFileUpload): LlmFileUploadBody = encodeLlmFileUpload(dialect, upload, openAi)
+    public override fun downloadUrl(baseUrl: Url, fileId: String): Url = retrieveUrl(
+        baseUrl,
+        fileId
+    )
+        .copy { appendPathSegment("content") }
+    public override fun encodeUpload(upload: LlmFileUpload): LlmFileUploadBody =
+        encodeLlmFileUpload(dialect, upload, openAi)
     public override fun decodeFile(value: JsonValue): LlmFileInfo = decodeEntry(value, "", value)
     public override fun decodeList(value: JsonValue): LlmFilePage {
         checkObject(value, "", value)
@@ -32,11 +43,18 @@ internal class MultipartFileApi(val dialect: DialectId, val openAi: Boolean) : L
     private fun decodeEntry(value: JsonValue, path: String, native: JsonValue): LlmFileInfo {
         checkObject(value, path, native)
         val id = value["id"]
-        if (!llmPresent(id) || id!!.kind != JsonValueKind.String || id!!.asString().length == 0L)
-            throw LlmProtocolException(dialect, path + "/id", "expected a nonempty file identifier", native)
+        if (!llmPresent(id) || id!!.kind != JsonValueKind.String || id!!.asString().charLength == 0L
+        )
+            throw LlmProtocolException(
+                dialect,
+                path + "/id",
+                "expected a nonempty file identifier",
+                native
+            )
         return LlmFileInfo(dialect, id!!.asString(), Some(LlmFileReference(dialect, id!!)), value)
     }
     private fun checkObject(value: JsonValue, path: String, native: JsonValue) {
-        if (value.kind != JsonValueKind.Object) throw LlmProtocolException(dialect, path, "expected a file response object", native)
+        if (value.kind != JsonValueKind.Object)
+            throw LlmProtocolException(dialect, path, "expected a file response object", native)
     }
 }

@@ -17,7 +17,10 @@ private class NativeToolCapabilityTest {
         assertTrue(isUnknownCapability(model.mixedTools.multipleServerTools))
         val empty = NativeToolConfigurationCapabilities()
         assertTrue(isUnknownCapability(empty.forField("size")))
-        val known = ModelCapabilities(functionTools = Supported(Unit), clientNativeTools = Supported(NativeToolCapabilities()))
+        val known = ModelCapabilities(
+            functionTools = Supported(Unit),
+            clientNativeTools = Supported(NativeToolCapabilities())
+        )
         assertTrue(isUnknownCapability(known.forClientNativeTool(dialect, "shell")))
         assertTrue(isUnknownCapability(known.serverTools.webSearch))
     }
@@ -25,34 +28,84 @@ private class NativeToolCapabilityTest {
     @Test
     fun `native kind version protocol dialect and execution ownership are exact`() {
         val dialect = OpenAiChatDialect().id
-        val table = NativeToolCapabilities([
-            NativeToolCapability(dialect, "shell", Supported(NativeToolConfigurationCapabilities())),
-            NativeToolCapability(dialect, "shell", Unsupported("disabled revision"), Some("v1"))
-        ])
-        val model = ModelCapabilities(clientNativeTools = Supported(table),
-            serverTools = ServerToolCapabilities(nativeTools = Unsupported("server execution disabled")))
+        val table = NativeToolCapabilities(
+            [
+                NativeToolCapability(
+                    dialect,
+                    "shell",
+                    Supported(NativeToolConfigurationCapabilities())
+                ),
+                NativeToolCapability(dialect, "shell", Unsupported("disabled revision"), Some("v1"))
+            ]
+        )
+        val model = ModelCapabilities(
+            clientNativeTools = Supported(table),
+            serverTools = ServerToolCapabilities(
+                nativeTools = Unsupported("server execution disabled")
+            )
+        )
         val restored = Json.decodeFromString<ModelCapabilities>(Json.encodeToString(model))
-        assertEquals(0L, supportedDetails(restored.forClientNativeTool(dialect, "shell")).fields.size)
-        assertEquals("disabled revision", unsupportedReason(restored.forClientNativeTool(dialect, "shell", Some("v1"))))
+        assertEquals(
+            0L,
+            supportedDetails(restored.forClientNativeTool(dialect, "shell")).fields.size
+        )
+        assertEquals(
+            "disabled revision",
+            unsupportedReason(restored.forClientNativeTool(dialect, "shell", Some("v1")))
+        )
         assertTrue(isUnknownCapability(restored.forClientNativeTool(dialect, "shell", Some("v2"))))
         assertTrue(isUnknownCapability(restored.forClientNativeTool(dialect, "shell", Some(""))))
         assertTrue(isUnknownCapability(restored.forClientNativeTool(dialect, "Shell")))
-        assertTrue(isUnknownCapability(restored.forClientNativeTool(DialectId(dialect.protocol, "other"), "shell")))
-        assertTrue(isUnknownCapability(restored.forClientNativeTool(DialectId(ApiProtocolId("other"), dialect.value), "shell")))
-        assertEquals("server execution disabled", unsupportedReason(restored.serverTools.forNativeTool(dialect, "shell")))
+        assertTrue(
+            isUnknownCapability(
+                restored.forClientNativeTool(DialectId(dialect.protocol, "other"), "shell")
+            )
+        )
+        assertTrue(
+            isUnknownCapability(
+                restored
+                    .forClientNativeTool(DialectId(ApiProtocolId("other"), dialect.value), "shell")
+            )
+        )
+        assertEquals(
+            "server execution disabled",
+            unsupportedReason(restored.serverTools.forNativeTool(dialect, "shell"))
+        )
     }
 
     @Test
     fun `native field details and search options survive the nested model codec`() {
         val dialect = OpenAiChatDialect().id
-        val config = NativeToolConfigurationCapabilities([
-            NativeToolFieldCapability("size", Unsupported("fixed")), NativeToolFieldCapability("sources", Supported(Unit))
-        ])
-        val model = ModelCapabilities(serverTools = ServerToolCapabilities(
-            webSearch = Supported(WebSearchCapabilities(allowedDomains = Unsupported("no filter"), includeSources = Supported(Unit),
-                location = Supported(SearchLocationCapabilities(city = Supported(Unit), timezone = Unsupported("no timezone"))))),
-            nativeTools = Supported(NativeToolCapabilities([NativeToolCapability(dialect, "web_search", Supported(config))]))),
-            mixedTools = MixedToolCapabilities(clientAndServer = Unsupported("separate requests"), multipleServerTools = Supported(Unit)))
+        val config = NativeToolConfigurationCapabilities(
+            [
+                NativeToolFieldCapability("size", Unsupported("fixed")),
+                NativeToolFieldCapability("sources", Supported(Unit))
+            ]
+        )
+        val model = ModelCapabilities(
+            serverTools = ServerToolCapabilities(
+                webSearch = Supported(
+                    WebSearchCapabilities(
+                        allowedDomains = Unsupported("no filter"), includeSources = Supported(Unit),
+                        location = Supported(
+                            SearchLocationCapabilities(
+                                city = Supported(Unit),
+                                timezone = Unsupported("no timezone")
+                            )
+                        )
+                    )
+                ),
+                nativeTools = Supported(
+                    NativeToolCapabilities(
+                        [NativeToolCapability(dialect, "web_search", Supported(config))]
+                    )
+                )
+            ),
+            mixedTools = MixedToolCapabilities(
+                clientAndServer = Unsupported("separate requests"),
+                multipleServerTools = Supported(Unit)
+            )
+        )
         val restored = Json.decodeFromString<ModelCapabilities>(Json.encodeToString(model))
         val native = supportedDetails(restored.serverTools.forNativeTool(dialect, "web_search"))
         assertEquals("fixed", unsupportedReason(native.forField("size")))
@@ -73,13 +126,27 @@ private class NativeToolCapabilityTest {
     fun `duplicate native signatures and fields fail both construction and decoding`() {
         val tool = NativeToolCapability(OpenAiChatDialect().id, "web_search", Unknown)
         val field = NativeToolFieldCapability("size", Unknown)
-        assertFailsWith<IllegalArgumentException> { val invalid = NativeToolCapabilities([tool, tool]); Unit }
-        assertFailsWith<IllegalArgumentException> { val invalid = NativeToolConfigurationCapabilities([field, field]); Unit }
         assertFailsWith<IllegalArgumentException> {
-            Json.decodeFromString<NativeToolCapabilities>("{\"tools\":" + Json.encodeToString([tool, tool]) + "}"); Unit
+            val invalid = NativeToolCapabilities([tool, tool]);
+            Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            Json.decodeFromString<NativeToolConfigurationCapabilities>("{\"fields\":" + Json.encodeToString([field, field]) + "}"); Unit
+            val invalid = NativeToolConfigurationCapabilities([field, field]);
+            Unit
+        }
+        assertFailsWith<IllegalArgumentException> {
+            Json
+                .decodeFromString<NativeToolCapabilities>(
+                    "{\"tools\":" + Json.encodeToString([tool, tool]) + "}"
+                );
+            Unit
+        }
+        assertFailsWith<IllegalArgumentException> {
+            Json
+                .decodeFromString<NativeToolConfigurationCapabilities>(
+                    "{\"fields\":" + Json.encodeToString([field, field]) + "}"
+                );
+            Unit
         }
     }
 }

@@ -5,21 +5,34 @@ import scoop.json.*
 import scoop.llm.client.*
 import scoop.test.*
 
-internal val interactionEventFields = [HttpField("Content-Type".toByteArray(), "text/event-stream".toByteArray())]
+internal val interactionEventFields = [
+    HttpField("Content-Type".toByteArray(), "text/event-stream".toByteArray())
+]
 
 internal fun interactionEvent(type: String, fields: String): String {
-    val body = JsonObjectBuilder().add("event_type", JsonValue.fromString(type))
-    for ((name, value) in Json.parse(fields).members()) body.add(name, value)
-    return Json.stringify(body.build())
+    val body = jsonObject {
+        val body = this
+        body.add("event_type", JsonValue.fromString(type))
+
+        for ((name, value) in Json.parse(fields).members())
+            body.add(name, value)
+    }
+    return Json.stringify(body)
 }
 
-internal fun interactionWire(type: String, fields: String): String = "event: " + type +
-    "\ndata: " + interactionEvent(type, fields) + "\n\n"
+internal fun interactionWire(type: String, fields: String): String = "event: " +
+    type +
+    "\ndata: " +
+    interactionEvent(type, fields) +
+    "\n\n"
 
 internal fun interactionNative(update: LlmStreamUpdate): LlmNativeEvent {
     assertFalse(update.hasOutput || update.hasText)
     assertEquals(1L, update.events.size)
-    return when (update.events[0]) { case Native(value) -> value; else -> fail() }
+    return when (update.events[0]) {
+        case Native(val value) -> value;
+        else -> fail()
+    }
 }
 
 internal fun assertInteractionEventTiming(metadata: LlmCallMetadata) {

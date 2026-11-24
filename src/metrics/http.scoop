@@ -4,17 +4,24 @@ import scoop.time.Duration
 
 /** Actual monotonic phase offsets relative to this logical call, without invented wall times. */
 public class LlmPhaseTiming public constructor(
-    public val started: Duration, public val finished: Duration? = None
+    public val started: Duration,
+    public val finished: Duration? = None
 ) {
     init {
-        if (started < Duration.ZERO) throw IllegalArgumentException(Some("phase start offset must not be negative"))
+        if (started < Duration.ZERO)
+            throw IllegalArgumentException(Some("phase start offset must not be negative"))
         if (finished != None && finished!! < started)
             throw IllegalArgumentException(Some("phase finish offset precedes its start"))
     }
 
     /** A finished observation can describe a failed or cancelled phase as well as a successful one. */
-    public val duration: Duration? get() = when (finished) { case Some(end) -> Some(end - started); case None -> None }
+    public val duration: Duration?
+        get() = when (finished) {
+            case Some(val end) -> Some(end - started);
+            case None -> None
+        }
 
+    @GenerateWith("scoop.codec", ["ValueEncoder<LlmPhaseTiming>", "ValueDecoder<LlmPhaseTiming>"])
     public companion object : ValueEncoder<LlmPhaseTiming>, ValueDecoder<LlmPhaseTiming>
 }
 
@@ -27,5 +34,6 @@ public class LlmHttpTiming public constructor(
     public val proxyHandshake: LlmPhaseTiming? = None,
     public val originTls: LlmPhaseTiming? = None
 ) {
+    @GenerateWith("scoop.codec", ["ValueEncoder<LlmHttpTiming>", "ValueDecoder<LlmHttpTiming>"])
     public companion object : ValueEncoder<LlmHttpTiming>, ValueDecoder<LlmHttpTiming>
 }

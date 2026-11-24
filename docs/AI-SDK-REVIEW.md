@@ -1,4 +1,6 @@
-# Vercel AI SDK 对照评审
+# Vercel AI SDK 历史对照评审
+
+本文保留 2026-10-24 的固定资料与已采用的设计依据，不表示重新核对了 AI SDK 最新版本。当前实现状态见[覆盖矩阵](COVERAGE.md)。
 
 日期：2026-10-24。依据：AI SDK 官方 v7 文档，以及 `vercel/ai` 的固定提交 [`e729d588b3291e22cfcd6cba32b6dcf7778ef21c`](https://github.com/vercel/ai/commit/e729d588b3291e22cfcd6cba32b6dcf7778ef21c)。该快照的 [`ai` package 版本](https://github.com/vercel/ai/blob/e729d588b3291e22cfcd6cba32b6dcf7778ef21c/packages/ai/package.json)为 7.0.152，provider 主接口为 V4；这里记录源码与文档观察，不把 main 快照当作已做互操作验收的发行包。本轮没有安装或运行 AI SDK。
 
@@ -12,7 +14,7 @@ Scoop 采用同一原则：仍是 `generate(model, request, options = ...)`，�
 
 AI SDK 同时支持 prompt 与 messages，并允许文本 content 使用字符串或 parts。我们保留一种类型化的 input 表示，用默认 User role、空 tools 和缺省 options 降低负担；不为对齐 JavaScript 调用字数再建立互斥的 prompt／messages 字段或字符串转换规则。[输入表示](https://ai-sdk.dev/docs/foundations/prompts)
 
-## 2. 最需要补齐：定义来源与执行方是两个维度
+## 2. 工具定义来源与执行方是两个维度
 
 固定源码中的 provider tool 表示供应商规定的 schema／原生配置；它并不自动意味着服务端执行。高层类型进一步区分 `ProviderDefinedTool` 与 `ProviderExecutedTool`，响应 tool call 也记录 `providerExecuted`。前者的具体例子是供应商定义输入输出格式、由应用执行的 shell 工具。[原生工具表示](https://github.com/vercel/ai/blob/e729d588b3291e22cfcd6cba32b6dcf7778ef21c/packages/provider/src/language-model/v4/language-model-v4-provider-tool.ts)、[工具类型与执行方](https://github.com/vercel/ai/blob/e729d588b3291e22cfcd6cba32b6dcf7778ef21c/packages/provider-utils/src/types/tool.ts#L280)、[响应工具调用](https://github.com/vercel/ai/blob/e729d588b3291e22cfcd6cba32b6dcf7778ef21c/packages/provider/src/language-model/v4/language-model-v4-tool-call.ts)
 
@@ -76,7 +78,7 @@ V4 response timestamp 的合同是供应商返回的响应生成开始时间，�
 
 这些比较依据 [V4 model 接口](https://github.com/vercel/ai/blob/e729d588b3291e22cfcd6cba32b6dcf7778ef21c/packages/provider/src/language-model/v4/language-model-v4.ts)、[streamText 设置](https://github.com/vercel/ai/blob/e729d588b3291e22cfcd6cba32b6dcf7778ef21c/packages/ai/src/generate-text/stream-text.ts#L330)、[生成参数参考](https://ai-sdk.dev/docs/reference/ai-sdk-core/generate-text)。它们不是要求实现 provider registry、middleware 链、UI 协议或 Agent runtime 的依据。
 
-本轮落到设计中的增量是 ClientNative、按位置的 dialect extensions、单消费者文本投影、结构化输出示例和非缓存输入统计。正式 API 与实现仍按原实施顺序推进。
+本轮落到设计中的增量是 ClientNative、按位置的 dialect extensions、单消费者文本投影、结构化输出示例和非缓存输入统计。这些变化已进入公开 API，当前状态见[覆盖矩阵](COVERAGE.md)。
 
 ## 8. Gemini SSE 实施时的补充对照
 

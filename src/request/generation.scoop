@@ -6,9 +6,14 @@ import scoop.json.JsonValue
 public enum OutputFormat {
     Text,
     JsonObject,
-    JsonSchema(val schema: JsonValue, val name: String = "response", val description: String? = None,
-        val strict: Boolean? = None)
+    JsonSchema(
+        val schema: JsonValue,
+        val name: String = "response",
+        val description: String? = None,
+        val strict: Boolean? = None
+    )
 
+    @GenerateWith("scoop.codec", ["ValueEncoder<OutputFormat>", "ValueDecoder<OutputFormat>"])
     public companion object : ValueEncoder<OutputFormat>, ValueDecoder<OutputFormat>
 }
 
@@ -18,6 +23,10 @@ public class ReasoningOptions public constructor(
     public val effort: String? = None,
     public val budgetTokens: ULong? = None
 ) {
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<ReasoningOptions>", "ValueDecoder<ReasoningOptions>"]
+    )
     public companion object : ValueEncoder<ReasoningOptions>, ValueDecoder<ReasoningOptions>
 }
 
@@ -41,11 +50,15 @@ public class LlmGenerationOptions public constructor(
             throw IllegalArgumentException(Some("candidates must be positive"))
         checkOutputFormat(output)
     }
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<LlmGenerationOptions>", "ValueDecoder<LlmGenerationOptions>"]
+    )
     public companion object : ValueEncoder<LlmGenerationOptions>, ValueDecoder<LlmGenerationOptions>
 }
 
 private fun checkOutputFormat(output: OutputFormat): Unit = when (output) {
-    case JsonSchema(schema, _, _, _) -> requireJsonObject(schema, "output schema")
+    case JsonSchema(val schema, _, _, _) -> requireJsonObject(schema, "output schema")
     else -> Unit
 }
 

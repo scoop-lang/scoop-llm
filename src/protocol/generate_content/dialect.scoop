@@ -16,10 +16,17 @@ public interface GenerateContentDialect {
 public class GeminiGenerateContentDialect public constructor() : GenerateContentDialect {
     public override fun modelCatalog(): LlmModelCatalog? = Some(GeminiModelCatalog(id))
     public override fun fileApi(): LlmFileApi? = Some(GeminiFileApi(id, false))
-    public override val id: DialectId = DialectId(ApiProtocolId("generate-content"), "gemini-generate-content")
+    public override val id: DialectId = DialectId(
+        ApiProtocolId("generate-content"),
+        "gemini-generate-content"
+    )
     public override fun tokenCounter(): LlmTokenCounter? = Some(GenerateContentTokenCounter(this))
-    public override fun encodeOptions(request: LlmRequest): JsonValue = encodeGenerateContentOptions(request)
+    public override fun encodeOptions(request: LlmRequest): JsonValue =
+        encodeGenerateContentOptions(request)
     public override fun readUsage(value: JsonValue): TokenUsage = readGenerateContentUsage(value)
-    public override fun decodeError(status: UInt, body: Array<Byte>, truncated: Boolean): LlmServiceException =
-        readGeminiServiceError(id, status, body, truncated)
+    public override fun decodeError(
+        status: UInt,
+        body: Array<Byte>,
+        truncated: Boolean
+    ): LlmServiceException = readGeminiServiceError(id, status, body, truncated)
 }

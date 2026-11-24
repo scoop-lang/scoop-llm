@@ -5,6 +5,7 @@ import scoop.time.Instant
 
 public enum LlmCallOutcome {
     Active, Completed, Failed, Cancelled
+    @GenerateWith("scoop.codec", ["ValueEncoder<LlmCallOutcome>", "ValueDecoder<LlmCallOutcome>"])
     public companion object : ValueEncoder<LlmCallOutcome>, ValueDecoder<LlmCallOutcome>
 }
 
@@ -17,18 +18,27 @@ public class LlmCallMetadata public constructor(
     public val outcome: LlmCallOutcome = Active
 ) {
     init {
-        val hasFinish = when (finished) { case Some(_) -> true; case None -> false }
+        val hasFinish = when (finished) {
+            case Some(_) -> true;
+            case None -> false
+        }
         if ((outcome == LlmCallOutcome.Active) == hasFinish)
             throw IllegalArgumentException(Some("call outcome and finish observation disagree"))
         var previous = 0L
         for (attempt in attempts) {
-            if (attempt.number <= previous) throw IllegalArgumentException(Some("attempt numbers must be increasing"))
+            if (attempt.number <= previous)
+                throw IllegalArgumentException(Some("attempt numbers must be increasing"))
             previous = attempt.number
         }
     }
 
     public val finishedAt: Instant? get() = pointInstant(finished)
-    public val totalDuration: Duration? get() = when (finished) { case Some(value) -> Some(value.elapsed); case None -> None }
+    public val totalDuration: Duration?
+        get() = when (finished) {
+            case Some(val value) -> Some(value.elapsed);
+            case None -> None
+        }
 
+    @GenerateWith("scoop.codec", ["ValueEncoder<LlmCallMetadata>", "ValueDecoder<LlmCallMetadata>"])
     public companion object : ValueEncoder<LlmCallMetadata>, ValueDecoder<LlmCallMetadata>
 }

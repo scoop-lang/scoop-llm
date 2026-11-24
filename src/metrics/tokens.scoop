@@ -33,6 +33,7 @@ public class TokenUsage public constructor(
     }
 
     /** Standard record codecs synthesized from the immutable constructor fields. */
+    @GenerateWith("scoop.codec", ["ValueEncoder<TokenUsage>", "ValueDecoder<TokenUsage>"])
     public companion object : ValueEncoder<TokenUsage>, ValueDecoder<TokenUsage>
 }
 

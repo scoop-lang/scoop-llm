@@ -1,8 +1,8 @@
 # LLM client 架构设计
 
-更新：2026-10-26。实现入口见[覆盖矩阵](COVERAGE.md)，分批验证见[实施记录](PROGRESS.md)。本文确定 `scoop.llm.client` 的协议、方言、provider、模型能力、服务端工具、计时与 token 统计边界；服务商附加信息原样保留并由具体 dialect 提供访问。协议覆盖调查见 [INVESTIGATION.md](INVESTIGATION.md)，传输细节见 [HTTP client 评审](HTTP-CLIENT-REVIEW.md)，具体调用与缺省参数见[使用示例](USAGE.md)。相关架构表述以本文为准，正式 API 合同在实现前写入[库规范](../specs/SCOOP-LLM-CLIENT-SPEC.md)。
+更新：2026-11-24。实现入口见[覆盖矩阵](COVERAGE.md)，分批验证见[实施记录](PROGRESS.md)。本文确定 `scoop.llm.client` 的协议、方言、provider、模型能力、服务端工具、计时与 token 统计边界；服务商附加信息原样保留并由具体 dialect 提供访问。协议覆盖调查见 [INVESTIGATION.md](INVESTIGATION.md)，传输细节见 [HTTP client 评审](HTTP-CLIENT-REVIEW.md)，具体调用与缺省参数见[使用示例](USAGE.md)。相关架构表述以本文为准，正式 API 合同在实现前写入[库规范](specs/SCOOP-LLM-CLIENT-SPEC.md)。
 
-本库负责一次生成或显式会话的请求、响应、流、取消和协议数据回传。模型选择、自动切换、工具执行、Agent 循环和会话存储由应用承担。所有实现使用普通 Scoop Cone、现有序列化和 HTTP 能力，不改变语言、编译 pipeline 或 runtime。
+本库负责一次生成或显式会话的请求、响应、流、取消和协议数据回传。模型选择、自动切换、工具执行、Agent 循环和会话存储由应用承担。本库作为独立仓库的普通 Scoop Cone，使用配套工具链的序列化和 HTTP 能力，不改变语言、编译 pipeline 或 runtime。
 
 交付范围到既定 LLM API 与相关辅助 API 的封装为止，包括文件、模型查询、token count 和生成任务操作。不得扩展为部署、云资源或账号管理层；供应商与地区的地址由调用方提供，库只处理所选协议必需的请求路径和正文。调研中的独立推理产品不自动成为本任务待办。
 
@@ -67,7 +67,7 @@ withLlmClient suspend { client ->
 
 `endpoint.model(id)` 允许省略能力描述，此时未掌握的能力为 Unknown；显式描述使用 `capabilities = Some(description)`。Endpoint 未传 baseUrl 时采用 provider 的缺省 API 地址，覆盖用 `baseUrl = Some(url)`；没有缺省地址的 provider 必须指定 URL。认证与 model ID 必填，不从环境中隐式查找凭据或选择模型。
 
-Endpoint 按显式 baseUrl 追加协议操作路径，不提供独立的部署对象，也不从 model ID 推导云部署。已有地址包含的路径前缀与 query 照常保留。认证的 bearer／header 可接收 suspend 凭据回调，每次实际尝试取得一次值，刷新与登录仍由应用负责；具体合同见[库规范 §43](../specs/SCOOP-LLM-CLIENT-SPEC.md#43-显式-api-端点与认证字段回调)。
+Endpoint 按显式 baseUrl 追加协议操作路径，不提供独立的部署对象，也不从 model ID 推导云部署。已有地址包含的路径前缀与 query 照常保留。认证的 bearer／header 可接收 suspend 凭据回调，每次实际尝试取得一次值，刷新与登录仍由应用负责；具体合同见[库规范 §43](specs/SCOOP-LLM-CLIENT-SPEC.md#43-显式-api-端点与认证字段回调)。
 
 流式请求使用 `client.withStream(model, request) suspend { stream -> ... }`；需要关闭后读取完整结果时使用同参数的 `openStream` 加 `useAsync`，并显式设置 `retention = StreamRetention.Result`。`withLlmClient`／`withStream` 只组合资源寿命，不另设生成语义。切换 provider 必须由应用显式选择另一个 Model，原生历史是否可迁移按第 5 节处理。
 
@@ -181,7 +181,7 @@ DeepSeek Chat 复用 Chat Completions 的基础结构，但需要自己的 diale
 | `background` | 服务端生成任务的显式提交、查询与取消 |
 | `serverTokenCount` | 明确该模型入口是否有服务端计数能力；不与响应 usage 混为一谈 |
 
-工具能力的数据合同见[库规范 §2.3](../specs/SCOOP-LLM-CLIENT-SPEC.md#23-原生工具服务端工具与混用)：原生工具按 dialect、种类和明确／缺省版本精确查询，配置字段提供独立的支持状态；WebSearch 的选项与地域字段分别描述。mixedTools 分别表达客户端与服务端共存、多个服务端声明的一般限制，具体工具与生成模式的组合继续由 dialect 检查。缺省描述中的未列项始终为 Unknown。
+工具能力的数据合同见[库规范 §2.3](specs/SCOOP-LLM-CLIENT-SPEC.md#23-原生工具服务端工具与混用)：原生工具按 dialect、种类和明确／缺省版本精确查询，配置字段提供独立的支持状态；WebSearch 的选项与地域字段分别描述。mixedTools 分别表达客户端与服务端共存、多个服务端声明的一般限制，具体工具与生成模式的组合继续由 dialect 检查。缺省描述中的未列项始终为 Unknown。
 
 Context window、输入／输出 token 上限等作为已知的模型限制描述。时间戳与调用计时是公共 client 能力，不以模型 capability 为开关；usage 是否完整由服务端实际返回决定，服务商附加信息按第 2.2 节原样保留。能力支持不自动启用相应选项，例如支持 reasoning 不等于每次显式发送 reasoning 设置。
 
@@ -287,14 +287,16 @@ ServerToolActivity 保存能够观察到的工具引用、调用／item 关联�
 
 | 数据 | 编解码方式 |
 | --- | --- |
-| 稳定的 request／response DTO | 分别使用 ValueEncoder／ValueDecoder 和自动派生，按需使用 Serialize.rename |
+| 稳定的 request／response DTO | companion 声明 ValueEncoder／ValueDecoder，并显式用 `@GenerateWith("scoop.codec", [...])` 生成方法，按需使用 Serialize.rename |
 | 协议的 discriminator union | 手写分派 codec，读取 type 后将同一稳定 Decoder 交给分支 DTO |
 | 未知 item、扩展字段、schema、原生工具结果 | 不可变 JsonValue，可从原 child 捕获，再进行 typed 解码 |
-| String-key object | Json.objectEncoder／objectDecoder 或对象 builder；不使用默认 Map entry 序列冒充 object |
+| String-key object | Json.objectEncoder／objectDecoder 或 `jsonObject` DSL；不使用默认 Map entry 序列冒充 object |
 | missing／null／value | 需要三态的字段由父 record codec 明确处理；不能依赖嵌套 Option 默认表示 |
 | 媒体 bytes | adapter 显式进行 API 要求的 base64／引用编码 |
 
-这些能力已经由 [语言规范 11.13](../specs/SCOOP-SPEC.md#1113-编码解码与缺省实现)及 [JSON 库规范](../specs/SCOOP-JSON-SPEC.md)提供。无需新增 LLM 专用反射、编译器派生规则、字段级 codec 注解或一套 JSON parser。
+这些能力已经由 [语言规范 11.13](https://github.com/scoop-lang/scoop/blob/main/docs/specs/SCOOP-SPEC.md#1113-编码解码与缺省实现)及 [JSON 库规范](https://github.com/scoop-lang/scoop/blob/main/docs/specs/SCOOP-JSON-SPEC.md)提供。无需新增 LLM 专用反射、编译器派生规则、字段级 codec 注解或一套 JSON parser。
+
+`ModelCapabilities` 通过普通 `ValueDecoder` 逐字段读取默认值，避免当前生成器展开 20 个构造器默认参数的全部组合；编码仍使用同一生成器，记录格式和字段语义不变。
 
 普通 typed 请求可使用 HTTP 已有默认 JSON 入口。若请求已在 JsonValue 中完成扩展合并，直接 stringify 并生成一次待发送字节；签名与发送消费同一表示，不为两者分别重跑 codec。后续有界 UTF-8 写出优化属于 JSON／HTTP 层，不阻塞初始适配。
 
@@ -332,7 +334,7 @@ HTTP 调用的 metadata 保留逻辑 call ID、各次尝试编号及已知的服
 
 ### 6.2 耗时与 HTTP 衔接
 
-关键边界同时保留同源单调读数，耗时使用 `TimeMark` 的差得到 `Duration`。UTC 时间用于保存和跨请求关联；实时钟回拨或校时不应导致负耗时，也不能用 wall clock 的先后顺序判定响应非法。持久化只保存 Instant、Duration 和相对调用起点的偏移，不序列化 TimeMark 或 Clock 对象；恢复后不把旧偏移当成当前进程的单调读数。[时间规范](../specs/SCOOP-STDLIB-SPEC.md)、[平台时钟](../specs/SCOOP-PLATFORM-SPEC.md)
+关键边界同时保留同源单调读数，耗时使用 `TimeMark` 的差得到 `Duration`。UTC 时间用于保存和跨请求关联；实时钟回拨或校时不应导致负耗时，也不能用 wall clock 的先后顺序判定响应非法。持久化只保存 Instant、Duration 和相对调用起点的偏移，不序列化 TimeMark 或 Clock 对象；恢复后不把旧偏移当成当前进程的单调读数。[时间规范](https://github.com/scoop-lang/scoop/blob/main/docs/specs/SCOOP-STDLIB-SPEC.md)、[平台时钟](https://github.com/scoop-lang/scoop/blob/main/docs/specs/SCOOP-PLATFORM-SPEC.md)
 
 | 指标 | 定义 |
 | --- | --- |
@@ -344,7 +346,7 @@ HTTP 调用的 metadata 保留逻辑 call ID、各次尝试编号及已知的服
 
 这些是客户端观察到的耗时，包含相应网络、服务端工具和背压影响，不等同于模型纯推理时间。流式 chunk 可能包含多个 token，firstOutput 不声称是逐 token 的精确 TTFT。若提供平均输出速率，明确使用 `final outputTokens / responseLatency` 的端到端口径；计数缺失、响应不完整或分母为零时不提供该速率。
 
-[HTTP 可观察性合同](../specs/SCOOP-HTTP-CLIENT-SPEC.md#112-可观察性与错误)已补请求级 observer、发送／最终响应头 UTC 与对应 TimeMark；它与原 client observer 共存，使借入共享 HttpClient 的调用也能取得自身数据。晚些执行的用户回调不能用当前时钟冒充事件发生时刻；`onAttempt` 位于排池前，不能充当 sentAt。底层尚未提供的首字节 UTC／body 完成点保留缺失，不为计时复制连接池或替换调用者的 observer。
+[HTTP 可观察性合同](https://github.com/scoop-lang/scoop/blob/main/docs/specs/SCOOP-HTTP-CLIENT-SPEC.md#112-可观察性与错误)已补请求级 observer、发送／最终响应头 UTC 与对应 TimeMark；它与原 client observer 共存，使借入共享 HttpClient 的调用也能取得自身数据。晚些执行的用户回调不能用当前时钟冒充事件发生时刻；`onAttempt` 位于排池前，不能充当 sentAt。底层尚未提供的首字节 UTC／body 完成点保留缺失，不为计时复制连接池或替换调用者的 observer。
 
 ### 6.3 Token 统计与显式计数
 

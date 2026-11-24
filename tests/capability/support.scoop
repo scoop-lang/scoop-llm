@@ -3,7 +3,7 @@ package scoop.llm.client
 import scoop.test.fail
 
 internal fun <T> supportedDetails(capability: Capability<T>): T = when (capability) {
-    case Supported(details) -> details
+    case Supported(val details) -> details
     else -> fail(Some("expected a supported capability"))
 }
 
@@ -13,6 +13,6 @@ internal fun <T> isUnknownCapability(capability: Capability<T>): Boolean = when 
 }
 
 internal fun <T> unsupportedReason(capability: Capability<T>): String = when (capability) {
-    case Unsupported(reason) -> reason
+    case Unsupported(val reason) -> reason
     else -> fail(Some("expected an unsupported capability"))
 }

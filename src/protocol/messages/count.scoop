@@ -5,27 +5,44 @@ import scoop.text.startsWith
 import scoop.url.Url
 
 internal class MessagesTokenCounter(val dialect: AnthropicMessagesDialect) : LlmTokenCounter {
-    public override fun countUrl(baseUrl: Url, modelId: String): Url =
-        baseUrl.toBuilder().appendPathSegment("messages").appendPathSegment("count_tokens").build()
+    public override fun countUrl(baseUrl: Url, modelId: String): Url = baseUrl
+        .copy {
+            appendPathSegment("messages")
+            appendPathSegment("count_tokens")
+        }
 
     public override fun encodeRequest(modelId: String, request: LlmRequest): JsonValue {
         var index = 0L
         for (tool in request.tools) {
             when (tool) {
-                case Server(_, definition, _) -> {
+                case Server(_, val definition, _) -> {
                     val advisor = when (definition) {
-                        case Native(native) -> native.kind == "advisor" || native.kind.startsWith("advisor_")
+                        case Native(val native) ->
+                            native.kind == "advisor" || native.kind.startsWith("advisor_")
                         else -> false
                     }
-                    if (!advisor) throw LlmRequestException("/tools/" + index.toString(), "Messages token count does not support this server tool")
+                    if (!advisor)
+                        throw LlmRequestException(
+                            "/tools/" + index.toString(),
+                            "Messages token count does not support this server tool"
+                        )
                 }
+
                 else -> {}
             }
             index += 1L
         }
-        val options = JsonObjectBuilder()
-        appendMessagesInputOptions(options, dialect, request, request.options.maxOutputTokens)
-        val body = encodeMessagesRequest(dialect, modelId, request, false, options.build())
+        val options = jsonObject {
+            val options = this
+
+            appendMessagesInputOptions(
+                options,
+                this @MessagesTokenCounter.dialect,
+                request,
+                request.options.maxOutputTokens
+            )
+        }
+        val body = encodeMessagesRequest(dialect, modelId, request, false, options)
         checkMessagesCountInput(body)
         return body
     }
@@ -40,11 +57,19 @@ internal class MessagesTokenCounter(val dialect: AnthropicMessagesDialect) : Llm
                 throw DecodingException("/input_tokens", "token count must not be negative")
             return TokenCount(dialect.id, modelId, fields.inputTokens, native = Some(value))
         } catch (error: DecodingException) {
-            throw LlmProtocolException(dialect.id, error.path, error.message ?: "invalid count_tokens response", value)
+            throw LlmProtocolException(
+                dialect.id,
+                error.path,
+                error.message ?: "invalid count_tokens response",
+                value
+            )
         }
     }
 }
 
-private class MessagesCountFields public constructor(@Serialize(rename = "input_tokens") public val inputTokens: Long? = None) {
+private class MessagesCountFields public constructor(
+    @Serialize(rename = "input_tokens") public val inputTokens: Long? = None
+) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<MessagesCountFields>"])
     public companion object : ValueDecoder<MessagesCountFields>
 }

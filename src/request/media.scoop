@@ -5,7 +5,14 @@ import scoop.time.Duration
 import scoop.url.Url as ResourceUrl
 
 /** Opaque file identity and service context interpreted only by the owning dialect. */
-public class LlmFileReference public constructor(public val dialect: DialectId, public val value: JsonValue) {
+public class LlmFileReference public constructor(
+    public val dialect: DialectId,
+    public val value: JsonValue
+) {
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<LlmFileReference>", "ValueDecoder<LlmFileReference>"]
+    )
     public companion object : ValueEncoder<LlmFileReference>, ValueDecoder<LlmFileReference>
 }
 
@@ -15,14 +22,20 @@ public enum MediaSource {
     Url(val url: ResourceUrl, val mimeType: String),
     FileReference(val reference: LlmFileReference, val mimeType: String)
 
+    @GenerateWith("scoop.codec", ["ValueEncoder<MediaSource>", "ValueDecoder<MediaSource>"])
     public companion object : ValueEncoder<MediaSource>, ValueDecoder<MediaSource>
 }
 
 /** One supplied video frame at a nonnegative offset, without implicit extraction or sorting. */
-public class VideoFrame public constructor(public val source: MediaSource, public val offset: Duration) {
+public class VideoFrame public constructor(
+    public val source: MediaSource,
+    public val offset: Duration
+) {
     init {
-        if (offset < Duration.ZERO) throw IllegalArgumentException(Some("video frame offset must not be negative"))
+        if (offset < Duration.ZERO)
+            throw IllegalArgumentException(Some("video frame offset must not be negative"))
     }
+    @GenerateWith("scoop.codec", ["ValueEncoder<VideoFrame>", "ValueDecoder<VideoFrame>"])
     public companion object : ValueEncoder<VideoFrame>, ValueDecoder<VideoFrame>
 }
 
@@ -30,12 +43,17 @@ public class VideoFrame public constructor(public val source: MediaSource, publi
 public enum ContentPart {
     Text(val text: String, val extensions: Array<DialectExtension> = []),
     Image(val source: MediaSource, val extensions: Array<DialectExtension> = []),
-    Document(val source: MediaSource, val filename: String? = None, val extensions: Array<DialectExtension> = []),
+    Document(
+        val source: MediaSource,
+        val filename: String? = None,
+        val extensions: Array<DialectExtension> = []
+    ),
     Audio(val source: MediaSource, val extensions: Array<DialectExtension> = []),
     Video(val source: MediaSource, val extensions: Array<DialectExtension> = []),
     VideoFrames(val frames: Array<VideoFrame>, val extensions: Array<DialectExtension> = []),
     Native(val dialect: DialectId, val value: JsonValue)
 
+    @GenerateWith("scoop.codec", ["ValueEncoder<ContentPart>", "ValueDecoder<ContentPart>"])
     public companion object : ValueEncoder<ContentPart>, ValueDecoder<ContentPart>
 }
 
@@ -43,12 +61,12 @@ internal fun checkContentExtensions(content: Array<ContentPart>, path: String) {
     var index = 0L
     for (part in content) {
         val extensions: Array<DialectExtension> = when (part) {
-            case Text(_, values) -> values
-            case Image(_, values) -> values
-            case Document(_, _, values) -> values
-            case Audio(_, values) -> values
-            case Video(_, values) -> values
-            case VideoFrames(_, values) -> values
+            case Text(_, val values) -> values
+            case Image(_, val values) -> values
+            case Document(_, _, val values) -> values
+            case Audio(_, val values) -> values
+            case Video(_, val values) -> values
+            case VideoFrames(_, val values) -> values
             case Native(_, _) -> []
         }
         checkDialectExtensions(extensions, path + "/" + index.toString() + "/extensions")

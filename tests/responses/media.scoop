@@ -12,10 +12,25 @@ private class ResponsesMediaTest {
         val dialect = OpenAiResponsesDialect().id
         val imageFile = LlmFileReference(dialect, JsonValue.fromString("image-file"))
         val pdfFile = LlmFileReference(dialect, JsonValue.fromString("pdf-file"))
-        val request = LlmRequest([Message([Image(Bytes([1.toByte(), 2.toByte()], "image/png")), Image(MediaSource.Url(Url.parse("https://example.com/image"), "image/webp")),
-            Image(FileReference(imageFile, "image/jpeg")), Document(Bytes([3.toByte()], "application/pdf"), Some("a.pdf")),
-            Document(MediaSource.Url(Url.parse("https://example.com/doc"), "application/pdf")), Document(FileReference(pdfFile, "application/pdf")),
-            Native(dialect, Json.parse("{\"type\":\"future_input\",\"data\":1e400}"))])])
+        val request = LlmRequest(
+            [
+                Message(
+                    [
+                        Image(Bytes([1.toByte(), 2.toByte()], "image/png")),
+                        Image(
+                            MediaSource.Url(Url.parse("https://example.com/image"), "image/webp")
+                        ),
+                        Image(FileReference(imageFile, "image/jpeg")),
+                        Document(Bytes([3.toByte()], "application/pdf"), Some("a.pdf")),
+                        Document(
+                            MediaSource.Url(Url.parse("https://example.com/doc"), "application/pdf")
+                        ),
+                        Document(FileReference(pdfFile, "application/pdf")),
+                        Native(dialect, Json.parse("{\"type\":\"future_input\",\"data\":1e400}"))
+                    ]
+                )
+            ]
+        )
         val body = ResponsesProtocol(OpenAiResponsesDialect()).encodeRequest("m", request)
         val parts = body["input"]!![0]["content"]!!
         assertEquals("data:image/png;base64,AQI=", parts[0]["image_url"]!!.asString())
@@ -30,13 +45,46 @@ private class ResponsesMediaTest {
 
     @Test
     fun `Responses unsupported media mappings and foreign file references keep input paths`() {
-        assertResponsesRequestFailure(LlmRequest([Message([Image(Bytes([], "image/svg+xml"))])]), "/input/0/content/0/source/mimeType")
-        assertResponsesRequestFailure(LlmRequest([Message([Image(Bytes([], "image/png; x=y"))])]), "/input/0/content/0/source/mimeType")
-        assertResponsesRequestFailure(LlmRequest([Message([Image(MediaSource.Url(Url.parse("file:///a"), "image/png"))])]), "/input/0/content/0/source/url")
+        assertResponsesRequestFailure(
+            LlmRequest([Message([Image(Bytes([], "image/svg+xml"))])]),
+            "/input/0/content/0/source/mimeType"
+        )
+        assertResponsesRequestFailure(
+            LlmRequest([Message([Image(Bytes([], "image/png; x=y"))])]),
+            "/input/0/content/0/source/mimeType"
+        )
+        assertResponsesRequestFailure(
+            LlmRequest([Message([Image(MediaSource.Url(Url.parse("file:///a"), "image/png"))])]),
+            "/input/0/content/0/source/url"
+        )
         val foreign = LlmFileReference(OpenAiChatDialect().id, JsonValue.fromString("f"))
-        assertResponsesRequestFailure(LlmRequest([Message([Document(FileReference(foreign, "application/pdf"))])]), "/input/0/content/0/source/reference/dialect")
-        assertResponsesRequestFailure(LlmRequest([Message([Audio(Bytes([], "audio/wav"))])]), "/input/0/content/0")
-        assertResponsesRequestFailure(LlmRequest([Message([Video(Bytes([], "video/mp4"))])]), "/input/0/content/0")
-        assertResponsesRequestFailure(LlmRequest([Message([Document(MediaSource.Url(Url.parse("https://example.com/a"), "application/pdf"), Some("a.pdf"))])]), "/input/0/content/0/filename")
+        assertResponsesRequestFailure(
+            LlmRequest([Message([Document(FileReference(foreign, "application/pdf"))])]),
+            "/input/0/content/0/source/reference/dialect"
+        )
+        assertResponsesRequestFailure(
+            LlmRequest([Message([Audio(Bytes([], "audio/wav"))])]),
+            "/input/0/content/0"
+        )
+        assertResponsesRequestFailure(
+            LlmRequest([Message([Video(Bytes([], "video/mp4"))])]),
+            "/input/0/content/0"
+        )
+        assertResponsesRequestFailure(
+            LlmRequest(
+                [
+                    Message(
+                        [
+                            Document(
+                                MediaSource
+                                    .Url(Url.parse("https://example.com/a"), "application/pdf"),
+                                Some("a.pdf")
+                            )
+                        ]
+                    )
+                ]
+            ),
+            "/input/0/content/0/filename"
+        )
     }
 }

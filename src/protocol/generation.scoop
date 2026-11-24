@@ -10,6 +10,10 @@ public interface LlmGenerationProtocol : LlmApiProtocol {
     public fun generationFields(): Array<HttpField> = []
     public fun defaultMaxOutputTokens(): ULong? = None
     public fun generationUrl(baseUrl: Url, modelId: String): Url
-    public fun encodeRequest(modelId: String, request: LlmRequest, stream: Boolean = false): JsonValue
+    public fun encodeRequest(
+        modelId: String,
+        request: LlmRequest,
+        stream: Boolean = false
+    ): JsonValue
     public fun decodeResponse(value: JsonValue, request: LlmRequest): LlmResponse
 }

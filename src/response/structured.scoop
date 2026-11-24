@@ -6,8 +6,10 @@ public enum LlmOutputFailure {
 }
 
 /** A result selection or completeness failure; the caller still owns the original result. */
-public class LlmOutputException public constructor(public val reason: LlmOutputFailure, message: String)
-    : Exception(Some(message))
+public class LlmOutputException public constructor(
+    public val reason: LlmOutputFailure,
+    message: String
+) : Exception(Some(message))
 
 internal fun structuredOutputText(candidate: LlmCandidate, selected: Long?): String {
     if (candidate.completion == LlmCompletion.Refused || candidateHasRefusal(candidate))
@@ -18,19 +20,26 @@ internal fun structuredOutputText(candidate: LlmCandidate, selected: Long?): Str
         if (selected!! < 0L || selected!! >= candidate.items.size)
             throw LlmOutputException(InvalidSelection, "output item index is out of range")
         return when (candidate.items[selected!!]) {
-            case Message(content, _) -> messageOutputText(content) ?:
-                throw LlmOutputException(MissingOutput, "selected message contains no text")
-            else -> throw LlmOutputException(InvalidSelection, "selected output item is not a message")
+            case Message(val content, _) ->
+                messageOutputText(content) ?:
+                    throw LlmOutputException(MissingOutput, "selected message contains no text")
+            else ->
+                throw LlmOutputException(InvalidSelection, "selected output item is not a message")
         }
     }
     var found: String? = None
     for (item in candidate.items) {
         when (item) {
-            case Message(content, _) -> {
+            case Message(val content, _) -> {
                 val text = messageOutputText(content) ?: continue
-                if (found != None) throw LlmOutputException(AmbiguousOutput, "select one output message explicitly")
+                if (found != None)
+                    throw LlmOutputException(
+                        AmbiguousOutput,
+                        "select one output message explicitly"
+                    )
                 found = Some(text)
             }
+
             else -> continue
         }
     }
@@ -42,7 +51,11 @@ private fun messageOutputText(content: Array<OutputPart>): String? {
     var found = false
     for (part in content) {
         when (part) {
-            case Text(text, _) -> { result.append(text); found = true }
+            case Text(val text, _) -> {
+                result.append(text);
+                found = true
+            }
+
             else -> continue
         }
     }
@@ -52,9 +65,13 @@ private fun messageOutputText(content: Array<OutputPart>): String? {
 private fun candidateHasRefusal(candidate: LlmCandidate): Boolean {
     for (item in candidate.items) {
         when (item) {
-            case Message(content, _) -> for (part in content) {
-                when (part) { case Refusal(_) -> return true; else -> continue }
-            }
+            case Message(val content, _) ->
+                for (part in content) {
+                    when (part) {
+                        case Refusal(_) -> return true;
+                        else -> continue
+                    }
+                }
             else -> continue
         }
     }

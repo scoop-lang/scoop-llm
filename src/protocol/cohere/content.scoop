@@ -7,14 +7,18 @@ internal class CohereBlock(val kind: String, val raw: JsonValue, val text: Strin
 }
 
 private class CohereText public constructor(public val text: String) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<CohereText>"])
     public companion object : ValueDecoder<CohereText>
 }
 
 private class CohereThinking public constructor(public val thinking: String) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<CohereThinking>"])
     public companion object : ValueDecoder<CohereThinking>
 }
 
-internal fun readCohereContent(dialect: DialectId, message: CohereMessage): ArrayList<LlmOutputItem> {
+internal fun readCohereContent(dialect: DialectId, message: CohereMessage): ArrayList<
+    LlmOutputItem
+> {
     val blocks = ArrayList<CohereBlock>()
     var index = 0L
     for (raw in message.content ?: []) {
@@ -31,7 +35,8 @@ internal fun readCohereContent(dialect: DialectId, message: CohereMessage): Arra
     }
     val contentSize = blocks.size
     when (message.toolPlan) {
-        case Some(plan) -> blocks.add(CohereBlock("plan", JsonValue.fromString(plan), Some(plan)))
+        case Some(val plan) ->
+            blocks.add(CohereBlock("plan", JsonValue.fromString(plan), Some(plan)))
         case None -> {}
     }
     val citations = message.citations ?: []
@@ -45,12 +50,24 @@ internal fun readCohereContent(dialect: DialectId, message: CohereMessage): Arra
         }
         flushCohereText(items, text)
         if (block.kind == "thinking" || block.kind == "plan")
-            items.add(LlmOutputItem.Reasoning([OutputPart.Text(block.text!!, block.citations.toArray())]))
-        else items.add(LlmOutputItem.Native(dialect, block.raw))
+            items
+                .add(
+                    LlmOutputItem
+                        .Reasoning([OutputPart.Text(block.text!!, block.citations.toArray())])
+                )
+        else
+            items.add(LlmOutputItem.Native(dialect, block.raw))
     }
     flushCohereText(items, text)
     if (citations.size != 0L)
-        items.add(LlmOutputItem.Native(dialect, JsonObjectBuilder().add("citations", JsonValue.fromArray(citations)).build()))
+        items
+            .add(
+                LlmOutputItem
+                    .Native(
+                        dialect,
+                        jsonObject { add("citations", JsonValue.fromArray(citations)) }
+                    )
+            )
     return items
 }
 

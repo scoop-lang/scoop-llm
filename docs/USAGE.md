@@ -1,12 +1,14 @@
 # LLM client 使用示例与缺省参数
 
-更新：2026-10-26。本文展示已实现的普通生成、流式、持久会话和辅助 API；可用入口见[库说明](../../sysroot/src/scoop.llm.client/README.md)，验证范围见[实施记录](PROGRESS.md)。Converse 已接入同一个 generate／openStream 入口，流式使用 AWS EventStream；Gemini／Messages 的 token 预计数已接入，实际发送／接收时间戳与 token 用量均可读取。服务商附加信息直接保留原文，不设公共计费入口。Messages provider 缺省选择 API 版本 2026-10-21 和 4096 输出上限，沿用相同的 model／request／generate／openStream 入口；版本与默认上限均可显式设置。示例使用现有 Scoop 的数组、enum、Option、挂起函数、作用域及 JSON codec 语法，不新增语言机制。文本投影、结构化输出和按位置的扩展已结合 [AI SDK 对照评审](AI-SDK-REVIEW.md)细化。
+更新：2026-11-24。本文展示已实现的普通生成、流式、持久会话和辅助 API；可用入口见[库说明](../README.md)，验证范围见[实施记录](PROGRESS.md)。Converse 已接入同一个 generate／openStream 入口，流式使用 AWS EventStream；Gemini／Messages 的 token 预计数已接入，实际发送／接收时间戳与 token 用量均可读取。服务商附加信息直接保留原文，不设公共计费入口。Messages provider 缺省选择 API 版本 2026-10-21 和 4096 输出上限，沿用相同的 model／request／generate／openStream 入口；版本与默认上限均可显式设置。示例使用现有 Scoop 的数组、enum、Option、挂起函数、作用域及 JSON codec 语法，不新增语言机制。文本投影、结构化输出和按位置的扩展已结合 [AI SDK 对照评审](AI-SDK-REVIEW.md)细化。
 
 简单调用和完整调用共用 `generate(model, request, options = LlmCallOptions())`。不再保留先前草稿中的 `generate(model, prompt = ...)` 重载，也不增加 `generateText`、`SimpleClient` 或自动选择模型的入口。简单形态直接来自 request、消息和 options 的缺省字段。
 
+代码片段按所在段落提供的 `client`、`model`、凭据或媒体数据使用；完整的无网络可运行示例见 [examples/protocol](../examples/protocol)。应用的来源依赖与工具链要求见根目录 [README](../README.md)。
+
 ## 1. 共同的数据与调用入口
 
-下列为已实现的请求构造签名；companion codec、构造检查、媒体、工具与历史数据见[库规范](../specs/SCOOP-LLM-CLIENT-SPEC.md#3-公共请求数据)。generate 与 openStream／withStream 已接入 Chat／Messages／Responses／Gemini generateContent／Interactions／Converse／Cohere Chat v2／Ollama Chat；countTokens 已接入 Gemini GenerateContent、Anthropic Messages 与 OpenAI Responses。
+下列为已实现的请求构造签名；companion codec、构造检查、媒体、工具与历史数据见[库规范](specs/SCOOP-LLM-CLIENT-SPEC.md#3-公共请求数据)。generate 与 openStream／withStream 已接入 Chat／Messages／Responses／Gemini generateContent／Interactions／Converse／Cohere Chat v2／Ollama Chat；countTokens 已接入 Gemini GenerateContent、Anthropic Messages 与 OpenAI Responses。
 
 ```scoop
 public class LlmRequest public constructor(
@@ -114,8 +116,8 @@ fun runHello(apiKey: String, modelId: String) {
         authentication = LlmAuth.bearer(apiKey)
     ).model(modelId)
 
-    val loop: EventLoop = LibuvEventLoop()
-    loop.run suspend { _ ->
+    val loop = eventLoop()
+    loop.run suspend {
         withLlmClient suspend { client ->
             val result = client.generate(model, LlmRequest([
                 Message([Text("用一句话解释值类型。")])
@@ -160,7 +162,8 @@ suspend fun compareDocument(
 
 ```scoop
 struct AnalysisReport(val summary: String) {
-    companion object : ValueDecoder<AnalysisReport>
+    @GenerateWith("scoop.codec", ["ValueDecoder<AnalysisReport>"])
+    public companion object : ValueDecoder<AnalysisReport>
 }
 
 suspend fun summarize(client: LlmClient, model: LlmModel, source: String): LlmResult {
@@ -232,7 +235,7 @@ suspend fun collectStreaming(client: LlmClient, model: LlmModel): LlmResult {
             while (true) {
                 val event = active.next() ?: break
                 when (event) {
-                    case TextDelta(delta) -> print(delta.text)
+                    case TextDelta(val delta) -> print(delta.text)
                     else -> Unit
                 }
             }
@@ -256,7 +259,8 @@ suspend fun collectStreaming(client: LlmClient, model: LlmModel): LlmResult {
 
 ```scoop
 struct WeatherArguments(val city: String) {
-    companion object : ValueDecoder<WeatherArguments>
+    @GenerateWith("scoop.codec", ["ValueDecoder<WeatherArguments>"])
+    public companion object : ValueDecoder<WeatherArguments>
 }
 
 suspend fun answerWithTools(
@@ -714,7 +718,7 @@ OpenAI Chat／Responses、Anthropic Messages、两个 Gemini provider、OpenRout
 ```scoop
 val first = client.listModels(geminiEndpoint, geminiModelsQuery(pageSize = Some(20UL)))
 when (first.page.native["nextPageToken"]) {
-    case Some(token) -> {
+    case Some(val token) -> {
         val next = client.listModels(geminiEndpoint,
             geminiModelsQuery(pageSize = Some(20UL), pageToken = Some(token.asString())))
         println(next.page.models.size)
@@ -800,7 +804,7 @@ withLlmClient suspend { client ->
             val received = session.receive() ?: break
             println(received.received.at)
             when (received.message.event) {
-                case ServerContent(content) -> { if (content.turnComplete == Some(true)) break }
+                case ServerContent(val content) -> { if (content.turnComplete == Some(true)) break }
                 else -> {}
             }
         }
@@ -858,8 +862,8 @@ withLlmClient suspend { client ->
         while (true) {
             val received = session.receive() ?: break
             when (received.message.event) {
-                case TextDelta(_, text) -> print(text)
-                case ResponseDone(response) -> {
+                case TextDelta(_, val text) -> print(text)
+                case ResponseDone(val response) -> {
                     println(Json.encodeToString(response.usage))
                     break
                 }
@@ -914,9 +918,9 @@ val saved = Json.encodeToString(configuration)
 ```scoop
 val message = protocol.decodeMessage(Json.parse(receivedJson), tools)
 when (message.event) {
-    case TextDelta(position, text) -> println(position.item.responseId + ": " + text)
-    case AudioDelta(_, bytes) -> println(bytes.size)
-    case ResponseDone(response) -> {
+    case TextDelta(val position, val text) -> println(position.item.responseId + ": " + text)
+    case AudioDelta(_, val bytes) -> println(bytes.size)
+    case ResponseDone(val response) -> {
         println(response.text)
         println(response.clientToolCalls.size)
         println(Json.encodeToString(response.usage))
@@ -941,10 +945,10 @@ withLlmClient suspend { client ->
         val received = session.receive()
         println(sent.timing.sentAt)
         when (received) {
-            case Some(record) -> {
+            case Some(val record) -> {
                 println(record.received.at)
                 when (record.message.event) {
-                    case OutputTranscript(text, _, _) -> println(text)
+                    case OutputTranscript(val text, _, _) -> println(text)
                     else -> {}
                 }
             }
@@ -998,4 +1002,4 @@ startSent、sessionStarted、GptLiveSent／GptLiveReceived 均可保存；消息
 
 `onFinished` 是 `LlmCallOptions` 中可选的完成观察回调，generate 和流式使用相同合同：每次逻辑调用实际收尾后通知一次，成功、打开流失败、消费失败和取消均保留已知 metadata，不重包装 CancellationException。回调不在共享传输驱动中执行，不参与生成请求的序列化。
 
-这组例子收敛了四处设计：取消 prompt 重载；普通消息默认 User；生成参数只在 request 一处表达；流式完整结果在关闭后读取。认证、模型、工具业务函数仍要求明确提供，预计数通过显式调用触发。这些签名和生命周期边界已写入库规范；代表组合由[共同入口示例测试](../../sysroot/src/scoop.llm.client/tests/examples/common_entry.scoop)及各协议测试覆盖，验证范围见[覆盖矩阵](COVERAGE.md)。
+这组例子收敛了四处设计：取消 prompt 重载；普通消息默认 User；生成参数只在 request 一处表达；流式完整结果在关闭后读取。认证、模型、工具业务函数仍要求明确提供，预计数通过显式调用触发。这些签名和生命周期边界已写入库规范；代表组合由[共同入口示例测试](../tests/examples/common_entry.scoop)及各协议测试覆盖，验证范围见[覆盖矩阵](COVERAGE.md)。

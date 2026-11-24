@@ -14,8 +14,14 @@ public interface CohereDialect {
 public class CohereChatDialect public constructor() : CohereDialect {
     public override fun modelCatalog(): LlmModelCatalog? = Some(CohereModelCatalog(id))
     public override val id: DialectId = DialectId(ApiProtocolId("cohere-chat-v2"), "cohere-chat-v2")
-    public override fun encodeOptions(request: LlmRequest): JsonValue = encodeCohereOptions(id, request)
+    public override fun encodeOptions(request: LlmRequest): JsonValue = encodeCohereOptions(
+        id,
+        request
+    )
     public override fun readUsage(value: JsonValue): TokenUsage = readCohereUsage(value)
-    public override fun decodeError(status: UInt, body: Array<Byte>, truncated: Boolean): LlmServiceException =
-        decodeCohereError(id, status, body, truncated)
+    public override fun decodeError(
+        status: UInt,
+        body: Array<Byte>,
+        truncated: Boolean
+    ): LlmServiceException = decodeCohereError(id, status, body, truncated)
 }

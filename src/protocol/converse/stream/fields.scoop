@@ -16,9 +16,16 @@ internal fun converseStreamObject(raw: JsonValue, path: String): JsonValue {
 }
 
 internal fun converseStreamReplace(raw: JsonValue, name: String, value: JsonValue): JsonValue {
-    val result = JsonObjectBuilder()
-    for ((key, field) in raw.members()) if (key != name) result.add(key, field)
-    return result.add(name, value).build()
+    val result = jsonObject {
+        val result = this
+
+        for ((key, field) in raw.members())
+            if (key != name) result.add(key, field)
+        result.add(name, value)
+    }
+    return result
 }
 
-internal fun converseStreamUnion(name: String, value: JsonValue): JsonValue = JsonObjectBuilder().add(name, value).build()
+internal fun converseStreamUnion(name: String, value: JsonValue): JsonValue = jsonObject {
+    add(name, value)
+}

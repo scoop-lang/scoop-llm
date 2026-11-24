@@ -16,9 +16,13 @@ public class LlmServiceException public constructor(
 
 internal fun parseLlmServiceError(body: Array<Byte>, truncated: Boolean): JsonValue? {
     if (truncated) return None
-    try { return Some(Json.parse(String.fromUtf8(body))) }
-    catch (_: CharacterCodingException) { return None }
-    catch (_: DecodingException) { return None }
+    try {
+        return Some(Json.parse(String.fromUtf8(body)))
+    } catch (_: CharacterCodingException) {
+        return None
+    } catch (_: DecodingException) {
+        return None
+    }
 }
 
 internal fun llmServiceErrorString(error: JsonValue?, field: String): String? {

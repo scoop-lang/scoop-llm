@@ -1,0 +1,22 @@
+package scoop.examples
+
+import scoop.json.*
+import scoop.llm.client.*
+
+fun main() {
+    val request = LlmRequest([Message([Text("Say hello.")])])
+    val saved = Json.encodeToString(request)
+    val restored = Json.decodeFromString<LlmRequest>(saved)
+    val protocol = ChatProtocol(OpenAiChatDialect())
+    val wire = protocol.encodeRequest("example-model", restored, stream = false)
+    println(Json.stringify(wire))
+
+    val raw = Json
+        .parse(
+            "{\"id\":\"example-response\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Hello, Scoop!\"},\"finish_reason\":\"stop\"}]}"
+        )
+    val response = protocol.decodeResponse(raw, restored)
+    val recovered = Json.decodeFromString<LlmResponse>(Json.encodeToString(response))
+    println(recovered.text)
+    println(f"History items: ${recovered.toInput().size}")
+}

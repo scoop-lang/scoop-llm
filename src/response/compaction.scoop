@@ -4,17 +4,28 @@ import scoop.json.JsonValue
 import scoop.time.Instant
 
 /** A complete replacement input window returned by the Responses compact operation. */
-public class ResponsesCompaction public constructor(public val dialect: DialectId, public val id: String,
-    public val output: Array<JsonValue>, public val createdAt: Instant? = None,
-    public val usage: LlmUsage = LlmUsage(), public val native: JsonValue? = None) {
+public class ResponsesCompaction public constructor(
+    public val dialect: DialectId,
+    public val id: String,
+    public val output: Array<JsonValue>,
+    public val createdAt: Instant? = None,
+    public val usage: LlmUsage = LlmUsage(),
+    public val native: JsonValue? = None
+) {
     public fun toInput(): Array<LlmInputItem> = [LlmInputItem.History(LlmHistory(dialect, output))]
 
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<ResponsesCompaction>", "ValueDecoder<ResponsesCompaction>"]
+    )
     public companion object : ValueEncoder<ResponsesCompaction>, ValueDecoder<ResponsesCompaction>
 }
 
 /** A compacted input window and the completed operation's actual timing and usage. */
-public class ResponsesCompactionResult public constructor(public val compaction: ResponsesCompaction,
-    public val metadata: LlmCallMetadata) {
+public class ResponsesCompactionResult public constructor(
+    public val compaction: ResponsesCompaction,
+    public val metadata: LlmCallMetadata
+) {
     init {
         if (metadata.outcome != LlmCallOutcome.Completed)
             throw IllegalArgumentException(Some("compaction result requires a completed call"))
@@ -22,5 +33,11 @@ public class ResponsesCompactionResult public constructor(public val compaction:
 
     public fun toInput(): Array<LlmInputItem> = compaction.toInput()
 
-    public companion object : ValueEncoder<ResponsesCompactionResult>, ValueDecoder<ResponsesCompactionResult>
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<ResponsesCompactionResult>", "ValueDecoder<ResponsesCompactionResult>"]
+    )
+    public companion object :
+        ValueEncoder<ResponsesCompactionResult>,
+        ValueDecoder<ResponsesCompactionResult>
 }

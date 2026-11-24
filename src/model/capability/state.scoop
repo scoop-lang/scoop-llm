@@ -10,6 +10,10 @@ public enum Capability<T> {
     Unknown
 
     /** Standard enum codecs, independently available when the payload supports them. */
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<Capability<T>>", "ValueDecoder<Capability<T>>"]
+    )
     public companion object {
         override interface ValueEncoder<Capability<T>> where T.Companion : ValueEncoder<T> {}
         override interface ValueDecoder<Capability<T>> where T.Companion : ValueDecoder<T> {}

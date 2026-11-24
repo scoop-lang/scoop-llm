@@ -8,6 +8,7 @@ public enum TokenDirection {
     Output
 
     /** Standard enum codecs for saved usage snapshots. */
+    @GenerateWith("scoop.codec", ["ValueEncoder<TokenDirection>", "ValueDecoder<TokenDirection>"])
     public companion object : ValueEncoder<TokenDirection>, ValueDecoder<TokenDirection>
 }
 
@@ -27,6 +28,7 @@ public enum TokenModality {
     Other(String)
 
     /** Standard enum codecs preserving provider-reported names. */
+    @GenerateWith("scoop.codec", ["ValueEncoder<TokenModality>", "ValueDecoder<TokenModality>"])
     public companion object : ValueEncoder<TokenModality>, ValueDecoder<TokenModality>
 }
 
@@ -44,5 +46,9 @@ public class ModalityTokenUsage public constructor(
     }
 
     /** Standard record codecs retaining direction, modality, and the exact integer count. */
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<ModalityTokenUsage>", "ValueDecoder<ModalityTokenUsage>"]
+    )
     public companion object : ValueEncoder<ModalityTokenUsage>, ValueDecoder<ModalityTokenUsage>
 }

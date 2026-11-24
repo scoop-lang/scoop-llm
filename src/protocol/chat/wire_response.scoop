@@ -10,6 +10,7 @@ internal class ChatResponseBody public constructor(
     public val created: Long? = None,
     public val usage: JsonValue? = None
 ) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<ChatResponseBody>"])
     public companion object : ValueDecoder<ChatResponseBody>
 }
 
@@ -18,6 +19,7 @@ internal class ChatChoiceBody public constructor(
     public val message: JsonValue,
     @Serialize(rename = "finish_reason") public val finishReason: String
 ) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<ChatChoiceBody>"])
     public companion object : ValueDecoder<ChatChoiceBody>
 }
 
@@ -30,10 +32,15 @@ internal class ChatMessageBody public constructor(
     public val annotations: JsonValue? = None,
     @Serialize(rename = "function_call") public val functionCall: JsonValue? = None
 ) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<ChatMessageBody>"])
     public companion object : ValueDecoder<ChatMessageBody>
 }
 
-internal fun <T> decodeChatValue(value: JsonValue, path: String): T where T.Companion : ValueDecoder<T> {
-    try { return Json.decodeFromValue<T>(value) }
-    catch (error: DecodingException) { throw DecodingException(path + error.path, error.message ?: "invalid Chat response field") }
+internal fun <T> decodeChatValue(value: JsonValue, path: String): T
+    where T.Companion : ValueDecoder<T> {
+    try {
+        return Json.decodeFromValue<T>(value)
+    } catch (error: DecodingException) {
+        throw DecodingException(path + error.path, error.message ?: "invalid Chat response field")
+    }
 }

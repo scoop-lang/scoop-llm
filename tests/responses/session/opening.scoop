@@ -12,41 +12,75 @@ import scoop.url.Url
 private class ResponsesSessionOpeningTest {
     @Test
     fun `Responses session unsupported protocol fails before authentication`() {
-        LibuvEventLoop().run suspend { _ ->
-            withLlmClient suspend { client ->
-                val auth = RecordingAuth()
-                expectLlmFailure<LlmRequestException> suspend {
-                    client.openResponsesSession(LlmEndpoint(Providers.openAiChat(), auth, Some(Url.parse("http://127.0.0.1:1")))); Unit
+        eventLoop()
+            .run suspend {
+                withLlmClient suspend { client ->
+                    val auth = RecordingAuth()
+                    expectLlmFailure<LlmRequestException> suspend {
+                        client
+                            .openResponsesSession(
+                                LlmEndpoint(
+                                    Providers.openAiChat(),
+                                    auth,
+                                    Some(Url.parse("http://127.0.0.1:1"))
+                                )
+                            );
+                        Unit
+                    }
+                    assertEquals(0L, auth.requests.size)
                 }
-                assertEquals(0L, auth.requests.size)
             }
-        }
     }
 
     @Test
     fun `Responses session opening timeout and caller cancellation clean up authentication`() {
-        LibuvEventLoop().run suspend { scope ->
-            withLlmClient suspend { client ->
-                val finished = FinishedCalls()
-                expectLlmFailure<LlmTimeoutException> suspend {
-                    client.openResponsesSession(LlmEndpoint(Providers.openAiResponses(), SessionWaitingAuth(), Some(Url.parse("http://127.0.0.1:1"))),
-                        LlmCallOptions(timeouts = LlmTimeouts(total = Some(Duration.milliseconds(20L))),
-                            onFinished = Some(suspend { value -> finished.record(value) }))); Unit
-                }
-                assertEquals(1L, finished.values.size)
-                assertEquals(None, finished.values[0L].attempts[0L].request.sentAt)
-                val auth = SessionWaitingAuth()
-                val opening = scope.launch suspend {
-                    expectLlmFailure<CancellationException> suspend {
-                        client.openResponsesSession(LlmEndpoint(Providers.openAiResponses(), auth, Some(Url.parse("http://127.0.0.1:1")))); Unit
+        eventLoop()
+            .run suspend {
+                val scope = this
+
+                withLlmClient suspend { client ->
+                    val finished = FinishedCalls()
+                    expectLlmFailure<LlmTimeoutException> suspend {
+                        client
+                            .openResponsesSession(
+                                LlmEndpoint(
+                                    Providers.openAiResponses(),
+                                    SessionWaitingAuth(),
+                                    Some(Url.parse("http://127.0.0.1:1"))
+                                ),
+                                LlmCallOptions(
+                                    timeouts = LlmTimeouts(
+                                        total = Some(Duration.milliseconds(20L))
+                                    ),
+                                    onFinished = Some(suspend { value -> finished.record(value) })
+                                )
+                            );
+                        Unit
                     }
-                    Unit
+                    assertEquals(1L, finished.values.size)
+                    assertEquals(None, finished.values[0L].attempts[0L].request.sentAt)
+                    val auth = SessionWaitingAuth()
+                    val opening = scope
+                        .launch suspend {
+                            expectLlmFailure<CancellationException> suspend {
+                                client
+                                    .openResponsesSession(
+                                        LlmEndpoint(
+                                            Providers.openAiResponses(),
+                                            auth,
+                                            Some(Url.parse("http://127.0.0.1:1"))
+                                        )
+                                    );
+                                Unit
+                            }
+                            Unit
+                        }
+                    auth.entered.await()
+                    opening.cancel();
+                    opening.join()
+                    assertFalse(client.isClosed)
                 }
-                auth.entered.await()
-                opening.cancel(); opening.join()
-                assertFalse(client.isClosed)
             }
-        }
     }
 }
 

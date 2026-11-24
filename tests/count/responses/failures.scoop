@@ -14,14 +14,39 @@ private class ResponsesCountFailuresTest {
             val auth = RecordingAuth()
             val endpoint = LlmEndpoint(Providers.openAiResponses(), auth, Some(original.baseUrl))
             val deepSeek = LlmEndpoint(Providers.deepSeekResponses(), auth, Some(original.baseUrl))
-            val unsupported = endpoint.model("model", Some(ModelCapabilities(serverTokenCount = Unsupported("not available"))))
-            val prompt = LlmRequest([], extensions = [DialectExtension(OpenAiResponsesDialect().id, Json.parse("{\"prompt\":{\"id\":\"saved\"}}"))])
+            val unsupported = endpoint
+                .model(
+                    "model",
+                    Some(ModelCapabilities(serverTokenCount = Unsupported("not available")))
+                )
+            val prompt = LlmRequest(
+                [],
+                extensions = [
+                    DialectExtension(
+                        OpenAiResponsesDialect().id,
+                        Json.parse("{\"prompt\":{\"id\":\"saved\"}}")
+                    )
+                ]
+            )
             withLlmClient suspend { client ->
-                for ((model, request, path) in [(unsupported, sampleRequest, "/capabilities/serverTokenCount"),
-                    (deepSeek.model("model"), sampleRequest, "/provider"), (endpoint.model("model"), prompt, "/prompt")]) {
+                for (
+                    (model, request, path) in [
+                        (unsupported, sampleRequest, "/capabilities/serverTokenCount"),
+                        (deepSeek.model("model"), sampleRequest, "/provider"),
+                        (endpoint.model("model"), prompt, "/prompt")
+                    ]
+                ) {
                     val finished = FinishedCalls()
                     val failure = expectLlmFailure<LlmRequestException> suspend {
-                        client.countTokens(model, request, LlmCallOptions(onFinished = Some(suspend { value -> finished.record(value) }))); Unit
+                        client
+                            .countTokens(
+                                model,
+                                request,
+                                LlmCallOptions(
+                                    onFinished = Some(suspend { value -> finished.record(value) })
+                                )
+                            );
+                        Unit
                     }
                     assertEquals(path, failure.path)
                     assertEquals(1L, finished.values.size)
@@ -38,17 +63,27 @@ private class ResponsesCountFailuresTest {
         withLlmServer suspend { _, scope, listener, original ->
             val auth = RecordingAuth()
             val body = "{\"object\":\"response.input_tokens\",\"input_tokens\":-1}"
-            val serving = scope.launch suspend {
-                AsyncHttp1Connection.takeOwnershipAsServer(listener.accept(), scope).useAsync suspend { connection ->
-                    connection.receiveRequest()!!.body.readAllBytes(4096L)
-                    sendLlmReply(connection, 200U, body)
+            val serving = scope
+                .launch suspend {
+                    AsyncHttp1Connection
+                        .takeOwnershipAsServer(listener.accept(), scope)
+                        .useAsync suspend { connection ->
+                            connection.receiveRequest()!!.body.readAllBytes(4096L)
+                            sendLlmReply(connection, 200U, body)
+                        }
                 }
-            }
             val finished = FinishedCalls()
             withLlmClient suspend { client ->
                 val failure = expectLlmFailure<LlmProtocolException> suspend {
-                    client.countTokens(LlmEndpoint(Providers.openAiResponses(), auth, Some(original.baseUrl)).model("model"), sampleRequest,
-                        LlmCallOptions(onFinished = Some(suspend { value -> finished.record(value) }))); Unit
+                    client
+                        .countTokens(
+                            LlmEndpoint(Providers.openAiResponses(), auth, Some(original.baseUrl))
+                                .model("model"), sampleRequest,
+                            LlmCallOptions(
+                                onFinished = Some(suspend { value -> finished.record(value) })
+                            )
+                        );
+                    Unit
                 }
                 assertEquals("/input_tokens", failure.path)
                 assertEquals(body, Json.stringify(failure.native))

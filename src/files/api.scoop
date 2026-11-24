@@ -25,23 +25,36 @@ public interface LlmFileRegistration : LlmFileApi {
 
 /** Already available bytes; reading a local file is the caller's explicit operation. */
 public class LlmFileUpload public constructor(
-    public val filename: String, public val bytes: Array<Byte>,
-    public val mimeType: String = "application/octet-stream", public val extensions: Array<DialectExtension> = []
+    public val filename: String,
+    public val bytes: Array<Byte>,
+    public val mimeType: String = "application/octet-stream",
+    public val extensions: Array<DialectExtension> = []
 ) {
+    @GenerateWith("scoop.codec", ["ValueEncoder<LlmFileUpload>", "ValueDecoder<LlmFileUpload>"])
     public companion object : ValueEncoder<LlmFileUpload>, ValueDecoder<LlmFileUpload>
 }
 
 /** The exact body and content type authenticated and reused across retry attempts. */
-public class LlmFileUploadBody public constructor(public val bytes: Array<Byte>, public val contentType: String)
+public class LlmFileUploadBody public constructor(
+    public val bytes: Array<Byte>,
+    public val contentType: String
+)
 
 public class LlmFileInfo public constructor(
-    public val dialect: DialectId, public val id: String, public val reference: LlmFileReference?, public val native: JsonValue
+    public val dialect: DialectId,
+    public val id: String,
+    public val reference: LlmFileReference?,
+    public val native: JsonValue
 ) {
+    @GenerateWith("scoop.codec", ["ValueEncoder<LlmFileInfo>", "ValueDecoder<LlmFileInfo>"])
     public companion object : ValueEncoder<LlmFileInfo>, ValueDecoder<LlmFileInfo>
 }
 
 public class LlmFilePage public constructor(
-    public val dialect: DialectId, public val files: Array<LlmFileInfo>, public val native: JsonValue
+    public val dialect: DialectId,
+    public val files: Array<LlmFileInfo>,
+    public val native: JsonValue
 ) {
+    @GenerateWith("scoop.codec", ["ValueEncoder<LlmFilePage>", "ValueDecoder<LlmFilePage>"])
     public companion object : ValueEncoder<LlmFilePage>, ValueDecoder<LlmFilePage>
 }

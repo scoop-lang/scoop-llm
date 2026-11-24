@@ -3,11 +3,15 @@ package scoop.llm.client
 import scoop.bytes.ByteArrayBuilder
 import scoop.io.encoding.Base64
 import scoop.json.JsonObjectBuilder
+import scoop.json.jsonObject
 import scoop.json.JsonValue
 
 /** Known native fields have explicit merge rules; unknown fields remain event fragments. */
-internal class ChatStreamAudio public constructor(public val location: LlmItemLocation, private val retention: StreamRetention,
-    private val requireId: Boolean = true) {
+internal class ChatStreamAudio public constructor(
+    public val location: LlmItemLocation,
+    private val retention: StreamRetention,
+    private val requireId: Boolean = true
+) {
     private var id: String? = None
     private var expires: JsonValue? = None
     private val data: ByteArrayBuilder = ByteArrayBuilder()
@@ -19,10 +23,16 @@ internal class ChatStreamAudio public constructor(public val location: LlmItemLo
     public fun accept(raw: JsonValue, batch: LlmStreamBatch, path: String) {
         val fields = decodeChatValue<ChatStreamAudioFields>(raw, path)
         id = llmStreamIdentity(id, fields.id, path + "/id")
-        when (fields.expiresAt) { case Some(value) -> expires = Some(value); case None -> {} }
+        when (fields.expiresAt) {
+            case Some(val value) -> expires = Some(value);
+            case None -> {}
+        }
         if (fields.data != None) {
             hasData = true
-            val bytes = Base64.Default.withPadding(Base64.PaddingOption.Optional).decodeOrNone(fields.data!!) ?:
+            val bytes = Base64
+                .Default
+                .withPadding(Base64.PaddingOption.Optional)
+                .decodeOrNone(fields.data!!) ?:
                 throw DecodingException(path + "/data", "invalid Base64 audio chunk")
             if (retention == StreamRetention.Result) data.append(bytes)
             batch.observe(fields.data!!)
@@ -41,18 +51,45 @@ internal class ChatStreamAudio public constructor(public val location: LlmItemLo
     }
 
     public fun wire(path: String): JsonValue {
-        if (requireId && id == None) throw DecodingException(path + "/id", "audio ended without an ID")
-        val result = JsonObjectBuilder()
-        if (id != None) result.add("id", JsonValue.fromString(id!!))
-        if (hasData) result.add("data", JsonValue.fromString(Base64.Default.encode(data.toByteArray())))
-        if (hasTranscript) result.add("transcript", JsonValue.fromString(transcript.toString()))
-        when (expires) { case Some(value) -> result.add("expires_at", value); case None -> {} }
-        return result.build()
+        if (requireId && id == None)
+            throw DecodingException(path + "/id", "audio ended without an ID")
+        val result = jsonObject {
+            val result = this
+
+            if (this @ChatStreamAudio.id != None)
+                result.add("id", JsonValue.fromString(this @ChatStreamAudio.id!!))
+            if (this @ChatStreamAudio.hasData)
+                result
+                    .add(
+                        "data",
+                        JsonValue
+                            .fromString(
+                                Base64.Default.encode(this @ChatStreamAudio.data.toByteArray())
+                            )
+                    )
+            if (this @ChatStreamAudio.hasTranscript)
+                result
+                    .add(
+                        "transcript",
+                        JsonValue.fromString(this @ChatStreamAudio.transcript.toString())
+                    )
+            when (this @ChatStreamAudio.expires) {
+                case Some(val value) -> result.add("expires_at", value);
+                case None -> {}
+            }
+        }
+        return result
     }
-    public fun release() { data.clear(); transcript.clear() }
+    public fun release() {
+        data.clear();
+        transcript.clear()
+    }
 }
 
-internal class ChatStreamLegacyFunction public constructor(public val location: LlmItemLocation, private val retention: StreamRetention) {
+internal class ChatStreamLegacyFunction public constructor(
+    public val location: LlmItemLocation,
+    private val retention: StreamRetention
+) {
     private var name: String? = None
     private val arguments: StringBuilder = StringBuilder()
     public var historyAvailable: Boolean = true
@@ -72,9 +109,17 @@ internal class ChatStreamLegacyFunction public constructor(public val location: 
         }
     }
     public fun wire(path: String): JsonValue {
-        val functionName = name ?: throw DecodingException(path + "/name", "function call ended without a name")
-        return JsonObjectBuilder().add("name", JsonValue.fromString(functionName))
-            .add("arguments", JsonValue.fromString(arguments.toString())).build()
+        val functionName = name ?:
+            throw DecodingException(path + "/name", "function call ended without a name")
+        return jsonObject {
+            add("name", JsonValue.fromString(functionName))
+            add(
+                "arguments",
+                JsonValue.fromString(this @ChatStreamLegacyFunction.arguments.toString())
+            )
+        }
     }
-    public fun release() { arguments.clear() }
+    public fun release() {
+        arguments.clear()
+    }
 }

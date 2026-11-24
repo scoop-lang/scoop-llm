@@ -2,15 +2,28 @@ package scoop.llm.client
 
 import scoop.json.JsonValue
 
-public class GptLiveSent public constructor(public val sessionId: String, public val command: JsonValue, public val timing: LlmRequestTiming) {
+public class GptLiveSent public constructor(
+    public val sessionId: String,
+    public val command: JsonValue,
+    public val timing: LlmRequestTiming
+) {
+    @GenerateWith("scoop.codec", ["ValueEncoder<GptLiveSent>", "ValueDecoder<GptLiveSent>"])
     public companion object : ValueEncoder<GptLiveSent>, ValueDecoder<GptLiveSent>
 }
 
-public class GptLiveReceived public constructor(public val sessionId: String, public val message: GptLiveMessage, public val received: LlmTimePoint) {
+public class GptLiveReceived public constructor(
+    public val sessionId: String,
+    public val message: GptLiveMessage,
+    public val received: LlmTimePoint
+) {
+    @GenerateWith("scoop.codec", ["ValueEncoder<GptLiveReceived>", "ValueDecoder<GptLiveReceived>"])
     public companion object : ValueEncoder<GptLiveReceived>, ValueDecoder<GptLiveReceived>
 }
 
-public class GptLiveSessionClosedException public constructor() : Exception(Some("GPT-Live session is closed"))
+public class GptLiveSessionClosedException public constructor() :
+    Exception(Some("GPT-Live session is closed"))
 
-public class GptLiveSessionRejectedException public constructor(public val received: GptLiveReceived) :
+public class GptLiveSessionRejectedException public constructor(
+    public val received: GptLiveReceived
+) :
     Exception(Some("GPT-Live session initialization was rejected"))

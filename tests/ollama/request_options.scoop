@@ -8,8 +8,12 @@ import scoop.test.*
 private class OllamaRequestOptionsTest {
     @Test
     fun `Ollama explicit zero sampling empty stops and model defined thinking levels survive serialization`() {
-        val options = LlmGenerationOptions(temperature = Some(0.0), topP = Some(0.0), topK = Some(0UL),
-            maxOutputTokens = Some(0UL), stop = Some([]), candidates = Some(1UL), reasoning = Some(ReasoningOptions(effort = Some("MODEL_LEVEL"))))
+        val options = LlmGenerationOptions(
+            temperature = Some(0.0), topP = Some(0.0), topK = Some(0UL),
+            maxOutputTokens = Some(0UL), stop = Some([]), candidates = Some(1UL), reasoning = Some(
+                ReasoningOptions(effort = Some("MODEL_LEVEL"))
+            )
+        )
         val request = Json.decodeFromString<LlmRequest>(Json.encodeToString(ollamaInput(options)))
         val body = ollamaEncode(request)
         val sampling = body["options"]!!
@@ -21,9 +25,22 @@ private class OllamaRequestOptionsTest {
         assertEquals(0L, sampling["stop"]!!.size)
         assertEquals("MODEL_LEVEL", body["think"]!!.asString())
         assertFalse(body.containsKey("candidates"))
-        for (enabled in [true, false]) assertEquals(enabled,
-            ollamaEncode(ollamaInput(LlmGenerationOptions(reasoning = Some(ReasoningOptions(enabled = Some(enabled))))))["think"]!!.asBoolean())
-        assertFalse(ollamaEncode(ollamaInput(LlmGenerationOptions(reasoning = Some(ReasoningOptions())))).containsKey("think"))
+        for (enabled in [true, false])
+            assertEquals(
+                enabled,
+                ollamaEncode(
+                    ollamaInput(
+                        LlmGenerationOptions(
+                            reasoning = Some(ReasoningOptions(enabled = Some(enabled)))
+                        )
+                    )
+                )["think"]!!
+                    .asBoolean()
+            )
+        assertFalse(
+            ollamaEncode(ollamaInput(LlmGenerationOptions(reasoning = Some(ReasoningOptions()))))
+                .containsKey("think")
+        )
     }
 
     @Test
@@ -34,21 +51,48 @@ private class OllamaRequestOptionsTest {
             (LlmGenerationOptions(topP = Some(-0.1)), "/options/topP"),
             (LlmGenerationOptions(candidates = Some(2UL)), "/options/candidates"),
             (LlmGenerationOptions(parallelToolCalls = Some(false)), "/options/parallelToolCalls"),
-            (LlmGenerationOptions(reasoning = Some(ReasoningOptions(effort = Some("")))), "/options/reasoning/effort"),
-            (LlmGenerationOptions(reasoning = Some(ReasoningOptions(enabled = Some(false), effort = Some("low")))), "/options/reasoning/effort"),
-            (LlmGenerationOptions(reasoning = Some(ReasoningOptions(budgetTokens = Some(1UL)))), "/options/reasoning/budgetTokens")]
-        for ((options, path) in invalid) assertOllamaRequestFailure(ollamaInput(options), path)
+            (
+                LlmGenerationOptions(reasoning = Some(ReasoningOptions(effort = Some("")))),
+                "/options/reasoning/effort"
+            ),
+            (
+                LlmGenerationOptions(
+                    reasoning = Some(ReasoningOptions(enabled = Some(false), effort = Some("low")))
+                ),
+                "/options/reasoning/effort"
+            ),
+            (
+                LlmGenerationOptions(reasoning = Some(ReasoningOptions(budgetTokens = Some(1UL)))),
+                "/options/reasoning/budgetTokens"
+            )
+        ]
+        for ((options, path) in invalid)
+            assertOllamaRequestFailure(ollamaInput(options), path)
     }
 
     @Test
     fun `Ollama output schema is a native schema value without invented name or strict switches`() {
-        assertEquals("json", ollamaEncode(ollamaInput(LlmGenerationOptions(output = JsonObject)))["format"]!!.asString())
-        val schema = Json.parse("{\"type\":\"object\",\"properties\":{\"count\":{\"const\":9007199254740993}}}")
-        val body = ollamaEncode(ollamaInput(LlmGenerationOptions(output = JsonSchema(schema, strict = Some(true)))))
+        assertEquals(
+            "json",
+            ollamaEncode(ollamaInput(LlmGenerationOptions(output = JsonObject)))["format"]!!
+                .asString()
+        )
+        val schema = Json
+            .parse("{\"type\":\"object\",\"properties\":{\"count\":{\"const\":9007199254740993}}}")
+        val body = ollamaEncode(
+            ollamaInput(LlmGenerationOptions(output = JsonSchema(schema, strict = Some(true))))
+        )
         assertEquals(Json.stringify(schema), Json.stringify(body["format"]!!))
-        for ((format, path) in [(OutputFormat.JsonSchema(schema, name = "custom"), "/options/output/name"),
-            (OutputFormat.JsonSchema(schema, description = Some("help")), "/options/output/description"),
-            (OutputFormat.JsonSchema(schema, strict = Some(false)), "/options/output/strict")])
+        for (
+            (format, path) in [
+                (OutputFormat.JsonSchema(schema, name = "custom"), "/options/output/name"),
+                (
+                    OutputFormat.JsonSchema(schema, description = Some("help")),
+                    "/options/output/description"
+                ),
+                (OutputFormat.JsonSchema(schema, strict = Some(false)), "/options/output/strict")
+            ]
+        )
             assertOllamaRequestFailure(ollamaInput(LlmGenerationOptions(output = format)), path)
     }
 }

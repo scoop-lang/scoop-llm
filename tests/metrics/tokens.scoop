@@ -32,12 +32,14 @@ private class TokenUsageTest {
 
     @Test
     fun `subcounts are preserved without inventing or double counting totals`() {
-        val usage = TokenUsage(inputTokens = Some(100L), nonCachedInputTokens = Some(20L),
+        val usage = TokenUsage(
+            inputTokens = Some(100L), nonCachedInputTokens = Some(20L),
             outputTokens = Some(50L), cacheReadTokens = Some(70L), cacheWriteTokens = Some(10L),
             reasoningTokens = Some(30L), modality = [
                 ModalityTokenUsage(TokenDirection.Input, TokenModality.Image, 40L),
                 ModalityTokenUsage(TokenDirection.Output, TokenModality.Text, 20L)
-            ])
+            ]
+        )
         val restored = Json.decodeFromString<TokenUsage>(Json.encodeToString(usage))
         assertEquals(Some(100L), restored.inputTokens)
         assertEquals(Some(20L), restored.nonCachedInputTokens)
@@ -56,9 +58,16 @@ private class TokenUsageTest {
 
     @Test
     fun `large integers and provider modality names remain exact`() {
-        val usage = TokenUsage(totalTokens = Some(9223372036854775807L), modality = [
-            ModalityTokenUsage(TokenDirection.Input, TokenModality.Other("provider-kind"), 9007199254740993L)
-        ])
+        val usage = TokenUsage(
+            totalTokens = Some(9223372036854775807L),
+            modality = [
+                ModalityTokenUsage(
+                    TokenDirection.Input,
+                    TokenModality.Other("provider-kind"),
+                    9007199254740993L
+                )
+            ]
+        )
         val restored = Json.decodeFromString<TokenUsage>(Json.encodeToString(usage))
         assertEquals(usage.totalTokens, restored.totalTokens)
         assertEquals(9007199254740993L, restored.modality[0L].tokens)
@@ -67,13 +76,37 @@ private class TokenUsageTest {
 
     @Test
     fun `negative token counts are rejected at construction`() {
-        assertFailsWith<IllegalArgumentException> { val invalid = TokenUsage(inputTokens = Some(-1L)); Unit }
-        assertFailsWith<IllegalArgumentException> { val invalid = TokenUsage(nonCachedInputTokens = Some(-1L)); Unit }
-        assertFailsWith<IllegalArgumentException> { val invalid = TokenUsage(outputTokens = Some(-1L)); Unit }
-        assertFailsWith<IllegalArgumentException> { val invalid = TokenUsage(totalTokens = Some(-1L)); Unit }
-        assertFailsWith<IllegalArgumentException> { val invalid = TokenUsage(cacheReadTokens = Some(-1L)); Unit }
-        assertFailsWith<IllegalArgumentException> { val invalid = TokenUsage(cacheWriteTokens = Some(-1L)); Unit }
-        assertFailsWith<IllegalArgumentException> { val invalid = TokenUsage(reasoningTokens = Some(-1L)); Unit }
-        assertFailsWith<IllegalArgumentException> { val invalid = ModalityTokenUsage(TokenDirection.Input, TokenModality.Text, -1L); Unit }
+        assertFailsWith<IllegalArgumentException> {
+            val invalid = TokenUsage(inputTokens = Some(-1L));
+            Unit
+        }
+        assertFailsWith<IllegalArgumentException> {
+            val invalid = TokenUsage(nonCachedInputTokens = Some(-1L));
+            Unit
+        }
+        assertFailsWith<IllegalArgumentException> {
+            val invalid = TokenUsage(outputTokens = Some(-1L));
+            Unit
+        }
+        assertFailsWith<IllegalArgumentException> {
+            val invalid = TokenUsage(totalTokens = Some(-1L));
+            Unit
+        }
+        assertFailsWith<IllegalArgumentException> {
+            val invalid = TokenUsage(cacheReadTokens = Some(-1L));
+            Unit
+        }
+        assertFailsWith<IllegalArgumentException> {
+            val invalid = TokenUsage(cacheWriteTokens = Some(-1L));
+            Unit
+        }
+        assertFailsWith<IllegalArgumentException> {
+            val invalid = TokenUsage(reasoningTokens = Some(-1L));
+            Unit
+        }
+        assertFailsWith<IllegalArgumentException> {
+            val invalid = ModalityTokenUsage(TokenDirection.Input, TokenModality.Text, -1L);
+            Unit
+        }
     }
 }

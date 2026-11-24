@@ -19,17 +19,20 @@ public class LlmRequest public constructor(
         checkRequestTools(tools, options.toolChoice)
     }
 
+    @GenerateWith("scoop.codec", ["ValueEncoder<LlmRequest>", "ValueDecoder<LlmRequest>"])
     public companion object : ValueEncoder<LlmRequest>, ValueDecoder<LlmRequest>
 }
 
 private fun checkInputExtensions(item: LlmInputItem, path: String): Unit = when (item) {
-    case Message(content, _, values) -> {
+    case Message(val content, _, val values) -> {
         checkDialectExtensions(values, path + "/extensions")
         checkContentExtensions(content, path + "/content")
     }
-    case ToolResult(_, content, _, values) -> {
+
+    case ToolResult(_, val content, _, val values) -> {
         checkDialectExtensions(values, path + "/extensions")
         checkContentExtensions(content, path + "/content")
     }
+
     case History(_) -> Unit
 }

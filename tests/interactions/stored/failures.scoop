@@ -15,16 +15,25 @@ private class StoredInteractionsFailuresTest {
         withLlmServer suspend { _, _, _, original ->
             val auth = RecordingAuth()
             withLlmClient suspend { client ->
-                for ((provider, id, path) in [(Providers.openAiResponses(), "id", "/provider"),
-                    (Providers.geminiInteractions(), "", "/interactionId")]) {
+                for (
+                    (provider, id, path) in [
+                        (Providers.openAiResponses(), "id", "/provider"),
+                        (Providers.geminiInteractions(), "", "/interactionId")
+                    ]
+                ) {
                     val endpoint = LlmEndpoint(provider, auth, Some(original.baseUrl))
                     for (operation in ["retrieve", "cancel", "delete"]) {
                         val finished = FinishedCalls()
-                        val options = LlmCallOptions(onFinished = Some(suspend { metadata -> finished.record(metadata) }))
+                        val options = LlmCallOptions(
+                            onFinished = Some(suspend { metadata -> finished.record(metadata) })
+                        )
                         val error = expectLlmFailure<LlmRequestException> suspend {
-                            if (operation == "retrieve") client.retrieveInteraction(endpoint, id, options = options)
-                            else if (operation == "cancel") client.cancelInteraction(endpoint, id, options = options)
-                            else client.deleteInteraction(endpoint, id, options)
+                            if (operation == "retrieve")
+                                client.retrieveInteraction(endpoint, id, options = options)
+                            else if (operation == "cancel")
+                                client.cancelInteraction(endpoint, id, options = options)
+                            else
+                                client.deleteInteraction(endpoint, id, options)
                             Unit
                         }
                         assertEquals(path, error.path)
@@ -43,29 +52,48 @@ private class StoredInteractionsFailuresTest {
             withLlmServer suspend { _, scope, listener, original ->
                 val auth = RecordingAuth()
                 val status = if (operation == "malformed") 200U else 404U
-                val body = if (operation == "malformed") Json.stringify(interactionsReplace(
-                    interactionsBody("[]"), "id", Some(JsonValue.fromString(""))))
-                    else "{\"error\":{\"code\":404,\"status\":\"NOT_FOUND\",\"message\":\"missing interaction\"}}"
-                val serving = scope.launch suspend {
-                    AsyncHttp1Connection.takeOwnershipAsServer(listener.accept(), scope).useAsync suspend { connection ->
-                        connection.receiveRequest()!!.body.readAllBytes(4096L)
-                        sendLlmReply(connection, status, body)
+                val body = if (operation == "malformed")
+                    Json
+                        .stringify(
+                            interactionsReplace(
+                                interactionsBody("[]"), "id", Some(JsonValue.fromString(""))
+                            )
+                        )
+                else
+                    "{\"error\":{\"code\":404,\"status\":\"NOT_FOUND\",\"message\":\"missing interaction\"}}"
+                val serving = scope
+                    .launch suspend {
+                        AsyncHttp1Connection
+                            .takeOwnershipAsServer(listener.accept(), scope)
+                            .useAsync suspend { connection ->
+                                connection.receiveRequest()!!.body.readAllBytes(4096L)
+                                sendLlmReply(connection, status, body)
+                            }
                     }
-                }
                 val finished = FinishedCalls()
                 withLlmClient suspend { client ->
-                    val endpoint = LlmEndpoint(Providers.geminiInteractions(), auth, Some(original.baseUrl))
-                    val options = LlmCallOptions(onFinished = Some(suspend { metadata -> finished.record(metadata) }))
+                    val endpoint = LlmEndpoint(
+                        Providers.geminiInteractions(),
+                        auth,
+                        Some(original.baseUrl)
+                    )
+                    val options = LlmCallOptions(
+                        onFinished = Some(suspend { metadata -> finished.record(metadata) })
+                    )
                     if (operation == "malformed") {
                         val error = expectLlmFailure<LlmProtocolException> suspend {
-                            client.retrieveInteraction(endpoint, "id", options = options); Unit
+                            client.retrieveInteraction(endpoint, "id", options = options);
+                            Unit
                         }
                         assertEquals("/id", error.path)
                     } else {
                         val error = expectLlmFailure<LlmServiceException> suspend {
-                            if (operation == "retrieve") client.retrieveInteraction(endpoint, "id", options = options)
-                            else if (operation == "cancel") client.cancelInteraction(endpoint, "id", options = options)
-                            else client.deleteInteraction(endpoint, "id", options)
+                            if (operation == "retrieve")
+                                client.retrieveInteraction(endpoint, "id", options = options)
+                            else if (operation == "cancel")
+                                client.cancelInteraction(endpoint, "id", options = options)
+                            else
+                                client.deleteInteraction(endpoint, "id", options)
                             Unit
                         }
                         assertEquals(404U, error.status)

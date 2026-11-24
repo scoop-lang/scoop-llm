@@ -1,9 +1,13 @@
 package scoop.llm.client
 
 import scoop.json.JsonObjectBuilder
+import scoop.json.jsonObject
 import scoop.json.JsonValue
 
-internal class ChatStreamTool public constructor(public val index: Long, public val location: LlmItemLocation) {
+internal class ChatStreamTool public constructor(
+    public val index: Long,
+    public val location: LlmItemLocation
+) {
     private var id: String? = None
     private var kind: String? = None
     private var inputKind: String? = None
@@ -11,7 +15,13 @@ internal class ChatStreamTool public constructor(public val index: Long, public 
     private val input: StringBuilder = StringBuilder()
     public var historyAvailable: Boolean = true
 
-    public fun accept(raw: JsonValue, dialect: DialectId, tools: Array<ToolDefinition>, batch: LlmStreamBatch, path: String) {
+    public fun accept(
+        raw: JsonValue,
+        dialect: DialectId,
+        tools: Array<ToolDefinition>,
+        batch: LlmStreamBatch,
+        path: String
+    ) {
         val fields = decodeChatValue<ChatStreamToolFields>(raw, path)
         id = llmStreamIdentity(id, fields.id, path + "/id")
         kind = llmStreamIdentity(kind, fields.type, path + "/type")
@@ -27,7 +37,13 @@ internal class ChatStreamTool public constructor(public val index: Long, public 
         unknown(raw, ["index", "id", "type", "function", "custom"], "chat.tool.delta", batch)
     }
 
-    private fun readFunction(raw: JsonValue?, dialect: DialectId, tools: Array<ToolDefinition>, batch: LlmStreamBatch, path: String) {
+    private fun readFunction(
+        raw: JsonValue?,
+        dialect: DialectId,
+        tools: Array<ToolDefinition>,
+        batch: LlmStreamBatch,
+        path: String
+    ) {
         val present = raw ?: return
         selectInputKind("function", path)
         val value = decodeChatValue<ChatStreamFunctionFields>(present, path)
@@ -36,7 +52,13 @@ internal class ChatStreamTool public constructor(public val index: Long, public 
         unknown(present, ["name", "arguments"], "chat.tool.function", batch)
     }
 
-    private fun readCustom(raw: JsonValue?, dialect: DialectId, tools: Array<ToolDefinition>, batch: LlmStreamBatch, path: String) {
+    private fun readCustom(
+        raw: JsonValue?,
+        dialect: DialectId,
+        tools: Array<ToolDefinition>,
+        batch: LlmStreamBatch,
+        path: String
+    ) {
         val present = raw ?: return
         selectInputKind("custom", path)
         val value = decodeChatValue<ChatStreamCustomFields>(present, path)
@@ -47,10 +69,16 @@ internal class ChatStreamTool public constructor(public val index: Long, public 
 
     private fun selectInputKind(value: String, path: String) {
         inputKind = llmStreamIdentity(inputKind, Some(value), path)
-        if (kind != None && kind != Some(value)) throw DecodingException(path, "tool kind disagrees with input")
+        if (kind != None && kind != Some(value))
+            throw DecodingException(path, "tool kind disagrees with input")
     }
 
-    private fun append(fragment: String?, dialect: DialectId, tools: Array<ToolDefinition>, batch: LlmStreamBatch) {
+    private fun append(
+        fragment: String?,
+        dialect: DialectId,
+        tools: Array<ToolDefinition>,
+        batch: LlmStreamBatch
+    ) {
         val text = fragment ?: return
         input.append(text)
         var reference: ClientToolCallReference? = None
@@ -62,7 +90,12 @@ internal class ChatStreamTool public constructor(public val index: Long, public 
         batch.observe(text)
     }
 
-    private fun unknown(value: JsonValue, known: Array<String>, event: String, batch: LlmStreamBatch) {
+    private fun unknown(
+        value: JsonValue,
+        known: Array<String>,
+        event: String,
+        batch: LlmStreamBatch
+    ) {
         val extra = llmStreamUnknown(value, known)
         if (extra.size == 0L) return
         historyAvailable = false
@@ -71,16 +104,37 @@ internal class ChatStreamTool public constructor(public val index: Long, public 
 
     public fun wire(path: String): JsonValue {
         val type = kind ?: throw DecodingException(path + "/type", "tool call ended without a type")
-        val result = JsonObjectBuilder().add("type", JsonValue.fromString(type))
-        if (id != None) result.add("id", JsonValue.fromString(id!!))
-        if (type == "function" || type == "custom") {
-            if (id == None) throw DecodingException(path + "/id", "tool call ended without an ID")
-            val toolName = name ?: throw DecodingException(path + "/" + type + "/name", "tool call ended without a name")
-            result.add(type, JsonObjectBuilder().add("name", JsonValue.fromString(toolName))
-                .add(if (type == "function") "arguments" else "input", JsonValue.fromString(input.toString())).build())
+        val result = jsonObject {
+            val result = this
+            result.add("type", JsonValue.fromString(type))
+
+            if (this @ChatStreamTool.id != None)
+                result.add("id", JsonValue.fromString(this @ChatStreamTool.id!!))
+            if (type == "function" || type == "custom") {
+                if (this @ChatStreamTool.id == None)
+                    throw DecodingException(path + "/id", "tool call ended without an ID")
+                val toolName = this @ChatStreamTool.name ?:
+                    throw DecodingException(
+                        path + "/" + type + "/name",
+                        "tool call ended without a name"
+                    )
+                result
+                    .add(
+                        type,
+                        jsonObject {
+                            add("name", JsonValue.fromString(toolName))
+                            add(
+                                if (type == "function") "arguments" else "input",
+                                JsonValue.fromString(this @ChatStreamTool.input.toString())
+                            )
+                        }
+                    )
+            }
         }
-        return result.build()
+        return result
     }
 
-    public fun release() { input.clear() }
+    public fun release() {
+        input.clear()
+    }
 }

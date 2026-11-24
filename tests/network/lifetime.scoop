@@ -10,8 +10,12 @@ private class LlmStreamLifetimeTest {
     fun `early close does not drain an unread response`() {
         withStreamReply(streamReply) suspend { client, model ->
             val finished = FinishedCalls()
-            val stream = client.openStream(model, sampleRequest,
-                LlmCallOptions(onFinished = Some(suspend { value -> finished.record(value) })), StreamRetention.Result)
+            val stream = client
+                .openStream(
+                    model, sampleRequest,
+                    LlmCallOptions(onFinished = Some(suspend { value -> finished.record(value) })),
+                    StreamRetention.Result
+                )
             stream.close()
             stream.close()
             assertTrue(stream.isClosed)
@@ -19,25 +23,55 @@ private class LlmStreamLifetimeTest {
             assertEquals(None, stream.metadata.attempts[0L].response.firstEventAt)
             assertEquals(None, stream.metadata.attempts[0L].response.completedAt)
             assertEquals(1L, finished.values.size)
-            expectLlmFailure<CancellationException> suspend { stream.next(); Unit }
-            expectLlmFailure<CancellationException> suspend { stream.result(); Unit }
+            expectLlmFailure<CancellationException> suspend {
+                stream.next();
+                Unit
+            }
+            expectLlmFailure<CancellationException> suspend {
+                stream.result();
+                Unit
+            }
         }
     }
 
     @Test
     fun `concurrent next is rejected and read cancellation awaits the completion callback`() {
         withWaitingStream suspend { scope, client, model, _ ->
+            val started = LlmGate()
             val entered = LlmGate()
             val release = LlmGate()
             val finished = FinishedCalls()
-            val stream = client.openStream(model, sampleRequest, LlmCallOptions(onFinished = Some(suspend { value ->
-                finished.record(value); entered.signal(); release.await()
-            })))
-            val reading = scope.launch suspend {
-                expectLlmFailure<CancellationException> suspend { stream.useAsync suspend { opened -> opened.next(); Unit } }
+            val stream = client
+                .openStream(
+                    model,
+                    sampleRequest,
+                    LlmCallOptions(
+                        onFinished = Some(
+                            suspend { value ->
+                                finished.record(value);
+                                entered.signal();
+                                release.await()
+                            }
+                        )
+                    )
+                )
+            val reading = scope
+                .launch suspend {
+                    expectLlmFailure<CancellationException> suspend {
+                        stream
+                            .useAsync suspend { opened ->
+                                started.signal()
+                                opened.next();
+                                Unit
+                            }
+                    }
+                    Unit
+                }
+            started.await()
+            expectLlmFailure<IllegalStateException> suspend {
+                stream.next();
                 Unit
             }
-            expectLlmFailure<IllegalStateException> suspend { stream.next(); Unit }
             reading.cancel()
             entered.await()
             assertFalse(reading.isCompleted)
@@ -55,9 +89,19 @@ private class LlmStreamLifetimeTest {
         withWaitingStream suspend { scope, client, model, _ ->
             val entered = LlmGate()
             val release = LlmGate()
-            val stream = client.openStream(model, sampleRequest, LlmCallOptions(onFinished = Some(suspend { _ ->
-                entered.signal(); release.await()
-            })))
+            val stream = client
+                .openStream(
+                    model,
+                    sampleRequest,
+                    LlmCallOptions(
+                        onFinished = Some(
+                            suspend { _ ->
+                                entered.signal();
+                                release.await()
+                            }
+                        )
+                    )
+                )
             val closing = scope.launch suspend { client.close() }
             entered.await()
             assertFalse(closing.isCompleted)

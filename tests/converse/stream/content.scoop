@@ -11,9 +11,12 @@ private class ConverseStreamContentTest {
     fun `Converse EventStream structured output spans consecutive text blocks without creating ambiguous messages`() {
         val decoder = converseStream()
         converseBegin(decoder)
-        converseDelta(decoder, 0L, "{\"text\":\"{\\\"count\\\":\"}"); converseStop(decoder, 0L)
-        converseDelta(decoder, 1L, "{\"text\":\"7}\"}"); converseStop(decoder, 1L)
-        converseEnd(decoder); decoder.endInput()
+        converseDelta(decoder, 0L, "{\"text\":\"{\\\"count\\\":\"}");
+        converseStop(decoder, 0L)
+        converseDelta(decoder, 1L, "{\"text\":\"7}\"}");
+        converseStop(decoder, 1L)
+        converseEnd(decoder);
+        decoder.endInput()
         val saved = Json.decodeFromString<LlmResponse>(Json.encodeToString(decoder.response()))
         assertEquals(7L, saved.decodeOutput<ConverseAnswer>().count)
     }
@@ -25,19 +28,31 @@ private class ConverseStreamContentTest {
         val first = converseTextEvents(converseDelta(decoder, 0L, "{\"text\":\"hello\"}"))[0L]
         val second = converseTextEvents(converseDelta(decoder, 1L, "{\"text\":\" 世界\"}"))[0L]
         val again = converseTextEvents(converseDelta(decoder, 0L, "{\"text\":\"!\"}"))[0L]
-        assertEquals(0L, first.location.itemIndex); assertEquals(0L, second.location.itemIndex)
-        assertEquals(0L, again.partIndex); assertEquals(1L, second.partIndex)
-        converseStop(decoder, 1L); converseStop(decoder, 0L); converseEnd(decoder)
+        assertEquals(0L, first.location.itemIndex);
+        assertEquals(0L, second.location.itemIndex)
+        assertEquals(0L, again.partIndex);
+        assertEquals(1L, second.partIndex)
+        converseStop(decoder, 1L);
+        converseStop(decoder, 0L);
+        converseEnd(decoder)
         assertFalse(decoder.isFinished)
-        assertFailsWith<LlmOutputException> { decoder.response(); Unit }
+        assertFailsWith<LlmOutputException> {
+            decoder.response();
+            Unit
+        }
         decoder.endInput()
         val response = decoder.response()
         assertEquals("hello! 世界", response.text)
         assertEquals(1L, response.candidates[0L].items.size)
-        when (response.candidates[0L].items[0L]) { case Message(parts, _) -> assertEquals(2L, parts.size); else -> fail() }
+        when (response.candidates[0L].items[0L]) {
+            case Message(val parts, _) -> assertEquals(2L, parts.size);
+            else -> fail()
+        }
         val saved = Json.decodeFromString<LlmResponse>(Json.encodeToString(response))
         assertEquals("hello!", converseHistory(saved)["content"]!![0L]["text"]!!.asString())
-        assertEquals(None, response.id); assertEquals(None, response.model); assertEquals(None, response.createdAt)
+        assertEquals(None, response.id);
+        assertEquals(None, response.model);
+        assertEquals(None, response.createdAt)
         assertEquals(0L, decoder.endInput().events.size)
     }
 
@@ -46,7 +61,8 @@ private class ConverseStreamContentTest {
         val decoder = converseStream()
         converseBegin(decoder)
         val thought = converseDelta(decoder, 0L, "{\"reasoningContent\":{\"text\":\"think\"}}")
-        assertTrue(thought.hasOutput); assertFalse(thought.hasText)
+        assertTrue(thought.hasOutput);
+        assertFalse(thought.hasText)
         converseDelta(decoder, 0L, "{\"reasoningContent\":{\"signature\":\"sig\"}}")
         converseDelta(decoder, 0L, "{\"reasoningContent\":{\"signature\":\"nature\"}}")
         converseStop(decoder, 0L)
@@ -56,20 +72,36 @@ private class ConverseStreamContentTest {
         converseStart(decoder, 2L, "{\"image\":{\"format\":\"png\"}}")
         converseDelta(decoder, 2L, "{\"image\":{\"source\":{\"bytes\":\"QQ==\"}}}")
         converseDelta(decoder, 2L, "{\"image\":{\"source\":{\"bytes\":\"Qg==\"}}}")
-        converseStop(decoder, 2L); converseEnd(decoder); decoder.endInput()
+        converseStop(decoder, 2L);
+        converseEnd(decoder);
+        decoder.endInput()
         val saved = Json.decodeFromString<LlmResponse>(Json.encodeToString(decoder.response()))
         val content = converseHistory(saved)["content"]!!
-        assertEquals("signature", content[0L]["reasoningContent"]!!["reasoningText"]!!["signature"]!!.asString())
+        assertEquals(
+            "signature",
+            content[0L]["reasoningContent"]!!["reasoningText"]!!["signature"]!!.asString()
+        )
         assertEquals("QUI=", content[1L]["reasoningContent"]!!["redactedContent"]!!.asString())
         when (saved.candidates[0L].items[2L]) {
-            case Message(parts, _) -> when (parts[0L]) {
-                case Media(Image, Bytes(bytes, mime)) -> { assertEquals("4142", bytes.toHexString()); assertEquals("image/png", mime) }
-                else -> fail()
-            }
+            case Message(val parts, _) ->
+                when (parts[0L]) {
+                    case Media(Image, Bytes(val bytes, val mime)) -> {
+                        assertEquals("4142", bytes.toHexString());
+                        assertEquals("image/png", mime)
+                    }
+
+                    else -> fail()
+                }
             else -> fail()
         }
         val request = LlmRequest(saved.toInput())
-        assertEquals("signature", converseEncode(request)["messages"]!![0L]["content"]!![0L]["reasoningContent"]!!["reasoningText"]!!["signature"]!!.asString())
+        assertEquals(
+            "signature",
+            converseEncode(request)["messages"]!![0L]["content"]!![0L]["reasoningContent"]!![
+                "reasoningText"
+            ]!!["signature"]!!
+                .asString()
+        )
     }
 
     @Test
@@ -77,23 +109,37 @@ private class ConverseStreamContentTest {
         val decoder = converseStream()
         converseBegin(decoder)
         converseDelta(decoder, 0L, "{\"text\":\"answer\"}")
-        val citation = "{\"citation\":{\"title\":\"source\",\"location\":{\"web\":{\"url\":\"https://example.com/source\"}}}}"
-        converseDelta(decoder, 0L, citation); converseStop(decoder, 0L)
+        val citation =
+            "{\"citation\":{\"title\":\"source\",\"location\":{\"web\":{\"url\":\"https://example.com/source\"}}}}"
+        converseDelta(decoder, 0L, citation);
+        converseStop(decoder, 0L)
         for (index in [1L, 2L]) {
             val update = converseDelta(decoder, index, citation)
             when (update.events[0L]) {
-                case Citation(location, part, value) -> {
-                    assertEquals(0L, location.itemIndex); assertEquals(0L, part)
-                    assertTrue(when (value.range) { case None -> true; else -> false })
+                case Citation(val location, val part, val value) -> {
+                    assertEquals(0L, location.itemIndex);
+                    assertEquals(0L, part)
+                    assertTrue(
+                        when (value.range) {
+                            case None -> true;
+                            else -> false
+                        }
+                    )
                 }
+
                 else -> fail()
             }
             converseStop(decoder, index)
         }
-        converseEnd(decoder); decoder.endInput()
+        converseEnd(decoder);
+        decoder.endInput()
         val result = decoder.response()
         when (result.candidates[0L].items[0L]) {
-            case Message(parts, _) -> when (parts[0L]) { case Text(_, values) -> assertEquals(3L, values.size); else -> fail() }
+            case Message(val parts, _) ->
+                when (parts[0L]) {
+                    case Text(_, val values) -> assertEquals(3L, values.size);
+                    else -> fail()
+                }
             else -> fail()
         }
         assertEquals(3L, converseHistory(result)["content"]!!.size)
@@ -105,12 +151,18 @@ private class ConverseStreamContentTest {
         converseBegin(decoder)
         converseDelta(decoder, 0L, "{\"future\":{\"exact\":1e400}}")
         converseDelta(decoder, 0L, "{\"future\":{\"extra\":true}}")
-        converseStop(decoder, 0L); converseEnd(decoder); decoder.endInput()
+        converseStop(decoder, 0L);
+        converseEnd(decoder);
+        decoder.endInput()
         val result = decoder.response()
         assertTrue(result.nativeEvents.size >= 2L)
-        assertFailsWith<LlmOutputException> { result.toInput(); Unit }
+        assertFailsWith<LlmOutputException> {
+            result.toInput();
+            Unit
+        }
         when (result.candidates[0L].items[0L]) {
-            case Native(_, value) -> assertEquals("1e400", value["future"]!!["exact"]!!.asNumberToken())
+            case Native(_, val value) ->
+                assertEquals("1e400", value["future"]!!["exact"]!!.asNumberToken())
             else -> fail()
         }
     }
@@ -122,13 +174,19 @@ private class ConverseStreamContentTest {
         converseStart(decoder, 0L, "{\"image\":{\"format\":\"png\"}}")
         converseDelta(decoder, 0L, "{\"image\":{\"source\":{\"bytes\":\"QQ==\"}}}")
         converseDelta(decoder, 0L, "{\"image\":{\"error\":{\"message\":\"incomplete\"}}}")
-        converseStop(decoder, 0L); converseEnd(decoder); decoder.endInput()
+        converseStop(decoder, 0L);
+        converseEnd(decoder);
+        decoder.endInput()
         val result = decoder.response()
         when (result.candidates[0L].items[0L]) {
-            case Native(_, value) -> assertEquals("QQ==", value["image"]!!["source"]!!["bytes"]!!.asString())
+            case Native(_, val value) ->
+                assertEquals("QQ==", value["image"]!!["source"]!!["bytes"]!!.asString())
             else -> fail()
         }
         assertEquals("incomplete", result.nativeEvents[0L].value["error"]!!["message"]!!.asString())
-        assertFailsWith<LlmOutputException> { result.toInput(); Unit }
+        assertFailsWith<LlmOutputException> {
+            result.toInput();
+            Unit
+        }
     }
 }

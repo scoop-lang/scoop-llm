@@ -1,6 +1,8 @@
 package scoop.llm.client
 
 import scoop.asyncio.*
+import scoop.concurrent.Channel
+import scoop.concurrent.ChannelClosedException
 import scoop.http.client.HttpClient
 import scoop.platform.concurrent.Mutex
 
@@ -15,89 +17,161 @@ internal class LlmClientState(val loop: EventLoop, val http: HttpClient, val own
     val closeWaiters = ArrayList<Continuation<Unit>>()
 }
 
-internal fun startLlmOwner(state: LlmClientState, parent: CoroutineScope) {
-    parent.launch suspend {
-        suspendCoroutine<Unit> { hold ->
-            state.lock.withLock { state.ownerHold = Some(hold); state.adopted = true }
-            startCoroutine<Unit>(suspend { runLlmOwner(state) }, LlmOwnerCompletion(state))
+internal suspend fun startLlmOwner(state: LlmClientState, parent: CoroutineScope) {
+    val caller = currentJobOrNone() ?:
+        throw IllegalStateException(Some("LLM opening requires a job"))
+    val ready = Channel<Unit>(1L)
+    val claimed = AtomicBoolean(false)
+    val task = parent
+        .launch {
+            if (!claimed.compareAndSet(false, true)) return@launch
+            try {
+                suspendCoroutine<Unit> { hold ->
+                    state
+                        .lock
+                        .withLock {
+                            state.ownerHold = Some(hold);
+                            state.adopted = true
+                        }
+                    startCoroutine<Unit>(
+                        suspend { runLlmOwner(state, ready) },
+                        LlmOwnerCompletion(state)
+                    )
+                }
+            } finally {
+                ready.close()
+            }
         }
+    task.invokeOnCancellation { _ -> if (claimed.compareAndSet(false, true)) ready.close() }
+    val cancelled = caller.invokeOnCancellation { _ -> task.cancel() }
+    try {
+        nonCancellableScope { ready.receive() }
+    } catch (_: ChannelClosedException) {
+        caller.ensureActive()
+        task.ensureActive()
+        throw LlmClientClosedException()
+    } finally {
+        cancelled.dispose()
+        ready.close()
     }
 }
 
-private suspend fun runLlmOwner(state: LlmClientState) {
+private suspend fun runLlmOwner(state: LlmClientState, ready: Channel<Unit>) {
     val owner = currentJobOrNone() ?: throw IllegalStateException(Some("LLM owner requires a job"))
     val listener = owner.invokeOnCancellation { _ -> stopLlmClient(state) }
+    ready.trySend(Unit)
     try {
-        nonCancellableScope suspend { _ ->
+        nonCancellableScope suspend {
             suspendCoroutine<Unit> { continuation ->
-                val ready = state.lock.withLock {
-                    if (state.closing) true else { state.wake = Some(continuation); false }
-                }
+                val ready = state
+                    .lock
+                    .withLock {
+                        if (state.closing)
+                            true
+                        else {
+                            state.wake = Some(continuation);
+                            false
+                        }
+                    }
                 if (ready) continuation.resume(Unit)
             }
             val calls = state.lock.withLock { state.calls.toArray() }
-            for (call in calls) call.lifetime.join()
+            for (call in calls)
+                call.lifetime.join()
             if (state.ownsHttp) state.http.close()
             Unit
         }
-    } finally { listener.dispose() }
+    } finally {
+        listener.dispose()
+    }
 }
 
 private class LlmOwnerCompletion(val state: LlmClientState) : Continuation<Unit> {
-    public override fun resume(value: Unit) { finish(None) }
-    public override fun resumeWithException(exception: Throwable) { finish(Some(exception)) }
+    public override fun resume(value: Unit) {
+        finish(None)
+    }
+    public override fun resumeWithException(exception: Throwable) {
+        finish(Some(exception))
+    }
     private fun finish(error: Throwable?) {
-        val (hold, waiting) = state.lock.withLock {
-            state.closing = true; state.closed = true
-            val hold = state.ownerHold
-            val waiting = state.closeWaiters.toArray()
-            state.ownerHold = None; state.wake = None; state.closeWaiters.clear()
-            (hold, waiting)
-        }
+        val(hold, waiting) = state
+            .lock
+            .withLock {
+                state.closing = true;
+                state.closed = true
+                val hold = state.ownerHold
+                val waiting = state.closeWaiters.toArray()
+                state.ownerHold = None;
+                state.wake = None;
+                state.closeWaiters.clear()
+                (hold, waiting)
+            }
         hold?.resume(Unit)
         for (waiter in waiting) {
-            when (error) { case Some(reason) -> waiter.resumeWithException(reason); case None -> waiter.resume(Unit) }
+            when (error) {
+                case Some(val reason) -> waiter.resumeWithException(reason);
+                case None -> waiter.resume(Unit)
+            }
         }
     }
 }
 
 internal fun stopLlmClient(state: LlmClientState) {
-    val (wake, calls) = state.lock.withLock {
-        state.closing = true
-        val wake = state.wake
-        state.wake = None;
-        (wake, state.calls.toArray())
-    }
-    for (call in calls) call.stop(LlmClientClosedException())
+    val(wake, calls) = state
+        .lock
+        .withLock {
+            state.closing = true
+            val wake = state.wake
+            state.wake = None;
+            (wake, state.calls.toArray())
+        }
+    for (call in calls)
+        call.stop(LlmClientClosedException())
     wake?.resume(Unit)
 }
 
 internal suspend fun closeLlmClient(state: LlmClientState) {
     if (state.lock.withLock { state.closed }) return
     checkLlmCloseContext(state)
-    if (currentEventLoop() !== state.loop) throw IllegalStateException(Some("LLM client belongs to another event loop"))
+    if (currentEventLoop() !== state.loop)
+        throw IllegalStateException(Some("LLM client belongs to another event loop"))
     suspendCoroutine<Unit> { continuation ->
-        val closed = state.lock.withLock {
-            if (state.closed) true else { state.closeWaiters.add(continuation); false }
-        }
+        val closed = state
+            .lock
+            .withLock {
+                if (state.closed)
+                    true
+                else {
+                    state.closeWaiters.add(continuation);
+                    false
+                }
+            }
         if (closed) continuation.resume(Unit) else stopLlmClient(state)
     }
 }
 
 internal fun registerLlmCall(state: LlmClientState, call: LlmOwnedCall) {
-    if (currentEventLoop() !== state.loop) throw IllegalStateException(Some("LLM client belongs to another event loop"))
-    state.lock.withLock {
-        if (state.closing) throw LlmClientClosedException()
-        state.calls.add(call)
-    }
+    if (currentEventLoop() !== state.loop)
+        throw IllegalStateException(Some("LLM client belongs to another event loop"))
+    state
+        .lock
+        .withLock {
+            if (state.closing) throw LlmClientClosedException()
+            state.calls.add(call)
+        }
 }
 
 internal fun removeLlmCall(state: LlmClientState, call: LlmOwnedCall) {
-    state.lock.withLock {
-        var index = 0L
-        while (index < state.calls.size) {
-            if (state.calls[index] === call) { state.calls.removeAt(index); return@withLock }
-            index += 1L
+    state
+        .lock
+        .withLock {
+            var index = 0L
+            while (index < state.calls.size) {
+                if (state.calls[index] === call) {
+                    state.calls.removeAt(index);
+                    return@withLock
+                }
+                index += 1L
+            }
         }
-    }
 }

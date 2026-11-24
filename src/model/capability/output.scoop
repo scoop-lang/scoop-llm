@@ -7,6 +7,7 @@ public enum OutputMediaKind {
     Video,
     Document
 
+    @GenerateWith("scoop.codec", ["ValueEncoder<OutputMediaKind>", "ValueDecoder<OutputMediaKind>"])
     public companion object : ValueEncoder<OutputMediaKind>, ValueDecoder<OutputMediaKind>
 }
 
@@ -29,5 +30,9 @@ public class OutputCapabilities public constructor(
         return mediaFormatCapability(capability, format)
     }
 
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<OutputCapabilities>", "ValueDecoder<OutputCapabilities>"]
+    )
     public companion object : ValueEncoder<OutputCapabilities>, ValueDecoder<OutputCapabilities>
 }

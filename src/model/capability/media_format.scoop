@@ -8,6 +8,7 @@ public enum MediaForm {
     Url,
     FileReference
 
+    @GenerateWith("scoop.codec", ["ValueEncoder<MediaForm>", "ValueDecoder<MediaForm>"])
     public companion object : ValueEncoder<MediaForm>, ValueDecoder<MediaForm>
 }
 
@@ -16,11 +17,18 @@ public class MediaFormat public constructor(
     public val mimeType: String,
     public val form: MediaForm
 ) {
-    @Serialize(ignore = true) internal val parsed: HttpMediaType = checkedMediaType(mimeType)
+    @Serialize(ignore = true)
+    internal val parsed: HttpMediaType = checkedMediaType(mimeType)
 
     /** Matches MIME syntax equivalences without discarding parameters or their exact values. */
     public fun matches(other: MediaFormat): Boolean {
-        if (form != other.form || parsed.type != other.parsed.type || parsed.subtype != other.parsed.subtype)
+        if (form !=
+            other.form ||
+            parsed.type !=
+            other.parsed.type ||
+            parsed.subtype !=
+            other.parsed.subtype
+        )
             return false
         if (parsed.parameters.size != other.parsed.parameters.size) return false
         for (parameter in parsed.parameters) {
@@ -35,6 +43,7 @@ public class MediaFormat public constructor(
         return true
     }
 
+    @GenerateWith("scoop.codec", ["ValueEncoder<MediaFormat>", "ValueDecoder<MediaFormat>"])
     public companion object : ValueEncoder<MediaFormat>, ValueDecoder<MediaFormat>
 }
 

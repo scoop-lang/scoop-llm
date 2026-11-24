@@ -8,19 +8,38 @@ import scoop.test.*
 private class InteractionsStreamBoundariesTest {
     @Test
     fun `Interactions SSE incomplete final snapshots cannot replace unknown content or tool data`() {
-        for (kind in ["model_output", "thought", "function_call", "google_search_call", "function_result"]) {
+        for (
+            kind in [
+                "model_output",
+                "thought",
+                "function_call",
+                "google_search_call",
+                "function_result"
+            ]
+        ) {
             val decoder = interactionsStream()
             interactionsBegin(decoder)
-            val initial = if (kind == "function_call") "{\"type\":\"function_call\",\"id\":\"f\",\"name\":\"lookup\",\"arguments\":{}}"
-                else if (kind == "google_search_call") "{\"type\":\"google_search_call\",\"id\":\"s\",\"arguments\":{\"queries\":[]}}"
-                else if (kind == "function_result") "{\"type\":\"function_result\",\"call_id\":\"old\",\"result\":\"ok\"}"
-                else "{\"type\":\"" + kind + "\"}"
+            val initial = if (kind == "function_call")
+                "{\"type\":\"function_call\",\"id\":\"f\",\"name\":\"lookup\",\"arguments\":{}}"
+            else if (kind == "google_search_call")
+                "{\"type\":\"google_search_call\",\"id\":\"s\",\"arguments\":{\"queries\":[]}}"
+            else if (kind == "function_result")
+                "{\"type\":\"function_result\",\"call_id\":\"old\",\"result\":\"ok\"}"
+            else
+                "{\"type\":\"" + kind + "\"}"
             interactionsStart(decoder, 0L, initial)
             interactionsDelta(decoder, 0L, "{\"type\":\"future\",\"data\":\"opaque\"}")
             interactionsStop(decoder, 0L)
             interactionsEnd(decoder, "requires_action", "{\"steps\":[{\"type\":\"" + kind + "\"}]}")
             assertEquals(0L, decoder.response().clientToolCalls.size)
-            assertEquals(LlmOutputFailure.HistoryUnavailable, assertFailsWith<LlmOutputException> { decoder.response().toInput(); Unit }.reason)
+            assertEquals(
+                LlmOutputFailure.HistoryUnavailable,
+                assertFailsWith<LlmOutputException> {
+                    decoder.response().toInput();
+                    Unit
+                }
+                    .reason
+            )
         }
     }
 
@@ -29,7 +48,11 @@ private class InteractionsStreamBoundariesTest {
         val decoder = interactionsStream()
         interactionsBegin(decoder)
         interactionsStart(decoder, 0L, "{\"type\":\"thought\",\"summary\":[],\"signature\":\"\"}")
-        interactionsEvent(decoder, "step.stop", "{\"index\":0,\"event_id\":\"opaque-id\",\"step_usage\":{\"total_tokens\":3}}")
+        interactionsEvent(
+            decoder,
+            "step.stop",
+            "{\"index\":0,\"event_id\":\"opaque-id\",\"step_usage\":{\"total_tokens\":3}}"
+        )
         interactionsEnd(decoder)
         val history = interactionsHistory(decoder.response())
         assertEquals(0L, history[0L]["summary"]!!.size)

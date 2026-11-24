@@ -10,6 +10,7 @@ public class MediaLimits public constructor(
     public val maxWidthPixels: ULong? = None,
     public val maxHeightPixels: ULong? = None
 ) {
+    @GenerateWith("scoop.codec", ["ValueEncoder<MediaLimits>", "ValueDecoder<MediaLimits>"])
     public companion object : ValueEncoder<MediaLimits>, ValueDecoder<MediaLimits>
 }
 
@@ -18,7 +19,13 @@ public class MediaFormatCapability public constructor(
     public val format: MediaFormat,
     public val support: Capability<MediaLimits>
 ) {
-    public companion object : ValueEncoder<MediaFormatCapability>, ValueDecoder<MediaFormatCapability>
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<MediaFormatCapability>", "ValueDecoder<MediaFormatCapability>"]
+    )
+    public companion object :
+        ValueEncoder<MediaFormatCapability>,
+        ValueDecoder<MediaFormatCapability>
 }
 
 /** A set of independent format facts. An unlisted combination is unknown, not unsupported. */
@@ -40,17 +47,23 @@ public class MediaCapabilities public constructor(
 
     /** Looks up the exact combination, preserving explicit rejection and unknown information. */
     public fun forFormat(format: MediaFormat): Capability<MediaLimits> {
-        for (entry in formats) if (entry.format.matches(format)) return entry.support
+        for (entry in formats)
+            if (entry.format.matches(format)) return entry.support
         return Unknown
     }
 
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<MediaCapabilities>", "ValueDecoder<MediaCapabilities>"]
+    )
     public companion object : ValueEncoder<MediaCapabilities>, ValueDecoder<MediaCapabilities>
 }
 
 internal fun mediaFormatCapability(
-    capability: Capability<MediaCapabilities>, format: MediaFormat
+    capability: Capability<MediaCapabilities>,
+    format: MediaFormat
 ): Capability<MediaLimits> = when (capability) {
-    case Supported(details) -> details.forFormat(format)
-    case Unsupported(reason) -> Unsupported(reason)
+    case Supported(val details) -> details.forFormat(format)
+    case Unsupported(val reason) -> Unsupported(reason)
     case Unknown -> Unknown
 }

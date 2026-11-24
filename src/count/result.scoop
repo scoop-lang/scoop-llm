@@ -4,17 +4,26 @@ import scoop.json.JsonValue
 
 public enum TokenCountMethod {
     Server
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<TokenCountMethod>", "ValueDecoder<TokenCountMethod>"]
+    )
     public companion object : ValueEncoder<TokenCountMethod>, ValueDecoder<TokenCountMethod>
 }
 
 /** Submitted protocol input, including references explicitly resolved by the count endpoint. */
 public enum TokenCountScope {
     RequestInput
+    @GenerateWith("scoop.codec", ["ValueEncoder<TokenCountScope>", "ValueDecoder<TokenCountScope>"])
     public companion object : ValueEncoder<TokenCountScope>, ValueDecoder<TokenCountScope>
 }
 
 public enum TokenCountPrecision {
     Estimated, Exact
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<TokenCountPrecision>", "ValueDecoder<TokenCountPrecision>"]
+    )
     public companion object : ValueEncoder<TokenCountPrecision>, ValueDecoder<TokenCountPrecision>
 }
 
@@ -34,17 +43,28 @@ public class TokenCount public constructor(
     init {
         requireTokenCount(inputTokens, "inputTokens")
         requireTokenCount(cachedInputTokens, "cachedInputTokens")
-        for (detail in modality) if (detail.direction != TokenDirection.Input)
-            throw IllegalArgumentException(Some("input token count cannot contain output modality counts"))
+        for (detail in modality)
+            if (detail.direction != TokenDirection.Input)
+                throw IllegalArgumentException(
+                    Some("input token count cannot contain output modality counts")
+                )
     }
+    @GenerateWith("scoop.codec", ["ValueEncoder<TokenCount>", "ValueDecoder<TokenCount>"])
     public companion object : ValueEncoder<TokenCount>, ValueDecoder<TokenCount>
 }
 
 /** A completed count with the same local HTTP observations as a generation call. */
-public class LlmTokenCountResult public constructor(public val count: TokenCount, public val metadata: LlmCallMetadata) {
+public class LlmTokenCountResult public constructor(
+    public val count: TokenCount,
+    public val metadata: LlmCallMetadata
+) {
     init {
         if (metadata.outcome != LlmCallOutcome.Completed)
             throw IllegalArgumentException(Some("token count result requires a completed call"))
     }
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<LlmTokenCountResult>", "ValueDecoder<LlmTokenCountResult>"]
+    )
     public companion object : ValueEncoder<LlmTokenCountResult>, ValueDecoder<LlmTokenCountResult>
 }

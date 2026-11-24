@@ -2,14 +2,19 @@ package scoop.llm.client
 
 import scoop.json.*
 
-private class CohereUsageFields public constructor(public val tokens: CohereTokenFields? = None,
-    @Serialize(rename = "cached_tokens") public val cached: JsonValue? = None) {
+private class CohereUsageFields public constructor(
+    public val tokens: CohereTokenFields? = None,
+    @Serialize(rename = "cached_tokens") public val cached: JsonValue? = None
+) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<CohereUsageFields>"])
     public companion object : ValueDecoder<CohereUsageFields>
 }
 
 private class CohereTokenFields public constructor(
     @Serialize(rename = "input_tokens") public val input: JsonValue? = None,
-    @Serialize(rename = "output_tokens") public val output: JsonValue? = None) {
+    @Serialize(rename = "output_tokens") public val output: JsonValue? = None
+) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<CohereTokenFields>"])
     public companion object : ValueDecoder<CohereTokenFields>
 }
 
@@ -21,12 +26,14 @@ internal fun readCohereUsage(value: JsonValue): TokenUsage {
     val cached = cohereTokenCount(fields.cached, "/usage/cached_tokens")
     var ordinary: Long? = None
     if (input != None && cached != None) {
-        if (cached!! > input!!) throw DecodingException("/usage/cached_tokens", "cached tokens exceed input tokens")
+        if (cached!! > input!!)
+            throw DecodingException("/usage/cached_tokens", "cached tokens exceed input tokens")
         ordinary = Some(input!! - cached!!)
     }
     var total: Long? = None
     if (input != None && output != None) {
-        if (input!! > Long.MAX_VALUE - output!!) throw DecodingException("/usage/tokens", "token total exceeds Long")
+        if (input!! > Long.MAX_VALUE - output!!)
+            throw DecodingException("/usage/tokens", "token total exceeds Long")
         total = Some(input!! + output!!)
     }
     return TokenUsage(input, ordinary, output, total, cached)
@@ -34,8 +41,11 @@ internal fun readCohereUsage(value: JsonValue): TokenUsage {
 
 private fun cohereTokenCount(value: JsonValue?, path: String): Long? {
     val raw = value ?: return None
-    val count = try { raw.asIntegralLong() }
-        catch (error: DecodingException) { throw DecodingException(path, error.message ?: "invalid token count") }
+    val count = try {
+        raw.asIntegralLong()
+    } catch (error: DecodingException) {
+        throw DecodingException(path, error.message ?: "invalid token count")
+    }
     if (count < 0L) throw DecodingException(path, "token count must not be negative")
     return Some(count)
 }

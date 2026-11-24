@@ -4,36 +4,72 @@ import scoop.json.*
 import scoop.url.Url
 
 /** Interactions requests and complete resources, bound to one explicit dialect. */
-public class InteractionsProtocol public constructor(public val dialect: InteractionsDialect) : LlmSseProtocol {
+public class InteractionsProtocol public constructor(public val dialect: InteractionsDialect) :
+    LlmSseProtocol {
     public override fun modelCatalog(): LlmModelCatalog? = dialect.modelCatalog()
     public override fun fileApi(): LlmFileApi? = dialect.fileApi()
     public override val dialectId: DialectId get() = dialect.id
-    public override fun generationUrl(baseUrl: Url, modelId: String): Url = baseUrl.toBuilder().appendPathSegment("interactions").build()
-    public override fun encodeRequest(modelId: String, request: LlmRequest, stream: Boolean): JsonValue {
+    public override fun generationUrl(baseUrl: Url, modelId: String): Url = baseUrl
+        .copy { appendPathSegment("interactions") }
+    public override fun encodeRequest(
+        modelId: String,
+        request: LlmRequest,
+        stream: Boolean
+    ): JsonValue {
         val body = encodeInteractionsRequest(dialect, modelId, request)
-        return if (stream) replaceInteractionsField(body, "stream", JsonValue.fromBoolean(true)) else body
+        return if (stream)
+            replaceInteractionsField(body, "stream", JsonValue.fromBoolean(true))
+        else
+            body
     }
-    public override fun streamUrl(baseUrl: Url, modelId: String): Url =
-        generationUrl(baseUrl, modelId).toBuilder().setQueryParameters(baseUrl.queryParameters().set("alt", Some("sse"))).build()
-    public override fun createStreamDecoder(request: LlmRequest, retention: StreamRetention): LlmSseDecoder =
-        InteractionsStreamDecoder(this, request, retention)
-    public override fun decodeError(status: UInt, body: Array<Byte>, truncated: Boolean): LlmServiceException =
-        dialect.decodeError(status, body, truncated)
-    public fun retrieveUrl(baseUrl: Url, interactionId: String): Url = interactionsStoredUrl(baseUrl, interactionId)
-    public fun retrieveStreamUrl(baseUrl: Url, interactionId: String, lastEventId: String? = None): Url =
-        interactionsEventsUrl(baseUrl, interactionId, lastEventId)
+    public override fun streamUrl(baseUrl: Url, modelId: String): Url = generationUrl(
+        baseUrl,
+        modelId
+    )
+        .copy { queryParameters(baseUrl.queryParameters().set("alt", Some("sse"))) }
+    public override fun createStreamDecoder(
+        request: LlmRequest,
+        retention: StreamRetention
+    ): LlmSseDecoder = InteractionsStreamDecoder(this, request, retention)
+    public override fun decodeError(
+        status: UInt,
+        body: Array<Byte>,
+        truncated: Boolean
+    ): LlmServiceException = dialect.decodeError(status, body, truncated)
+    public fun retrieveUrl(baseUrl: Url, interactionId: String): Url = interactionsStoredUrl(
+        baseUrl,
+        interactionId
+    )
+    public fun retrieveStreamUrl(
+        baseUrl: Url,
+        interactionId: String,
+        lastEventId: String? = None
+    ): Url = interactionsEventsUrl(baseUrl, interactionId, lastEventId)
     public fun createEventDecoder(): LlmSseDecoder = InteractionsEventsDecoder(dialectId)
-    public fun cancelUrl(baseUrl: Url, interactionId: String): Url =
-        interactionsStoredUrl(baseUrl, interactionId).toBuilder().appendPathSegment("cancel").build()
-    public fun deleteUrl(baseUrl: Url, interactionId: String): Url = interactionsStoredUrl(baseUrl, interactionId)
+    public fun cancelUrl(baseUrl: Url, interactionId: String): Url = interactionsStoredUrl(
+        baseUrl,
+        interactionId
+    )
+        .copy { appendPathSegment("cancel") }
+    public fun deleteUrl(baseUrl: Url, interactionId: String): Url = interactionsStoredUrl(
+        baseUrl,
+        interactionId
+    )
     init {
         if (dialect.id.protocol != ApiProtocolId("interactions"))
-            throw IllegalArgumentException(Some("Interactions dialect belongs to another API protocol"))
+            throw IllegalArgumentException(
+                Some("Interactions dialect belongs to another API protocol")
+            )
     }
 
     public override fun decodeResponse(value: JsonValue, request: LlmRequest): LlmResponse {
         try {
-            if (value.kind == JsonValueKind.Object && llmPresent(value["error"]) && value["error"]!!.kind != JsonValueKind.Null)
+            if (value.kind ==
+                JsonValueKind.Object &&
+                llmPresent(value["error"]) &&
+                value["error"]!!.kind !=
+                JsonValueKind.Null
+            )
                 throw DecodingException("/error", "Interactions returned an error response")
             val body = decodeInteractionsValue<InteractionsBody>(value, "")
             interactionsNonempty(Some(body.id), "/id")
@@ -42,32 +78,71 @@ public class InteractionsProtocol public constructor(public val dialect: Interac
                 throw DecodingException("/object", "expected an interaction resource")
             val entries = readInteractionsSteps(body.steps ?: [])
             var pending = false
-            for (entry in entries) if (entry.type == "function_call" && !interactionsHasResult(entries, entry.call!!.id)) pending = true
-            val (completion, reason) = interactionsCompletion(body.status, pending)
+            for (entry in entries)
+                if (entry.type ==
+                    "function_call" &&
+                    !interactionsHasResult(entries, entry.call!!.id)
+                )
+                    pending = true
+            val(completion, reason) = interactionsCompletion(body.status, pending)
             val output = ArrayList<LlmOutputItem>()
-            for (entry in entries) output.add(readInteractionsStep(dialect.id, entry, entries, request.tools, body.status))
+            for (entry in entries)
+                output
+                    .add(
+                        readInteractionsStep(dialect.id, entry, entries, request.tools, body.status)
+                    )
             val terminal = interactionsTerminal(body.status)
-            val history = if (terminal && llmPresent(body.steps)) Some(LlmHistory(dialect.id, body.steps!!)) else None
+            val history = if (terminal && llmPresent(body.steps))
+                Some(LlmHistory(dialect.id, body.steps!!))
+            else
+                None
             val candidate = LlmCandidate(0L, output.toArray(), completion, reason, history)
             val state: UsageCompleteness = if (terminal) Final else Partial
             val usage = when (body.usage) {
-                case Some(raw) -> LlmUsage(dialect.readUsage(raw), state, Some(raw))
+                case Some(val raw) -> LlmUsage(dialect.readUsage(raw), state, Some(raw))
                 case None -> LlmUsage(completeness = state)
             }
-            return LlmResponse(dialect.id, [candidate], Some(body.id), body.model, Some(body.created), usage, Some(value))
+            return LlmResponse(
+                dialect.id,
+                [candidate],
+                Some(body.id),
+                body.model,
+                Some(body.created),
+                usage,
+                Some(value)
+            )
         } catch (error: DecodingException) {
-            throw LlmProtocolException(dialect.id, error.path, error.message ?: "invalid Interactions response", value)
+            throw LlmProtocolException(
+                dialect.id,
+                error.path,
+                error.message ?: "invalid Interactions response",
+                value
+            )
         }
     }
 }
 
-internal fun interactionsTerminal(status: String): Boolean = status == "completed" || status == "requires_action" ||
-    status == "failed" || status == "cancelled" || status == "incomplete"
+internal fun interactionsTerminal(status: String): Boolean = status ==
+    "completed" ||
+    status ==
+    "requires_action" ||
+    status ==
+    "failed" ||
+    status ==
+    "cancelled" ||
+    status ==
+    "incomplete"
 
-internal fun interactionsCompletion(status: String, pending: Boolean): (LlmCompletion, LlmFinishReason) = when (status) {
+internal fun interactionsCompletion(status: String, pending: Boolean): (
+    LlmCompletion,
+    LlmFinishReason
+) = when (status) {
     case "completed" -> (LlmCompletion.Complete, LlmFinishReason.Stop)
-    case "requires_action" -> if (pending) (LlmCompletion.Complete, LlmFinishReason.ToolCalls)
-        else (LlmCompletion.Incomplete, LlmFinishReason.Pause)
+    case "requires_action" ->
+        if (pending)
+            (LlmCompletion.Complete, LlmFinishReason.ToolCalls)
+        else
+            (LlmCompletion.Incomplete, LlmFinishReason.Pause)
     case "failed" -> (LlmCompletion.Failed, LlmFinishReason.Other(status))
     else -> (LlmCompletion.Incomplete, LlmFinishReason.Other(status))
 }

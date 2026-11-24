@@ -15,12 +15,20 @@ private class MessagesStreamNativeTest {
         messagesFinish(decoder)
         assertEquals(2L, messagesHistory(decoder.response())["content"]!![0L]["payload"]!!.size)
         assertEquals(1L, decoder.response().nativeEvents.size)
-        when (decoder.response().candidate(0L).items[0L]) { case Native(_, value) -> assertEquals("future_block", value["type"]!!.asString()); else -> fail() }
+        when (decoder.response().candidate(0L).items[0L]) {
+            case Native(_, val value) -> assertEquals("future_block", value["type"]!!.asString());
+            else -> fail()
+        }
     }
 
     @Test
     fun `Messages unknown deltas retain native fragments and make replay explicitly unavailable`() {
-        for (block in ["{\"type\":\"text\",\"text\":\"known\"}", "{\"type\":\"future_block\",\"payload\":1}"]) {
+        for (
+            block in [
+                "{\"type\":\"text\",\"text\":\"known\"}",
+                "{\"type\":\"future_block\",\"payload\":1}"
+            ]
+        ) {
             val decoder = messagesStream()
             messagesStartBlock(decoder, 0L, block)
             val update = messagesDelta(decoder, 0L, "{\"type\":\"future_delta\",\"value\":2}")
@@ -30,7 +38,14 @@ private class MessagesStreamNativeTest {
             val saved = Json.decodeFromString<LlmResponse>(Json.encodeToString(decoder.response()))
             assertEquals(2L, saved.nativeEvents.size)
             assertEquals(2L, saved.nativeEvents[1L].value["value"]!!.asLong())
-            assertEquals(LlmOutputFailure.HistoryUnavailable, assertFailsWith<LlmOutputException> { saved.toInput(); Unit }.reason)
+            assertEquals(
+                LlmOutputFailure.HistoryUnavailable,
+                assertFailsWith<LlmOutputException> {
+                    saved.toInput();
+                    Unit
+                }
+                    .reason
+            )
         }
     }
 
@@ -42,6 +57,13 @@ private class MessagesStreamNativeTest {
         decoder.accept("message", "{\"type\":\"message_stop\"}")
         assertTrue(decoder.isFinished)
         val invalid = messagesStream()
-        assertEquals("/type", assertFailsWith<LlmProtocolException> { invalid.accept("ping", "{\"type\":\"message_stop\"}"); Unit }.path)
+        assertEquals(
+            "/type",
+            assertFailsWith<LlmProtocolException> {
+                invalid.accept("ping", "{\"type\":\"message_stop\"}");
+                Unit
+            }
+                .path
+        )
     }
 }

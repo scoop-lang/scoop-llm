@@ -3,17 +3,36 @@ package scoop.llm.client
 import scoop.json.JsonValue
 
 /** A complete native command, kept separate from mapped request configuration. */
-public class RealtimeNativeCommand public constructor(public val dialect: DialectId, public val value: JsonValue) {
-    public companion object : ValueEncoder<RealtimeNativeCommand>, ValueDecoder<RealtimeNativeCommand>
+public class RealtimeNativeCommand public constructor(
+    public val dialect: DialectId,
+    public val value: JsonValue
+) {
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<RealtimeNativeCommand>", "ValueDecoder<RealtimeNativeCommand>"]
+    )
+    public companion object :
+        ValueEncoder<RealtimeNativeCommand>,
+        ValueDecoder<RealtimeNativeCommand>
 }
 
 public enum RealtimeOutputModality {
     Text, Audio
-    public companion object : ValueEncoder<RealtimeOutputModality>, ValueDecoder<RealtimeOutputModality>
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<RealtimeOutputModality>", "ValueDecoder<RealtimeOutputModality>"]
+    )
+    public companion object :
+        ValueEncoder<RealtimeOutputModality>,
+        ValueDecoder<RealtimeOutputModality>
 }
 
 public enum RealtimeTokenLimit {
     Limited(val tokens: ULong), Unlimited
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<RealtimeTokenLimit>", "ValueDecoder<RealtimeTokenLimit>"]
+    )
     public companion object : ValueEncoder<RealtimeTokenLimit>, ValueDecoder<RealtimeTokenLimit>
 }
 
@@ -30,9 +49,18 @@ public class RealtimeConfiguration public constructor(
 ) {
     init {
         checkDialectExtensions(extensions, "/extensions")
-        when (tools) { case Some(values) -> checkRequestTools(values, ToolChoice.Auto); case None -> {} }
+        when (tools) {
+            case Some(val values) -> checkRequestTools(values, ToolChoice.Auto);
+            case None -> {}
+        }
     }
-    public companion object : ValueEncoder<RealtimeConfiguration>, ValueDecoder<RealtimeConfiguration>
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<RealtimeConfiguration>", "ValueDecoder<RealtimeConfiguration>"]
+    )
+    public companion object :
+        ValueEncoder<RealtimeConfiguration>,
+        ValueDecoder<RealtimeConfiguration>
 }
 
 /** None input uses the conversation; an explicit empty array supplies no input items. */
@@ -41,5 +69,11 @@ public class RealtimeResponseRequest public constructor(
     public val input: Array<LlmInputItem>? = None,
     public val conversation: String? = None
 ) {
-    public companion object : ValueEncoder<RealtimeResponseRequest>, ValueDecoder<RealtimeResponseRequest>
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<RealtimeResponseRequest>", "ValueDecoder<RealtimeResponseRequest>"]
+    )
+    public companion object :
+        ValueEncoder<RealtimeResponseRequest>,
+        ValueDecoder<RealtimeResponseRequest>
 }

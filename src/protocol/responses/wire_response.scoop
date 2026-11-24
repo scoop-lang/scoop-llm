@@ -10,55 +10,92 @@ internal class ResponsesBody public constructor(
     public val id: String? = None,
     public val model: String? = None,
     @Serialize(rename = "created_at") public val createdAt: Long? = None,
-    @Serialize(rename = "incomplete_details") public val incompleteDetails: ResponsesIncompleteDetails? = None,
+    @Serialize(
+        rename = "incomplete_details"
+    ) public val incompleteDetails: ResponsesIncompleteDetails? = None,
     public val usage: JsonValue? = None
 ) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<ResponsesBody>"])
     public companion object : ValueDecoder<ResponsesBody>
 }
 
 internal class ResponsesIncompleteDetails public constructor(public val reason: String? = None) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<ResponsesIncompleteDetails>"])
     public companion object : ValueDecoder<ResponsesIncompleteDetails>
 }
 
-internal class ResponsesItemFields public constructor(public val type: String, public val id: String? = None) {
+internal class ResponsesItemFields public constructor(
+    public val type: String,
+    public val id: String? = None
+) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<ResponsesItemFields>"])
     public companion object : ValueDecoder<ResponsesItemFields>
 }
 
 internal class ResponsesItemStatus public constructor(public val status: String? = None) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<ResponsesItemStatus>"])
     public companion object : ValueDecoder<ResponsesItemStatus>
 }
 
-internal class ResponsesMessage public constructor(public val role: String, public val content: Array<JsonValue>) {
+internal class ResponsesMessage public constructor(
+    public val role: String,
+    public val content: Array<JsonValue>
+) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<ResponsesMessage>"])
     public companion object : ValueDecoder<ResponsesMessage>
 }
 
-internal class ResponsesText public constructor(public val text: String, public val annotations: Array<JsonValue>? = None) {
+internal class ResponsesText public constructor(
+    public val text: String,
+    public val annotations: Array<JsonValue>? = None
+) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<ResponsesText>"])
     public companion object : ValueDecoder<ResponsesText>
 }
 
 internal class ResponsesRefusal public constructor(public val refusal: String) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<ResponsesRefusal>"])
     public companion object : ValueDecoder<ResponsesRefusal>
 }
 
-internal class ResponsesReasoning public constructor(public val summary: Array<JsonValue>? = None, public val content: Array<JsonValue>? = None) {
+internal class ResponsesReasoning public constructor(
+    public val summary: Array<JsonValue>? = None,
+    public val content: Array<JsonValue>? = None
+) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<ResponsesReasoning>"])
     public companion object : ValueDecoder<ResponsesReasoning>
 }
 
-internal class ResponsesCallId public constructor(@Serialize(rename = "call_id") public val callId: String) {
+internal class ResponsesCallId public constructor(
+    @Serialize(rename = "call_id") public val callId: String
+) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<ResponsesCallId>"])
     public companion object : ValueDecoder<ResponsesCallId>
 }
 
-internal class ResponsesFunctionCall public constructor(public val name: String, public val arguments: String,
-    public val namespace: String? = None) {
+internal class ResponsesFunctionCall public constructor(
+    public val name: String,
+    public val arguments: String,
+    public val namespace: String? = None
+) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<ResponsesFunctionCall>"])
     public companion object : ValueDecoder<ResponsesFunctionCall>
 }
 
-internal class ResponsesCustomCall public constructor(public val name: String, public val input: String,
-    public val namespace: String? = None) {
+internal class ResponsesCustomCall public constructor(
+    public val name: String,
+    public val input: String,
+    public val namespace: String? = None
+) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<ResponsesCustomCall>"])
     public companion object : ValueDecoder<ResponsesCustomCall>
 }
 
-internal fun <T> decodeResponsesValue(value: JsonValue, path: String): T where T.Companion : ValueDecoder<T> {
-    try { return Json.decodeFromValue<T>(value) }
-    catch (error: DecodingException) { throw DecodingException(path + error.path, error.message ?: "invalid Responses field") }
+internal fun <T> decodeResponsesValue(value: JsonValue, path: String): T
+    where T.Companion : ValueDecoder<T> {
+    try {
+        return Json.decodeFromValue<T>(value)
+    } catch (error: DecodingException) {
+        throw DecodingException(path + error.path, error.message ?: "invalid Responses field")
+    }
 }

@@ -14,17 +14,36 @@ internal class GenerateContentUsageFields public constructor(
     public val candidatesTokensDetails: Array<GenerateContentTokenDetail>? = None,
     public val cacheTokensDetails: Array<GenerateContentTokenDetail>? = None
 ) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<GenerateContentUsageFields>"])
     public companion object : ValueDecoder<GenerateContentUsageFields>
 }
 
 internal fun readGenerateContentUsage(value: JsonValue): TokenUsage {
     val fields = decodeGenerateContentValue<GenerateContentUsageFields>(value, "/usageMetadata")
-    val prompt = checkedGenerateContentCount(fields.promptTokenCount, "/usageMetadata/promptTokenCount")
-    val tool = checkedGenerateContentCount(fields.toolUsePromptTokenCount, "/usageMetadata/toolUsePromptTokenCount")
-    val candidates = checkedGenerateContentCount(fields.candidatesTokenCount, "/usageMetadata/candidatesTokenCount")
-    val thoughts = checkedGenerateContentCount(fields.thoughtsTokenCount, "/usageMetadata/thoughtsTokenCount")
-    val total = checkedGenerateContentCount(fields.totalTokenCount, "/usageMetadata/totalTokenCount")
-    val cached = checkedGenerateContentCount(fields.cachedContentTokenCount, "/usageMetadata/cachedContentTokenCount")
+    val prompt = checkedGenerateContentCount(
+        fields.promptTokenCount,
+        "/usageMetadata/promptTokenCount"
+    )
+    val tool = checkedGenerateContentCount(
+        fields.toolUsePromptTokenCount,
+        "/usageMetadata/toolUsePromptTokenCount"
+    )
+    val candidates = checkedGenerateContentCount(
+        fields.candidatesTokenCount,
+        "/usageMetadata/candidatesTokenCount"
+    )
+    val thoughts = checkedGenerateContentCount(
+        fields.thoughtsTokenCount,
+        "/usageMetadata/thoughtsTokenCount"
+    )
+    val total = checkedGenerateContentCount(
+        fields.totalTokenCount,
+        "/usageMetadata/totalTokenCount"
+    )
+    val cached = checkedGenerateContentCount(
+        fields.cachedContentTokenCount,
+        "/usageMetadata/cachedContentTokenCount"
+    )
     var input = generateContentTokenSum(prompt, tool, "/usageMetadata/toolUsePromptTokenCount")
     var output = generateContentTokenSum(candidates, thoughts, "/usageMetadata/thoughtsTokenCount")
     if (input == None) {
@@ -38,13 +57,20 @@ internal fun readGenerateContentUsage(value: JsonValue): TokenUsage {
         requireGenerateContentTokenPart(output, thoughts, "thoughtsTokenCount")
     }
     requireGenerateContentTokenPart(prompt, cached, "cachedContentTokenCount")
-    val ordinary = generateContentTokenDifference(input, cached, "/usageMetadata/cachedContentTokenCount")
-    return TokenUsage(input, ordinary, output, total, cached, reasoningTokens = thoughts,
-        modality = readGenerateContentModality(fields))
+    val ordinary = generateContentTokenDifference(
+        input,
+        cached,
+        "/usageMetadata/cachedContentTokenCount"
+    )
+    return TokenUsage(
+        input, ordinary, output, total, cached, reasoningTokens = thoughts,
+        modality = readGenerateContentModality(fields)
+    )
 }
 
 internal fun checkedGenerateContentCount(value: Long?, path: String): Long? {
-    if (value != None && value!! < 0L) throw DecodingException(path, "token count must not be negative")
+    if (value != None && value!! < 0L)
+        throw DecodingException(path, "token count must not be negative")
     return value
 }
 
@@ -62,5 +88,8 @@ private fun generateContentTokenDifference(total: Long?, part: Long?, path: Stri
 
 private fun requireGenerateContentTokenPart(total: Long?, part: Long?, name: String) {
     if (total != None && part != None && part!! > total!!)
-        throw DecodingException("/usageMetadata/" + name, "token component exceeds its normalized total")
+        throw DecodingException(
+            "/usageMetadata/" + name,
+            "token component exceeds its normalized total"
+        )
 }

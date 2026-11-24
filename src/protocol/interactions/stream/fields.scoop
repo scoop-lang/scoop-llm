@@ -4,14 +4,24 @@ import scoop.json.*
 import scoop.text.endsWith
 import scoop.time.Instant
 
-internal class InteractionsStreamHeader public constructor(@Serialize(rename = "event_type") public val type: String) {
+internal class InteractionsStreamHeader public constructor(
+    @Serialize(rename = "event_type") public val type: String
+) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<InteractionsStreamHeader>"])
     public companion object : ValueDecoder<InteractionsStreamHeader>
 }
 
-internal class InteractionsStreamResource public constructor(public val id: String, public val status: String,
-    public val model: String? = None, public val created: Instant? = None, public val updated: Instant? = None,
+internal class InteractionsStreamResource public constructor(
+    public val id: String,
+    public val status: String,
+    public val model: String? = None,
+    public val created: Instant? = None,
+    public val updated: Instant? = None,
     @Serialize(rename = "object") public val objectType: String? = None,
-    public val steps: Array<JsonValue>? = None, public val usage: JsonValue? = None) {
+    public val steps: Array<JsonValue>? = None,
+    public val usage: JsonValue? = None
+) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<InteractionsStreamResource>"])
     public companion object : ValueDecoder<InteractionsStreamResource>
 }
 
@@ -28,22 +38,33 @@ internal fun interactionsStreamIndex(raw: JsonValue): Long {
 }
 
 internal fun replaceInteractionsField(raw: JsonValue, name: String, value: JsonValue): JsonValue {
-    val result = JsonObjectBuilder()
-    for ((key, field) in raw.members()) if (key != name) result.add(key, field)
-    return result.add(name, value).build()
+    val result = jsonObject {
+        val result = this
+
+        for ((key, field) in raw.members())
+            if (key != name) result.add(key, field)
+        result.add(name, value)
+    }
+    return result
 }
 
 /** Present snapshot fields replace their predecessors; omitted fields stay unchanged. */
 internal fun mergeInteractionsSnapshot(previous: JsonValue, incoming: JsonValue): JsonValue {
-    val result = JsonObjectBuilder()
-    for ((key, value) in previous.members()) if (!incoming.containsKey(key)) result.add(key, value)
-    for ((key, value) in incoming.members()) result.add(key, value)
-    return result.build()
+    val result = jsonObject {
+        val result = this
+
+        for ((key, value) in previous.members())
+            if (!incoming.containsKey(key)) result.add(key, value)
+        for ((key, value) in incoming.members())
+            result.add(key, value)
+    }
+    return result
 }
 
 /** Only a snapshot containing the affected data can replace an uninterpreted delta. */
 internal fun completeInteractionsSnapshot(type: String, raw: JsonValue): Boolean {
-    if (type == "model_output") return llmPresent(raw["content"]) && raw["content"]!!.kind == JsonValueKind.Array
+    if (type == "model_output")
+        return llmPresent(raw["content"]) && raw["content"]!!.kind == JsonValueKind.Array
     if (type == "thought") return raw.containsKey("signature")
     if (type == "function_call") return raw.containsKey("arguments")
     val server = interactionsServerType(type)

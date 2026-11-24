@@ -9,12 +9,15 @@ import scoop.url.PercentEncoding
 internal fun awsCanonicalPath(path: String): String {
     val segments = ArrayList<String>()
     for (part in path.split('/')) {
-        if (part.length == 0L || part == ".") continue
+        if (part.charLength == 0L || part == ".") continue
         if (part == "..") {
             if (segments.size != 0L) segments.removeAt(segments.size - 1L)
-        } else segments.add(PercentEncoding.encode(part))
+        } else
+            segments.add(PercentEncoding.encode(part))
     }
-    return "/" + segments.joinToString("/") + (if (path.endsWith("/") && segments.size != 0L) "/" else "")
+    return "/" +
+        segments.joinToString("/") +
+        (if (path.endsWith("/") && segments.size != 0L) "/" else "")
 }
 
 /** The final URL already contains encoded query bytes; do not encode them a second time. */
@@ -23,13 +26,26 @@ internal fun awsCanonicalQuery(query: String?): String {
     val pairs = ArrayList<(String, String)>()
     for (part in query!!.split('&')) {
         val equals = part.indexOf('=')
-        pairs.add(if (equals < 0L) (part, "") else (part.slice(0L, equals), part.slice(equals + 1L, part.length)))
+        pairs
+            .add(
+                if (equals < 0L)
+                    (part, "")
+                else
+                    (part.slice(0L, equals), part.slice(equals + 1L, part.charLength))
+            )
     }
-    val sorted = pairs.sortedWith(comparatorOf<(String, String)> { left, right ->
-        val (leftName, leftValue) = left
-        val (rightName, rightValue) = right
-        val names = leftName.compareTo(rightName)
-        if (names == 0L) leftValue.compareTo(rightValue) else names
-    })
-    return sorted.joinToString("&") { pair -> val (name, value) = pair; name + "=" + value }
+    val sorted = pairs
+        .sortedWith(
+            comparatorOf<(String, String)> { left, right ->
+                val(leftName, leftValue) = left
+                val(rightName, rightValue) = right
+                val names = leftName.compareTo(rightName)
+                if (names == 0L) leftValue.compareTo(rightValue) else names
+            }
+        )
+    return sorted
+        .joinToString("&") { pair ->
+            val(name, value) = pair;
+            name + "=" + value
+        }
 }

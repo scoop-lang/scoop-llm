@@ -16,30 +16,63 @@ private class LiveGoogleFilesTest {
     fun `Google file upload retrieve and delete preserve references and actual timestamps`() {
         val key = environmentVariable("GOOGLE_AI_API_KEY")?.decodeUtf8()?.trim() ?:
             throw IllegalStateException(Some("Missing live test setting: GOOGLE_AI_API_KEY"))
-        if (key.length == 0L) throw IllegalStateException(Some("Empty live test setting: GOOGLE_AI_API_KEY"))
+        if (key.charLength == 0L)
+            throw IllegalStateException(Some("Empty live test setting: GOOGLE_AI_API_KEY"))
         val auth = LlmAuth.header("x-goog-api-key", key)
         val uploadEndpoint = LlmEndpoint(Providers.geminiGenerateContent(), auth)
         val readEndpoint = LlmEndpoint(Providers.geminiInteractions(), auth)
-        val options = LlmCallOptions(timeouts = LlmTimeouts(total = Some(Duration.seconds(90L))), retries = LlmRetryOptions(maxRetries = 0L))
-        val loop: EventLoop = LibuvEventLoop()
-        loop.run suspend { scope ->
-            HttpClient.open(scope, HttpClientConfig(proxy = HttpProxySelector.fromEnvironment())).useAsync suspend { http ->
-                withLlmClient(Some(http)) suspend { client ->
-                    val uploaded = client.uploadFile(uploadEndpoint, LlmFileUpload("scoop-api-test.txt", "Synthetic Scoop API test.\n".toByteArray(), "text/plain"), options)
-                    try {
-                        val retrieved = client.retrieveFile(readEndpoint, uploaded.file.id, options)
-                        assertEquals(uploaded.file.id, retrieved.file.id)
-                        val restored = Json.decodeFromString<LlmFileResult>(Json.encodeToString(uploaded))
-                        assertEquals(Json.stringify(uploaded.file.native), Json.stringify(restored.file.native))
-                        assertEquals(Json.encodeToString(uploaded.file.reference), Json.encodeToString(restored.file.reference))
-                        assertGoogleFileTiming(restored.metadata)
-                        assertGoogleFileTiming(retrieved.metadata)
-                    } finally {
-                        assertGoogleFileTiming(client.deleteFile(readEndpoint, uploaded.file.id, options).metadata)
+        val options = LlmCallOptions(
+            timeouts = LlmTimeouts(total = Some(Duration.seconds(90L))),
+            retries = LlmRetryOptions(maxRetries = 0L)
+        )
+        val loop = eventLoop()
+        loop
+            .run suspend {
+                val scope = this
+
+                HttpClient
+                    .open(
+                        scope,
+                        httpClientConfig { this.proxy = HttpProxySelector.fromEnvironment() }
+                    )
+                    .useAsync suspend { http ->
+                        withLlmClient(Some(http)) suspend { client ->
+                            val uploaded = client
+                                .uploadFile(
+                                    uploadEndpoint,
+                                    LlmFileUpload(
+                                        "scoop-api-test.txt",
+                                        "Synthetic Scoop API test.\n".toByteArray(),
+                                        "text/plain"
+                                    ),
+                                    options
+                                )
+                            try {
+                                val retrieved = client
+                                    .retrieveFile(readEndpoint, uploaded.file.id, options)
+                                assertEquals(uploaded.file.id, retrieved.file.id)
+                                val restored = Json
+                                    .decodeFromString<LlmFileResult>(Json.encodeToString(uploaded))
+                                assertEquals(
+                                    Json.stringify(uploaded.file.native),
+                                    Json.stringify(restored.file.native)
+                                )
+                                assertEquals(
+                                    Json.encodeToString(uploaded.file.reference),
+                                    Json.encodeToString(restored.file.reference)
+                                )
+                                assertGoogleFileTiming(restored.metadata)
+                                assertGoogleFileTiming(retrieved.metadata)
+                            } finally {
+                                assertGoogleFileTiming(
+                                    client
+                                        .deleteFile(readEndpoint, uploaded.file.id, options)
+                                        .metadata
+                                )
+                            }
+                        }
                     }
-                }
             }
-        }
     }
 }
 

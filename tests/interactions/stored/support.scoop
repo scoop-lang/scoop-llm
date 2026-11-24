@@ -11,11 +11,20 @@ internal val storedInteractionSteps = "[" +
     "{\"type\":\"function_call\",\"id\":\"call-1\",\"name\":\"lookup\",\"arguments\":{}}]"
 
 internal fun storedInteractionBody(status: String, steps: String? = None): String {
-    val body = interactionsBody(steps ?: "[]", status, Some("{\"total_input_tokens\":8,\"total_output_tokens\":2,\"total_thought_tokens\":1,\"total_tokens\":11}"))
+    val body = interactionsBody(
+        steps ?: "[]",
+        status,
+        Some(
+            "{\"total_input_tokens\":8,\"total_output_tokens\":2,\"total_thought_tokens\":1,\"total_tokens\":11}"
+        )
+    )
     return Json.stringify(if (steps == None) interactionsReplace(body, "steps", None) else body)
 }
 
-internal fun assertInteractionOperationTiming(metadata: LlmCallMetadata, responseId: String? = Some("interaction-1")) {
+internal fun assertInteractionOperationTiming(
+    metadata: LlmCallMetadata,
+    responseId: String? = Some("interaction-1")
+) {
     assertEquals(LlmCallOutcome.Completed, metadata.outcome)
     val attempt = metadata.attempts[metadata.attempts.size - 1L]
     assertEquals(responseId, attempt.responseId)

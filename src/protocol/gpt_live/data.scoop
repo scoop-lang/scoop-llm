@@ -7,12 +7,22 @@ public class GptLiveSetup public constructor(
     public val input: Array<LlmInputItem> = [],
     public val extensions: Array<DialectExtension> = []
 ) {
-    init { checkDialectExtensions(extensions, "/extensions") }
+    init {
+        checkDialectExtensions(extensions, "/extensions")
+    }
+    @GenerateWith("scoop.codec", ["ValueEncoder<GptLiveSetup>", "ValueDecoder<GptLiveSetup>"])
     public companion object : ValueEncoder<GptLiveSetup>, ValueDecoder<GptLiveSetup>
 }
 
 /** A complete command, separate from mapped configuration and content. */
-public class GptLiveNativeCommand public constructor(public val dialect: DialectId, public val value: JsonValue) {
+public class GptLiveNativeCommand public constructor(
+    public val dialect: DialectId,
+    public val value: JsonValue
+) {
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<GptLiveNativeCommand>", "ValueDecoder<GptLiveNativeCommand>"]
+    )
     public companion object : ValueEncoder<GptLiveNativeCommand>, ValueDecoder<GptLiveNativeCommand>
 }
 
@@ -24,6 +34,7 @@ public class GptLiveMessage public constructor(
     public val event: GptLiveEvent,
     public val native: JsonValue
 ) {
+    @GenerateWith("scoop.codec", ["ValueEncoder<GptLiveMessage>", "ValueDecoder<GptLiveMessage>"])
     public companion object : ValueEncoder<GptLiveMessage>, ValueDecoder<GptLiveMessage>
 }
 
@@ -32,7 +43,11 @@ public enum GptLiveEvent {
     SessionStarted(val session: JsonValue),
     SessionUpdated(val session: JsonValue),
     SessionClosed(val reason: String, val session: JsonValue),
-    AudioDelta(val bytes: Array<Byte>, val startMilliseconds: Double?, val endMilliseconds: Double?),
+    AudioDelta(
+        val bytes: Array<Byte>,
+        val startMilliseconds: Double?,
+        val endMilliseconds: Double?
+    ),
     InputTranscript(val text: String, val startMilliseconds: Double, val endMilliseconds: Double),
     OutputTranscript(val text: String, val startMilliseconds: Double, val endMilliseconds: Double),
     ContextAppended(val startMilliseconds: Double, val endMilliseconds: Double),
@@ -41,5 +56,6 @@ public enum GptLiveEvent {
     Error(val error: JsonValue),
     Native(val value: JsonValue)
 
+    @GenerateWith("scoop.codec", ["ValueEncoder<GptLiveEvent>", "ValueDecoder<GptLiveEvent>"])
     public companion object : ValueEncoder<GptLiveEvent>, ValueDecoder<GptLiveEvent>
 }

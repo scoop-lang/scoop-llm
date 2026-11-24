@@ -3,15 +3,24 @@ package scoop.llm.client
 import scoop.json.Json
 import scoop.json.JsonValueKind
 
-internal fun resolveConverseTool(tools: Array<ToolDefinition>, dialect: ConverseDialect, name: String, server: Boolean): ToolKey? {
+internal fun resolveConverseTool(
+    tools: Array<ToolDefinition>,
+    dialect: ConverseDialect,
+    name: String,
+    server: Boolean
+): ToolKey? {
     var found: ToolKey? = None
     for (tool in tools) {
         val wireName = when (tool) {
-            case ClientFunction(_, value, _, _, _, _) -> if (server) None else Some(value)
-            case Server(_, definition, _) -> if (!server) None else when (definition) {
-                case WebSearch(_) -> dialect.webSearchToolName()
-                case Native(value) -> converseSystemToolName(value, dialect.id)
-            }
+            case ClientFunction(_, val value, _, _, _, _) -> if (server) None else Some(value)
+            case Server(_, val definition, _) ->
+                if (!server)
+                    None
+                else
+                    when (definition) {
+                        case WebSearch(_) -> dialect.webSearchToolName()
+                        case Native(val value) -> converseSystemToolName(value, dialect.id)
+                    }
             else -> None
         }
         if (wireName != Some(name)) continue
@@ -27,14 +36,30 @@ private fun converseSystemToolName(tool: NativeToolDefinition, dialect: DialectI
     return if (value.kind == JsonValueKind.String) Some(value.asString()) else None
 }
 
-internal fun readConverseClientCall(dialect: ConverseDialect, entry: ConverseEntry, entries: Array<ConverseEntry>,
-    tools: Array<ToolDefinition>, stopReason: String): LlmOutputItem {
+internal fun readConverseClientCall(
+    dialect: ConverseDialect,
+    entry: ConverseEntry,
+    entries: Array<ConverseEntry>,
+    tools: Array<ToolDefinition>,
+    stopReason: String
+): LlmOutputItem {
     val call = entry.call!!
-    if (call.type != None || converseHasResult(entries, call.toolUseId)) return LlmOutputItem.Native(dialect.id, entry.raw)
-    val key = resolveConverseTool(tools, dialect, call.name, false) ?: return LlmOutputItem.Native(dialect.id, entry.raw)
+    if (call.type != None || converseHasResult(entries, call.toolUseId))
+        return LlmOutputItem.Native(dialect.id, entry.raw)
+    val key = resolveConverseTool(tools, dialect, call.name, false) ?:
+        return LlmOutputItem.Native(dialect.id, entry.raw)
     val text = Json.stringify(call.input)
-    val input = if (stopReason != "tool_use") ClientToolInput.Incomplete(text)
-        else if (call.input.kind != JsonValueKind.Object) ClientToolInput.Invalid(text, "tool input must be a JSON object")
-        else ClientToolInput.JsonArguments(JsonToolArguments(text))
-    return LlmOutputItem.ClientToolCall(ClientToolCall(ClientToolCallReference(dialect.id, key, Some(call.toolUseId), Some(entry.raw)), input))
+    val input = if (stopReason != "tool_use")
+        ClientToolInput.Incomplete(text)
+    else if (call.input.kind != JsonValueKind.Object)
+        ClientToolInput.Invalid(text, "tool input must be a JSON object")
+    else
+        ClientToolInput.JsonArguments(JsonToolArguments(text))
+    return LlmOutputItem
+        .ClientToolCall(
+            ClientToolCall(
+                ClientToolCallReference(dialect.id, key, Some(call.toolUseId), Some(entry.raw)),
+                input
+            )
+        )
 }

@@ -9,7 +9,10 @@ import scoop.time.Instant
 private class ChatResponseTest {
     @Test
     fun `complete Chat output supports structured decoding and retains native metadata`() {
-        val body = Json.parse("{\"id\":\"r1\",\"model\":\"deployment-model\",\"created\":100,\"future\":1e400,\"choices\":[{\"index\":4,\"finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"count\\\":9007199254740993}\"}}]}")
+        val body = Json
+            .parse(
+                "{\"id\":\"r1\",\"model\":\"deployment-model\",\"created\":100,\"future\":1e400,\"choices\":[{\"index\":4,\"finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"count\\\":9007199254740993}\"}}]}"
+            )
         val result = ChatProtocol(OpenAiChatDialect()).decodeResponse(body, chatRequest())
         assertEquals(Some("r1"), result.id)
         assertEquals(Some("deployment-model"), result.model)
@@ -27,16 +30,18 @@ private class ChatResponseTest {
 
     @Test
     fun `DeepSeek reasoning survives history even without a tool call`() {
-        val message = "{\"role\":\"assistant\",\"reasoning_content\":\"required reasoning\",\"content\":\"answer\",\"future\":1e400}"
+        val message =
+            "{\"role\":\"assistant\",\"reasoning_content\":\"required reasoning\",\"content\":\"answer\",\"future\":1e400}"
         val body = chatBody(message)
         val result = ChatProtocol(DeepSeekChatDialect()).decodeResponse(body, chatRequest())
         assertEquals("answer", result.text)
         assertEquals(2L, result.candidate(0L).items.size)
         when (result.candidate(0L).items[0]) {
-            case Reasoning(content, _) -> when (content[0]) {
-                case Text(text, _) -> assertEquals("required reasoning", text)
-                else -> fail(Some("expected reasoning text"))
-            }
+            case Reasoning(val content, _) ->
+                when (content[0]) {
+                    case Text(val text, _) -> assertEquals("required reasoning", text)
+                    else -> fail(Some("expected reasoning text"))
+                }
             else -> fail(Some("expected reasoning item"))
         }
         val restored = Json.decodeFromString<LlmResponse>(Json.encodeToString(result))
@@ -48,7 +53,9 @@ private class ChatResponseTest {
 
     @Test
     fun `audio history retains only its ID while output-only data stays available`() {
-        val body = chatBody("{\"role\":\"assistant\",\"content\":null,\"audio\":{\"id\":\"audio-1\",\"data\":\"AQI=\",\"expires_at\":200,\"transcript\":\"hello\"},\"annotations\":[{\"future\":true}],\"provider_context\":{\"id\":7}}")
+        val body = chatBody(
+            "{\"role\":\"assistant\",\"content\":null,\"audio\":{\"id\":\"audio-1\",\"data\":\"AQI=\",\"expires_at\":200,\"transcript\":\"hello\"},\"annotations\":[{\"future\":true}],\"provider_context\":{\"id\":7}}"
+        )
         val result = ChatProtocol(OpenAiChatDialect()).decodeResponse(body, chatRequest())
         assertEquals("", result.text)
         assertEquals(2L, result.candidate(0L).items.size)
@@ -66,27 +73,50 @@ private class ChatResponseTest {
         val message = "{\"role\":\"assistant\",\"content\":\"{\\\"count\\\":1}\"}"
         val truncated = protocol.decodeResponse(chatBody(message, "length"), chatRequest())
         assertEquals(LlmFinishReason.Length, truncated.candidate(0L).finishReason)
-        assertEquals(LlmOutputFailure.Incomplete,
-            assertFailsWith<LlmOutputException> { truncated.decodeOutput<ChatCount>(); Unit }.reason)
+        assertEquals(
+            LlmOutputFailure.Incomplete,
+            assertFailsWith<LlmOutputException> {
+                truncated.decodeOutput<ChatCount>();
+                Unit
+            }
+                .reason
+        )
         val unknown = protocol.decodeResponse(chatBody(message, "future-stop"), chatRequest())
         assertEquals(LlmFinishReason.Other("future-stop"), unknown.candidate(0L).finishReason)
         assertEquals(LlmCompletion.Incomplete, unknown.candidate(0L).completion)
-        val refused = protocol.decodeResponse(chatBody("{\"role\":\"assistant\",\"content\":null,\"refusal\":\"denied\"}"), chatRequest())
+        val refused = protocol
+            .decodeResponse(
+                chatBody("{\"role\":\"assistant\",\"content\":null,\"refusal\":\"denied\"}"),
+                chatRequest()
+            )
         assertEquals(LlmCompletion.Refused, refused.candidate(0L).completion)
         assertEquals("", refused.text)
-        assertEquals(LlmOutputFailure.Refused,
-            assertFailsWith<LlmOutputException> { refused.decodeOutput<ChatCount>(); Unit }.reason)
+        assertEquals(
+            LlmOutputFailure.Refused,
+            assertFailsWith<LlmOutputException> {
+                refused.decodeOutput<ChatCount>();
+                Unit
+            }
+                .reason
+        )
     }
 
     @Test
     fun `multiple Chat candidates retain their wire indexes and independent history`() {
-        val body = Json.parse("{\"choices\":[{\"index\":7,\"finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"first\"}},{\"index\":3,\"finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"second\"}}]}")
+        val body = Json
+            .parse(
+                "{\"choices\":[{\"index\":7,\"finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"first\"}},{\"index\":3,\"finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"second\"}}]}"
+            )
         val result = ChatProtocol(OpenAiChatDialect()).decodeResponse(body, chatRequest())
         assertEquals("first", result.text)
         assertEquals("second", result.candidate(3L).text)
-        assertFailsWith<LlmOutputException> { result.toInput(); Unit }
+        assertFailsWith<LlmOutputException> {
+            result.toInput();
+            Unit
+        }
         when (result.toInput(Some(3L))[0]) {
-            case History(history) -> assertEquals("second", history.items[0]["content"]!!.asString())
+            case History(val history) ->
+                assertEquals("second", history.items[0]["content"]!!.asString())
             else -> fail(Some("expected selected history"))
         }
     }

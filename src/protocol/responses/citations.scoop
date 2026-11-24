@@ -3,7 +3,11 @@ package scoop.llm.client
 import scoop.json.JsonValue
 import scoop.url.Url
 
-internal fun readResponsesCitations(dialect: DialectId, values: Array<JsonValue>?, path: String): Array<Citation> {
+internal fun readResponsesCitations(
+    dialect: DialectId,
+    values: Array<JsonValue>?,
+    path: String
+): Array<Citation> {
     val entries = values ?: return []
     val result = ArrayList<Citation>()
     var index = 0L
@@ -29,21 +33,32 @@ internal fun readResponsesCitation(dialect: DialectId, entry: JsonValue, path: S
 
 internal fun readResponsesUrlSource(value: JsonValue, path: String): LlmSource {
     val fields = decodeResponsesValue<ResponsesUrlSource>(value, path)
-    val url = Url.parseOrNone(fields.url) ?: throw DecodingException(path + "/url", "invalid source URL")
+    val url = Url.parseOrNone(fields.url) ?:
+        throw DecodingException(path + "/url", "invalid source URL")
     return LlmSource(path, LlmSourceLocation.Url(url), fields.title, Some(value))
 }
 
 private fun readResponsesFileSource(dialect: DialectId, value: JsonValue, path: String): LlmSource {
     val fields = decodeResponsesValue<ResponsesFileSource>(value, path)
-    return LlmSource(fields.fileId, LlmSourceLocation.File(LlmFileReference(dialect, JsonValue.fromString(fields.fileId))),
-        fields.filename, Some(value))
+    return LlmSource(
+        fields.fileId, LlmSourceLocation
+            .File(LlmFileReference(dialect, JsonValue.fromString(fields.fileId))),
+        fields.filename, Some(value)
+    )
 }
 
-private class ResponsesUrlSource public constructor(public val url: String, public val title: String? = None) {
+private class ResponsesUrlSource public constructor(
+    public val url: String,
+    public val title: String? = None
+) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<ResponsesUrlSource>"])
     public companion object : ValueDecoder<ResponsesUrlSource>
 }
 
-private class ResponsesFileSource public constructor(@Serialize(rename = "file_id") public val fileId: String,
-    public val filename: String? = None) {
+private class ResponsesFileSource public constructor(
+    @Serialize(rename = "file_id") public val fileId: String,
+    public val filename: String? = None
+) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<ResponsesFileSource>"])
     public companion object : ValueDecoder<ResponsesFileSource>
 }

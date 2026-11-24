@@ -4,31 +4,58 @@ import scoop.json.*
 import scoop.url.Url
 
 internal fun responsesStoredUrl(dialect: ResponsesDialect, baseUrl: Url, responseId: String): Url {
-    if (!dialect.supportsStoredResponses) throw LlmRequestException("/provider", "selected dialect has no stored Responses operations")
-    if (responseId.length == 0L) throw LlmRequestException("/responseId", "response ID must not be empty")
-    return baseUrl.toBuilder().appendPathSegment("responses").appendPathSegment(responseId).build()
+    if (!dialect.supportsStoredResponses)
+        throw LlmRequestException(
+            "/provider",
+            "selected dialect has no stored Responses operations"
+        )
+    if (responseId.charLength == 0L)
+        throw LlmRequestException("/responseId", "response ID must not be empty")
+    return baseUrl
+        .copy {
+            appendPathSegment("responses")
+            appendPathSegment(responseId)
+        }
 }
 
-internal fun responsesRetrieveUrl(dialect: ResponsesDialect, baseUrl: Url, responseId: String, include: Array<String>): Url {
+internal fun responsesRetrieveUrl(
+    dialect: ResponsesDialect,
+    baseUrl: Url,
+    responseId: String,
+    include: Array<String>
+): Url {
     val url = responsesStoredUrl(dialect, baseUrl, responseId)
     if (include.size == 0L) return url
     var query = url.queryParameters().remove("include").remove("include[]")
-    for (field in include) query = query.add("include[]", Some(field))
-    return url.toBuilder().setQueryParameters(query).build()
+    for (field in include)
+        query = query.add("include[]", Some(field))
+    val configuredQuery = query
+    return url.copy { queryParameters(configuredQuery) }
 }
 
 internal fun readResponsesDeletion(dialect: ResponsesDialect, value: JsonValue): ResponsesDeletion {
     try {
         val body = decodeResponsesValue<ResponsesDeletionBody>(value, "")
-        if (body.objectType != "response.deleted") throw DecodingException("/object", "expected a Responses deletion confirmation")
-        if (body.id.length == 0L) throw DecodingException("/id", "response ID must not be empty")
+        if (body.objectType != "response.deleted")
+            throw DecodingException("/object", "expected a Responses deletion confirmation")
+        if (body.id.charLength == 0L)
+            throw DecodingException("/id", "response ID must not be empty")
         return ResponsesDeletion(dialect.id, body.id, body.deleted, value)
     } catch (error: DecodingException) {
-        throw LlmProtocolException(dialect.id, error.path, error.message ?: "invalid Responses deletion confirmation", value)
+        throw LlmProtocolException(
+            dialect.id,
+            error.path,
+            error.message ?: "invalid Responses deletion confirmation",
+            value
+        )
     }
 }
 
-private class ResponsesDeletionBody public constructor(@Serialize(rename = "object") public val objectType: String,
-    public val id: String, public val deleted: Boolean) {
+private class ResponsesDeletionBody public constructor(
+    @Serialize(rename = "object") public val objectType: String,
+    public val id: String,
+    public val deleted: Boolean
+) {
+    @GenerateWith("scoop.codec", ["ValueDecoder<ResponsesDeletionBody>"])
     public companion object : ValueDecoder<ResponsesDeletionBody>
 }

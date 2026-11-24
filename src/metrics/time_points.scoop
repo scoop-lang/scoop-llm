@@ -6,8 +6,10 @@ import scoop.time.Instant
 /** Persistable wall time and monotonic offset from this call's start, never a live TimeMark. */
 public class LlmTimePoint public constructor(public val at: Instant, public val elapsed: Duration) {
     init {
-        if (elapsed < Duration.ZERO) throw IllegalArgumentException(Some("call time offset must not be negative"))
+        if (elapsed < Duration.ZERO)
+            throw IllegalArgumentException(Some("call time offset must not be negative"))
     }
+    @GenerateWith("scoop.codec", ["ValueEncoder<LlmTimePoint>", "ValueDecoder<LlmTimePoint>"])
     public companion object : ValueEncoder<LlmTimePoint>, ValueDecoder<LlmTimePoint>
 }
 
@@ -17,6 +19,10 @@ public class LlmRequestTiming public constructor(
 ) {
     public val sentAt: Instant? get() = pointInstant(sent)
     public val bodyCompletedAt: Instant? get() = pointInstant(bodyCompleted)
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<LlmRequestTiming>", "ValueDecoder<LlmRequestTiming>"]
+    )
     public companion object : ValueEncoder<LlmRequestTiming>, ValueDecoder<LlmRequestTiming>
 }
 
@@ -34,17 +40,22 @@ public class LlmResponseTiming public constructor(
     public val firstOutputAt: Instant? get() = pointInstant(firstOutput)
     public val firstTextAt: Instant? get() = pointInstant(firstText)
     public val completedAt: Instant? get() = pointInstant(completed)
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<LlmResponseTiming>", "ValueDecoder<LlmResponseTiming>"]
+    )
     public companion object : ValueEncoder<LlmResponseTiming>, ValueDecoder<LlmResponseTiming>
 }
 
 internal fun pointInstant(point: LlmTimePoint?): Instant? = when (point) {
-    case Some(value) -> Some(value.at)
+    case Some(val value) -> Some(value.at)
     case None -> None
 }
 
 internal fun pointDuration(start: LlmTimePoint?, end: LlmTimePoint?): Duration? {
     val from = start ?: return None
     val to = end ?: return None
-    if (to.elapsed < from.elapsed) throw IllegalArgumentException(Some("response time offset precedes request send"))
+    if (to.elapsed < from.elapsed)
+        throw IllegalArgumentException(Some("response time offset precedes request send"))
     return Some(to.elapsed - from.elapsed)
 }

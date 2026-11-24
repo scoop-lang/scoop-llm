@@ -14,8 +14,14 @@ public interface OllamaDialect {
 public class OllamaChatDialect public constructor() : OllamaDialect {
     public override fun modelCatalog(): LlmModelCatalog? = Some(OllamaModelCatalog(id))
     public override val id: DialectId = DialectId(ApiProtocolId("ollama-chat"), "ollama-chat")
-    public override fun encodeOptions(request: LlmRequest): JsonValue = encodeOllamaOptions(id, request)
+    public override fun encodeOptions(request: LlmRequest): JsonValue = encodeOllamaOptions(
+        id,
+        request
+    )
     public override fun readUsage(response: JsonValue): TokenUsage = readOllamaUsage(response)
-    public override fun decodeError(status: UInt, body: Array<Byte>, truncated: Boolean): LlmServiceException =
-        decodeOllamaError(id, status, body, truncated)
+    public override fun decodeError(
+        status: UInt,
+        body: Array<Byte>,
+        truncated: Boolean
+    ): LlmServiceException = decodeOllamaError(id, status, body, truncated)
 }

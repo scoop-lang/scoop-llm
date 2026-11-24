@@ -1,0 +1,11 @@
+schema = 1
+
+[cone]
+group = "scoop.examples"
+name = "llm.protocol"
+version = "0.1.0"
+kind = "executable"
+
+[dependencies]
+"scoop:scoop.llm.client" = { path = "../.." }
+"scoop:scoop.json" = "0.1.0"

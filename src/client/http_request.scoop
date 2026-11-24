@@ -4,33 +4,84 @@ import scoop.http.*
 import scoop.http.client.*
 import scoop.url.Url
 
-internal suspend fun prepareLlmHttpRequest(http: HttpClient, endpoint: LlmEndpoint, url: Url, bytes: Array<Byte>,
-    options: LlmCallOptions, attempt: LlmAttemptState, method: String = "POST", contentType: String = "application/json"): HttpRequest {
-    val body = if (bytes.size == 0L) RequestBody.Empty else RequestBody.fromByteArray(bytes, Some(HttpMediaType.parse(contentType)))
-    val prepared = HttpRequest(url, method, endpoint.fields, body)
+internal suspend fun prepareLlmHttpRequest(
+    http: HttpClient,
+    endpoint: LlmEndpoint,
+    url: Url,
+    bytes: Array<Byte>,
+    options: LlmCallOptions,
+    attempt: LlmAttemptState,
+    method: String = "POST",
+    contentType: String = "application/json"
+): HttpRequest {
+    val body = if (bytes.size == 0L)
+        RequestBody.Empty
+    else
+        RequestBody.fromByteArray(bytes, Some(HttpMediaType.parse(contentType)))
+    val prepared = httpRequest(url) {
+        this.method = method
+        this.fields = endpoint.fields
+        this.body = body
+    }
     val authentication = awaitLlmAuth(endpoint, prepared, bytes)
     ensureActive()
-    return HttpRequest(url, method, authentication, body, llmHttpCallOptions(http, options, attempt))
+    return httpRequest(url) {
+        this.method = method
+        this.fields = authentication
+        this.body = body
+        this.options = llmHttpCallOptions(http, options, attempt)
+    }
 }
 
-internal fun llmHttpCallOptions(http: HttpClient, options: LlmCallOptions, attempt: LlmAttemptState): HttpCallOptions {
+internal fun llmHttpCallOptions(
+    http: HttpClient,
+    options: LlmCallOptions,
+    attempt: LlmAttemptState
+): HttpCallOptions {
     val base = http.defaultTimeouts
-    val timeouts = HttpTimeoutOptions(total = None, poolAcquire = base.poolAcquire, responseHeaders = options.timeouts.responseHeaders,
-        resolve = base.resolve, connect = base.connect, tlsHandshake = base.tlsHandshake, readIdle = options.timeouts.readIdle,
-        writeIdle = options.timeouts.writeIdle, proxyHandshake = base.proxyHandshake)
-    return HttpCallOptions(timeouts = Some(timeouts), redirects = Some(HttpRedirectOptions(enabled = false)),
-        retries = Some(HttpRetryOptions(maxRetries = 0L)), authentication = Some(HttpAuthenticationOptions()),
-        useCookies = false, cacheMode = HttpCacheMode.Bypass,
-        observer = Some(HttpObserver(suspend { event -> attempt.observe(event.metrics) })))
+    val timeouts = httpTimeoutOptions {
+        this.total = None
+        this.poolAcquire = base.poolAcquire
+        this.responseHeaders = options
+            .timeouts
+            .responseHeaders
+        this.resolve = base.resolve
+        this.connect = base.connect
+        this.tlsHandshake = base.tlsHandshake
+        this.readIdle = options.timeouts.readIdle
+        this.writeIdle = options.timeouts.writeIdle
+        this.proxyHandshake = base.proxyHandshake
+    }
+    return httpCallOptions {
+        this.timeouts = Some(timeouts)
+        this.redirects = Some(httpRedirectOptions { this.enabled = false })
+        this.retries = Some(httpRetryOptions { this.maxRetries = 0L })
+        this.authentication = Some(
+            httpAuthenticationOptions()
+        )
+        this.useCookies = false
+        this.cacheMode = HttpCacheMode.Bypass
+        this.observer = Some(HttpObserver(suspend { event -> attempt.observe(event.metrics) }))
+    }
 }
 
-internal suspend fun awaitLlmAuth(endpoint: LlmEndpoint, request: HttpRequest, bytes: Array<Byte>): Array<HttpField> {
+internal suspend fun awaitLlmAuth(
+    endpoint: LlmEndpoint,
+    request: HttpRequest,
+    bytes: Array<Byte>
+): Array<HttpField> {
     val fields = ArrayList<HttpField>()
-    for (field in request.fields) fields.add(field)
-    val added = endpoint.authentication.fields(LlmAuthRequest(request.method, request.url, request.fields, bytes))
+    for (field in request.fields)
+        fields.add(field)
+    val added = endpoint
+        .authentication
+        .fields(LlmAuthRequest(request.method, request.url, request.fields, bytes))
     for (field in added) {
         for (existing in fields) {
-            if (existing.hasName(field.name)) throw IllegalArgumentException(Some("LLM authentication field duplicates a request field"))
+            if (existing.hasName(field.name))
+                throw IllegalArgumentException(
+                    Some("LLM authentication field duplicates a request field")
+                )
         }
         fields.add(field)
     }

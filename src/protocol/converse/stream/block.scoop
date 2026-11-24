@@ -3,8 +3,14 @@ package scoop.llm.client
 import scoop.bytes.ByteArrayBuilder
 import scoop.json.*
 
-internal class ConverseStreamBlock(val index: Long, val kind: String, val location: LlmItemLocation,
-    val partIndex: Long, val retain: Boolean, val citationTarget: ConverseStreamBlock? = None) {
+internal class ConverseStreamBlock(
+    val index: Long,
+    val kind: String,
+    val location: LlmItemLocation,
+    val partIndex: Long,
+    val retain: Boolean,
+    val citationTarget: ConverseStreamBlock? = None
+) {
     val path: String get() = "/content/" + index.toString()
     var stopped = false
     var historyAvailable = true
@@ -26,17 +32,37 @@ internal class ConverseStreamBlock(val index: Long, val kind: String, val locati
     fun stop(state: ConverseStreamDecoder, batch: LlmStreamBatch) {
         if (stopped) throw DecodingException("/contentBlockIndex", "content block already stopped")
         stopped = true
-        when (tool) { case Some(value) -> { value.stop(this, state, batch); return }; case None -> {} }
-        when (result) { case Some(value) -> { value.stop(this, state, batch); return }; case None -> {} }
-        if (kind == "image") finishConverseStreamImage(this, state, batch)
+        when (tool) {
+            case Some(val value) -> {
+                value.stop(this, state, batch);
+                return
+            };
+
+            case None -> {}
+        }
+        when (result) {
+            case Some(val value) -> {
+                value.stop(this, state, batch);
+                return
+            };
+
+            case None -> {}
+        }
+        if (kind == "image")
+            finishConverseStreamImage(this, state, batch)
         else if (retain) wire = Some(converseStreamContent(this))
     }
 }
 
-internal fun addConverseStreamBlock(state: ConverseStreamDecoder, raw: JsonValue, kind: String): ConverseStreamBlock {
+internal fun addConverseStreamBlock(
+    state: ConverseStreamDecoder,
+    raw: JsonValue,
+    kind: String
+): ConverseStreamBlock {
     state.requireContent()
     val index = state.index(raw)
-    if (index != state.blocks.size) throw DecodingException("/contentBlockIndex", "new content indices must increase from zero")
+    if (index != state.blocks.size)
+        throw DecodingException("/contentBlockIndex", "new content indices must increase from zero")
     var itemIndex = 0L
     var partIndex = 0L
     if (index > 0L) {
@@ -50,17 +76,29 @@ internal fun addConverseStreamBlock(state: ConverseStreamDecoder, raw: JsonValue
     var target: ConverseStreamBlock? = None
     if (kind == "citation" && index > 0L) {
         val previous = state.blocks[index - 1L]
-        if (previous.kind == "text") target = Some(previous)
+        if (previous.kind == "text")
+            target = Some(previous)
         else if (previous.kind == "citation") target = previous.citationTarget
     }
-    val block = ConverseStreamBlock(index, kind, LlmItemLocation(0L, itemIndex), partIndex, state.retain, target)
+    val block = ConverseStreamBlock(
+        index,
+        kind,
+        LlmItemLocation(0L, itemIndex),
+        partIndex,
+        state.retain,
+        target
+    )
     state.blocks.add(block)
     return block
 }
 
-internal fun startConverseStreamBlock(state: ConverseStreamDecoder, raw: JsonValue, batch: LlmStreamBatch) {
+internal fun startConverseStreamBlock(
+    state: ConverseStreamDecoder,
+    raw: JsonValue,
+    batch: LlmStreamBatch
+) {
     val start = converseStreamField(raw, "start")
-    val (kind, value) = converseUnion(start, "/start")
+    val(kind, value) = converseUnion(start, "/start")
     if (kind == "text" || kind == "reasoningContent" || kind == "citation")
         throw DecodingException("/start", "this content kind starts with a delta event")
     val block = addConverseStreamBlock(state, raw, kind)
@@ -68,12 +106,17 @@ internal fun startConverseStreamBlock(state: ConverseStreamDecoder, raw: JsonVal
     when (kind) {
         case "toolUse" -> startConverseStreamTool(block, state, value, batch)
         case "toolResult" -> block.result = Some(ConverseStreamResult(value))
+
         case "image" -> {
-            converseNonempty(converseStreamString(value, "format", "/start/image"), "/start/image/format")
+            converseNonempty(
+                converseStreamString(value, "format", "/start/image"),
+                "/start/image/format"
+            )
             batch.native("converse.image.start", start, Some(block.location), false)
             val extra = llmStreamUnknown(value, ["format"])
             if (extra.size != 0L) batch.native("converse.image.fields", extra, Some(block.location))
         }
+
         else -> {
             block.historyAvailable = false
             if (block.retain) block.wire = Some(start)
@@ -82,14 +125,22 @@ internal fun startConverseStreamBlock(state: ConverseStreamDecoder, raw: JsonVal
     }
 }
 
-internal fun deltaConverseStreamBlock(state: ConverseStreamDecoder, raw: JsonValue, batch: LlmStreamBatch) {
+internal fun deltaConverseStreamBlock(
+    state: ConverseStreamDecoder,
+    raw: JsonValue,
+    batch: LlmStreamBatch
+) {
     state.requireContent()
     val delta = converseStreamField(raw, "delta")
-    val (kind, value) = converseUnion(delta, "/delta")
+    val(kind, value) = converseUnion(delta, "/delta")
     val index = state.index(raw)
-    if (index == state.blocks.size && (kind == "toolUse" || kind == "toolResult" || kind == "image"))
+    if (index == state.blocks.size && (kind == "toolUse" || kind == "toolResult" || kind == "image")
+    )
         throw DecodingException("/contentBlockIndex", "this content kind requires a start event")
-    val block = if (index == state.blocks.size) addConverseStreamBlock(state, raw, kind) else state.activeBlock(raw)
+    val block = if (index == state.blocks.size)
+        addConverseStreamBlock(state, raw, kind)
+    else
+        state.activeBlock(raw)
     if (!knownConverseStreamKind(kind) || !knownConverseStreamKind(block.kind)) {
         block.historyAvailable = false
         if (block.retain && !llmPresent(block.wire)) block.wire = Some(delta)
@@ -109,5 +160,15 @@ internal fun deltaConverseStreamBlock(state: ConverseStreamDecoder, raw: JsonVal
     }
 }
 
-private fun knownConverseStreamKind(kind: String): Boolean = kind == "text" || kind == "reasoningContent" ||
-    kind == "citation" || kind == "toolUse" || kind == "toolResult" || kind == "image"
+private fun knownConverseStreamKind(kind: String): Boolean = kind ==
+    "text" ||
+    kind ==
+    "reasoningContent" ||
+    kind ==
+    "citation" ||
+    kind ==
+    "toolUse" ||
+    kind ==
+    "toolResult" ||
+    kind ==
+    "image"

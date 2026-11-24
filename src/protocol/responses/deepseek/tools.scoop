@@ -2,25 +2,35 @@ package scoop.llm.client
 
 import scoop.json.*
 
-internal fun encodeDeepSeekResponsesTools(result: JsonObjectBuilder, dialect: DialectId, request: LlmRequest) {
+internal fun encodeDeepSeekResponsesTools(
+    result: JsonObjectBuilder,
+    dialect: DialectId,
+    request: LlmRequest
+) {
     val tools = ArrayList<JsonValue>()
     val names = ArrayList<String>()
-    val selectedKey = when (request.options.toolChoice) { case Specific(key) -> Some(key); else -> None }
+    val selectedKey = when (request.options.toolChoice) {
+        case Specific(val key) -> Some(key);
+        else -> None
+    }
     var selected: JsonValue? = None
     var index = 0L
     for (tool in request.tools) {
         val path = "/tools/" + index.toString()
         val wire = encodeDeepSeekResponsesTool(dialect, tool, path)
         val name = when (tool) {
-            case ClientFunction(_, value, _, _, _, _) -> Some(value)
-            case ClientCustom(_, value, _, _, _) -> Some(value)
+            case ClientFunction(_, val value, _, _, _, _) -> Some(value)
+            case ClientCustom(_, val value, _, _, _) -> Some(value)
             else -> None
         }
         when (name) {
-            case Some(value) -> {
-                for (previous in names) if (previous == value) throw LlmRequestException(path + "/name", "duplicate DeepSeek tool name")
+            case Some(val value) -> {
+                for (previous in names)
+                    if (previous == value)
+                        throw LlmRequestException(path + "/name", "duplicate DeepSeek tool name")
                 names.add(value)
             }
+
             case None -> {}
         }
         if (selectedKey == Some(tool.key)) selected = Some(wire)
@@ -31,35 +41,106 @@ internal fun encodeDeepSeekResponsesTools(result: JsonObjectBuilder, dialect: Di
     when (request.options.toolChoice) {
         case Auto -> return
         case None -> result.add("tool_choice", JsonValue.fromString("none"))
+
         case Required -> {
-            if (tools.size == 0L) throw LlmRequestException("/options/toolChoice", "required tool choice needs tools")
+            if (tools.size == 0L)
+                throw LlmRequestException("/options/toolChoice", "required tool choice needs tools")
             result.add("tool_choice", JsonValue.fromString("required"))
         }
+
         case Specific(_) -> {
-            val tool = selected ?: throw LlmRequestException("/options/toolChoice", "selected DeepSeek tool is missing")
+            val tool = selected ?:
+                throw LlmRequestException(
+                    "/options/toolChoice",
+                    "selected DeepSeek tool is missing"
+                )
             if (tool["type"]!!.asString() == "function")
-                result.add("tool_choice", llmTypedObject("function").add("name", tool["name"]!!).build())
-            else if (tools.size == 1L) result.add("tool_choice", JsonValue.fromString("required"))
-            else throw LlmRequestException("/options/toolChoice", "DeepSeek cannot select this tool from a mixed set")
+                result
+                    .add(
+                        "tool_choice",
+                        llmTypedObject("function") { add("name", tool["name"]!!) }
+                    )
+            else if (tools.size == 1L)
+                result.add("tool_choice", JsonValue.fromString("required"))
+            else
+                throw LlmRequestException(
+                    "/options/toolChoice",
+                    "DeepSeek cannot select this tool from a mixed set"
+                )
         }
     }
 }
 
-private fun encodeDeepSeekResponsesTool(dialect: DialectId, tool: ToolDefinition, path: String): JsonValue = when (tool) {
-    case ClientFunction(_, name, parameters, description, strict, extensions) -> {
+private fun encodeDeepSeekResponsesTool(
+    dialect: DialectId,
+    tool: ToolDefinition,
+    path: String
+): JsonValue = when (tool) {
+    case ClientFunction(
+        _,
+        val name,
+        val parameters,
+        val description,
+        val strict,
+        val extensions
+    ) -> {
         requireLlmToolName(name, 128L, path + "/name")
-        if (strict != None) throw LlmRequestException(path + "/strict", "DeepSeek Responses has no documented function strict control")
-        val value = llmTypedObject("function").add("name", JsonValue.fromString(name)).add("parameters", parameters)
-        if (description.length != 0L) value.add("description", JsonValue.fromString(description))
-        mergeLlmExtensions(value.build(), extensions, dialect, ["type", "name", "parameters", "description", "strict"], path)
+        if (strict != None)
+            throw LlmRequestException(
+                path + "/strict",
+                "DeepSeek Responses has no documented function strict control"
+            )
+        val value = llmTypedObject("function") {
+            val value = this
+            value.add("name", JsonValue.fromString(name))
+            value.add("parameters", parameters)
+
+            if (description.charLength != 0L)
+                value.add("description", JsonValue.fromString(description))
+        }
+
+        mergeLlmExtensions(
+            value,
+            extensions,
+            dialect,
+            ["type", "name", "parameters", "description", "strict"],
+            path
+        )
     }
-    case ClientCustom(_, name, format, description, extensions) -> {
-        if (name != "apply_patch") throw LlmRequestException(path + "/name", "DeepSeek custom tools require apply_patch")
-        when (format) { case Text -> {}; else -> throw LlmRequestException(path + "/format", "DeepSeek apply_patch accepts plain text") }
-        val value = llmTypedObject("custom").add("name", JsonValue.fromString(name))
-        if (description.length != 0L) value.add("description", JsonValue.fromString(description))
-        mergeLlmExtensions(value.build(), extensions, dialect, ["type", "name", "format", "description"], path)
+
+    case ClientCustom(_, val name, val format, val description, val extensions) -> {
+        if (name != "apply_patch")
+            throw LlmRequestException(path + "/name", "DeepSeek custom tools require apply_patch")
+        when (format) {
+            case Text -> {};
+            else ->
+                throw LlmRequestException(
+                    path + "/format",
+                    "DeepSeek apply_patch accepts plain text"
+                )
+        }
+        val value = llmTypedObject("custom") {
+            val value = this
+            value.add("name", JsonValue.fromString(name))
+
+            if (description.charLength != 0L)
+                value.add("description", JsonValue.fromString(description))
+        }
+
+        mergeLlmExtensions(
+            value,
+            extensions,
+            dialect,
+            ["type", "name", "format", "description"],
+            path
+        )
     }
-    case Server(_, definition, extensions) -> encodeDeepSeekResponsesSearch(dialect, definition, extensions, path)
-    case ClientNative(_, _, _) -> throw LlmRequestException(path, "DeepSeek Responses has no corresponding client-native tool")
+
+    case Server(_, val definition, val extensions) ->
+        encodeDeepSeekResponsesSearch(dialect, definition, extensions, path)
+    case ClientNative(_, _, _) ->
+        throw LlmRequestException(
+            path,
+            "DeepSeek Responses has no corresponding client-native tool"
+        )
 }

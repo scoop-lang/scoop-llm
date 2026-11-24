@@ -11,8 +11,18 @@ private class OpenRouterNativeStreamTest {
     fun `OpenRouter Chat annotations and images remain native with replayable file annotations`() {
         val decoder = router.createStreamDecoder(routerRequest(), StreamRetention.Result)
         assertFalse(decoder.accept("message", streamChunk("{\"images\":[]}")).hasOutput)
-        decoder.accept("message", streamChunk("{\"annotations\":" + routerAnnotations + ",\"content\":\"answer\"}"))
-        decoder.accept("message", streamChunk("{\"annotations\":[{\"type\":\"future\",\"value\":false}],\"images\":[{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,AQ==\"}}]}"))
+        decoder
+            .accept(
+                "message",
+                streamChunk("{\"annotations\":" + routerAnnotations + ",\"content\":\"answer\"}")
+            )
+        decoder
+            .accept(
+                "message",
+                streamChunk(
+                    "{\"annotations\":[{\"type\":\"future\",\"value\":false}],\"images\":[{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,AQ==\"}}]}"
+                )
+            )
         finishStream(decoder)
         val response = decoder.response()
         assertEquals("answer", response.text)
@@ -21,7 +31,11 @@ private class OpenRouterNativeStreamTest {
         assertEquals(1L, streamHistory(response)["images"]!!.size)
         for (extra in ["null", "{\"changed\":[1]}"]) {
             val changed = router.createStreamDecoder(routerRequest(), StreamRetention.Result)
-            changed.accept("message", streamChunk("{\"annotations\":" + extra + ",\"content\":\"ok\"}"))
+            changed
+                .accept(
+                    "message",
+                    streamChunk("{\"annotations\":" + extra + ",\"content\":\"ok\"}")
+                )
             finishStream(changed)
             assertEquals("ok", changed.response().text)
             assertEquals(extra, Json.stringify(streamHistory(changed.response())["annotations"]!!))
@@ -32,17 +46,39 @@ private class OpenRouterNativeStreamTest {
     fun `OpenRouter Chat audio output permits a missing replay ID and merges binary chunks`() {
         for (id in ["", "\"id\":\"audio-1\","]) {
             val decoder = router.createStreamDecoder(routerRequest(), StreamRetention.Result)
-            decoder.accept("message", streamChunk("{\"audio\":{" + id + "\"data\":\"AQ==\",\"transcript\":\"hi\"}}"))
-            decoder.accept("message", streamChunk("{\"audio\":{\"data\":\"Ag==\",\"transcript\":\"!\",\"expires_at\":{\"changed\":true}}}"))
+            decoder
+                .accept(
+                    "message",
+                    streamChunk("{\"audio\":{" + id + "\"data\":\"AQ==\",\"transcript\":\"hi\"}}")
+                )
+            decoder
+                .accept(
+                    "message",
+                    streamChunk(
+                        "{\"audio\":{\"data\":\"Ag==\",\"transcript\":\"!\",\"expires_at\":{\"changed\":true}}}"
+                    )
+                )
             finishStream(decoder)
             val response = decoder.response()
             when (response.candidate(0L).items[0L]) {
-                case Native(_, raw) -> { assertEquals("AQI=", raw["audio"]!!["data"]!!.asString()); assertEquals("hi!", raw["audio"]!!["transcript"]!!.asString()) }
+                case Native(_, val raw) -> {
+                    assertEquals("AQI=", raw["audio"]!!["data"]!!.asString());
+                    assertEquals("hi!", raw["audio"]!!["transcript"]!!.asString())
+                }
+
                 else -> fail()
             }
-            if (id.length == 0L) assertEquals(LlmOutputFailure.HistoryUnavailable,
-                assertFailsWith<LlmOutputException> { response.toInput(); Unit }.reason)
-            else assertEquals("audio-1", streamHistory(response)["audio"]!!["id"]!!.asString())
+            if (id.charLength == 0L)
+                assertEquals(
+                    LlmOutputFailure.HistoryUnavailable,
+                    assertFailsWith<LlmOutputException> {
+                        response.toInput();
+                        Unit
+                    }
+                        .reason
+                )
+            else
+                assertEquals("audio-1", streamHistory(response)["audio"]!!["id"]!!.asString())
         }
     }
 }

@@ -6,13 +6,19 @@ import scoop.json.JsonValueKind
 
 /** Parsed exactly once per construction; only the original argument text is serialized. */
 public class JsonToolArguments public constructor(public val rawText: String) {
-    @Serialize(ignore = true) public val value: JsonValue = parseToolArguments(rawText)
+    @Serialize(ignore = true)
+    public val value: JsonValue = parseToolArguments(rawText)
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<JsonToolArguments>", "ValueDecoder<JsonToolArguments>"]
+    )
     public companion object : ValueEncoder<JsonToolArguments>, ValueDecoder<JsonToolArguments>
 }
 
 private fun parseToolArguments(text: String): JsonValue {
     val value = Json.parse(text)
-    if (value.kind != JsonValueKind.Object) throw DecodingException("", "tool arguments must be a JSON object")
+    if (value.kind != JsonValueKind.Object)
+        throw DecodingException("", "tool arguments must be a JSON object")
     return value
 }
 
@@ -23,35 +29,52 @@ public enum ClientToolInput {
     Incomplete(val rawText: String),
     Invalid(val rawText: String, val reason: String)
 
+    @GenerateWith("scoop.codec", ["ValueEncoder<ClientToolInput>", "ValueDecoder<ClientToolInput>"])
     public companion object : ValueEncoder<ClientToolInput>, ValueDecoder<ClientToolInput>
 }
 
 /** Complete protocol input may still fail application-specific DTO or business validation. */
-public class ClientToolCall public constructor(public val reference: ClientToolCallReference, public val input: ClientToolInput) {
+public class ClientToolCall public constructor(
+    public val reference: ClientToolCallReference,
+    public val input: ClientToolInput
+) {
     public val toolKey: ToolKey get() = reference.toolKey
-    public val isExecutable: Boolean get() = when (input) {
-        case Incomplete(_) -> false
-        case Invalid(_, _) -> false
-        else -> true
-    }
+    public val isExecutable: Boolean
+        get() = when (input) {
+            case Incomplete(_) -> false
+            case Invalid(_, _) -> false
+            else -> true
+        }
 
     public fun <T> decodeArguments(codec: ValueDecoder<T>): T = when (input) {
-        case JsonArguments(arguments) -> Json.decodeFromValue(arguments.value, codec)
-        else -> throw LlmOutputException(WrongToolInput, "tool call does not contain complete JSON arguments")
+        case JsonArguments(val arguments) -> Json.decodeFromValue(arguments.value, codec)
+        else ->
+            throw LlmOutputException(
+                WrongToolInput,
+                "tool call does not contain complete JSON arguments"
+            )
     }
 
-    public fun <T> decodeArguments(): T where T.Companion : ValueDecoder<T> = decodeArguments(T.Companion)
+    public fun <T> decodeArguments(): T where T.Companion : ValueDecoder<T> = decodeArguments(
+        T.Companion
+    )
 
+    @GenerateWith("scoop.codec", ["ValueEncoder<ClientToolCall>", "ValueDecoder<ClientToolCall>"])
     public companion object : ValueEncoder<ClientToolCall>, ValueDecoder<ClientToolCall>
 }
 
 public enum ServerToolKind {
     WebSearch, WebFetch, FileSearch, CodeExecution, ImageGeneration, Native
+    @GenerateWith("scoop.codec", ["ValueEncoder<ServerToolKind>", "ValueDecoder<ServerToolKind>"])
     public companion object : ValueEncoder<ServerToolKind>, ValueDecoder<ServerToolKind>
 }
 
 public enum ServerToolStatus {
     Unknown, InProgress, Completed, Failed
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<ServerToolStatus>", "ValueDecoder<ServerToolStatus>"]
+    )
     public companion object : ValueEncoder<ServerToolStatus>, ValueDecoder<ServerToolStatus>
 }
 
@@ -66,5 +89,9 @@ public class ServerToolActivity public constructor(
     public val sources: Array<LlmSource> = [],
     public val native: JsonValue? = None
 ) {
+    @GenerateWith(
+        "scoop.codec",
+        ["ValueEncoder<ServerToolActivity>", "ValueDecoder<ServerToolActivity>"]
+    )
     public companion object : ValueEncoder<ServerToolActivity>, ValueDecoder<ServerToolActivity>
 }

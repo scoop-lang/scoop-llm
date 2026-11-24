@@ -10,18 +10,48 @@ internal fun encodeCohereTools(result: JsonObjectBuilder, dialect: DialectId, re
     for (tool in request.tools) {
         val path = "/tools/" + index.toString()
         when (tool) {
-            case ClientFunction(_, name, parameters, description, strict, extensions) -> {
-                for (previous in names) if (previous == name) throw LlmRequestException(path + "/name", "duplicate Cohere function name")
+            case ClientFunction(
+                _,
+                val name,
+                val parameters,
+                val description,
+                val strict,
+                val extensions
+            ) -> {
+                for (previous in names)
+                    if (previous == name)
+                        throw LlmRequestException(path + "/name", "duplicate Cohere function name")
                 names.add(name)
                 if (strict != None) {
-                    if (strictMode != None && strictMode != strict) throw LlmRequestException(path + "/strict", "Cohere strict_tools applies to all functions")
+                    if (strictMode != None && strictMode != strict)
+                        throw LlmRequestException(
+                            path + "/strict",
+                            "Cohere strict_tools applies to all functions"
+                        )
                     strictMode = strict
                 }
-                val function = JsonObjectBuilder().add("name", JsonValue.fromString(name)).add("parameters", parameters)
-                if (description.length != 0L) function.add("description", JsonValue.fromString(description))
-                values.add(llmTypedObject("function").add("function", mergeLlmExtensions(function.build(), extensions, dialect,
-                    ["name", "parameters", "description", "strict"], path)).build())
+                val function = jsonObject {
+                    val function = this
+                    function.add("name", JsonValue.fromString(name))
+                    function.add("parameters", parameters)
+                    if (description.charLength != 0L)
+                        function.add("description", JsonValue.fromString(description))
+                }
+
+                values
+                    .add(
+                        llmTypedObject("function") {
+                            add(
+                                "function",
+                                mergeLlmExtensions(
+                                    function, extensions, dialect,
+                                    ["name", "parameters", "description", "strict"], path
+                                )
+                            )
+                        }
+                    )
             }
+
             else -> throw LlmRequestException(path, "Cohere Chat v2 requires client functions")
         }
         index += 1L
@@ -31,12 +61,22 @@ internal fun encodeCohereTools(result: JsonObjectBuilder, dialect: DialectId, re
     when (request.options.toolChoice) {
         case Auto -> return
         case None -> result.add("tool_choice", JsonValue.fromString("NONE"))
+
         case Required -> {
-            if (values.size == 0L) throw LlmRequestException("/options/toolChoice", "required tool choice needs functions")
+            if (values.size == 0L)
+                throw LlmRequestException(
+                    "/options/toolChoice",
+                    "required tool choice needs functions"
+                )
             result.add("tool_choice", JsonValue.fromString("REQUIRED"))
         }
+
         case Specific(_) -> {
-            if (values.size != 1L) throw LlmRequestException("/options/toolChoice", "Cohere specific choice requires a single declared function")
+            if (values.size != 1L)
+                throw LlmRequestException(
+                    "/options/toolChoice",
+                    "Cohere specific choice requires a single declared function"
+                )
             result.add("tool_choice", JsonValue.fromString("REQUIRED"))
         }
     }

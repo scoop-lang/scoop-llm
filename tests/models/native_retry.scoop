@@ -15,22 +15,51 @@ private class NativeModelRetryTest {
         withLlmServer suspend { _, scope, listener, original ->
             val auth = RecordingAuth()
             val finished = FinishedCalls()
-            val serving = scope.launch suspend {
-                AsyncHttp1Connection.takeOwnershipAsServer(listener.accept(), scope).useAsync suspend { connection ->
-                    for (index in [0L, 1L]) {
-                        val request = connection.receiveRequest() ?: fail(Some("expected another model query after rate limiting"))
-                        assertEquals("POST", String.fromUtf8(request.head.method))
-                        assertEquals("{\"model\":\"org/model:tag\",\"verbose\":true}", String.fromUtf8(request.body.readAllBytes(4096L)))
-                        assertEquals("Bearer attempt-" + (index + 1L).toString(), String.fromUtf8(request.head.fields.findAll("Authorization".toByteArray())[0].value))
-                        sendLlmReply(connection, if (index == 0L) 429U else 200U, if (index == 0L) "{\"error\":\"rate limited\"}" else "{}")
-                    }
+            val serving = scope
+                .launch suspend {
+                    AsyncHttp1Connection
+                        .takeOwnershipAsServer(listener.accept(), scope)
+                        .useAsync suspend { connection ->
+                            for (index in [0L, 1L]) {
+                                val request = connection.receiveRequest() ?:
+                                    fail(Some("expected another model query after rate limiting"))
+                                assertEquals("POST", String.fromUtf8(request.head.method))
+                                assertEquals(
+                                    "{\"model\":\"org/model:tag\",\"verbose\":true}",
+                                    String.fromUtf8(request.body.readAllBytes(4096L))
+                                )
+                                assertEquals(
+                                    "Bearer attempt-" + (index + 1L).toString(),
+                                    String
+                                        .fromUtf8(
+                                            request
+                                                .head
+                                                .fields
+                                                .findAll("Authorization".toByteArray())[0]
+                                                .value
+                                        )
+                                )
+                                sendLlmReply(
+                                    connection,
+                                    if (index == 0L) 429U else 200U,
+                                    if (index == 0L) "{\"error\":\"rate limited\"}" else "{}"
+                                )
+                            }
+                        }
                 }
-            }
             withLlmClient suspend { client ->
                 val endpoint = LlmEndpoint(Providers.ollamaChat(), auth, Some(original.baseUrl))
-                val result = client.retrieveModel(endpoint, "org/model:tag",
-                    LlmCallOptions(retries = LlmRetryOptions(maxRetries = 1L, initialDelay = Duration.ZERO),
-                        onFinished = Some(suspend { value -> finished.record(value) })), [ollamaModelOptions(Some(true))])
+                val result = client
+                    .retrieveModel(
+                        endpoint, "org/model:tag",
+                        LlmCallOptions(
+                            retries = LlmRetryOptions(
+                                maxRetries = 1L,
+                                initialDelay = Duration.ZERO
+                            ),
+                            onFinished = Some(suspend { value -> finished.record(value) })
+                        ), [ollamaModelOptions(Some(true))]
+                    )
                 assertEquals(None, result.model.id)
                 assertEquals("org/model:tag", result.requestedId)
                 assertEquals(2L, auth.requests.size)

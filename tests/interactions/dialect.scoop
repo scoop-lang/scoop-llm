@@ -11,7 +11,9 @@ private class InteractionsDialectTest {
         val dialect = GeminiInteractionsDialect()
         assertEquals(ApiProtocolId("interactions"), dialect.id.protocol)
         assertTrue(dialect.id != GeminiGenerateContentDialect().id)
-        val body = "{\"error\":{\"code\":\"https://example.com/errors/capacity\",\"message\":\"busy\"}}".toByteArray()
+        val body =
+            "{\"error\":{\"code\":\"https://example.com/errors/capacity\",\"message\":\"busy\"}}"
+                .toByteArray()
         val error = dialect.decodeError(503U, body, false)
         assertEquals(Some("https://example.com/errors/capacity"), error.code)
         assertEquals(Some("busy"), error.message)
@@ -20,14 +22,21 @@ private class InteractionsDialectTest {
         val truncated = dialect.decodeError(503U, body, true)
         assertEquals(None, truncated.code)
         assertEquals(body.size, truncated.body.size)
-        assertFailsWith<IllegalArgumentException> { val protocol = InteractionsProtocol(ForeignInteractionsDialect()); Unit }
+        assertFailsWith<IllegalArgumentException> {
+            val protocol = InteractionsProtocol(ForeignInteractionsDialect());
+            Unit
+        }
     }
 }
 
 private class ForeignInteractionsDialect : InteractionsDialect {
     public override val id: DialectId = GeminiGenerateContentDialect().id
-    public override fun encodeOptions(request: LlmRequest): JsonValue = GeminiInteractionsDialect().encodeOptions(request)
+    public override fun encodeOptions(request: LlmRequest): JsonValue = GeminiInteractionsDialect()
+        .encodeOptions(request)
     public override fun readUsage(value: JsonValue): TokenUsage = TokenUsage()
-    public override fun decodeError(status: UInt, body: Array<Byte>, truncated: Boolean): LlmServiceException =
-        LlmServiceException(id, status, body, truncated)
+    public override fun decodeError(
+        status: UInt,
+        body: Array<Byte>,
+        truncated: Boolean
+    ): LlmServiceException = LlmServiceException(id, status, body, truncated)
 }

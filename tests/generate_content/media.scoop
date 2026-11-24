@@ -15,43 +15,77 @@ private class GenerateContentMediaTest {
         val response = generateContentDecode(generateContentBody(parts))
         assertEquals("", response.text)
         when (response.candidate(0L).items[0]) {
-            case Message(content, _) -> {
+            case Message(val content, _) -> {
                 assertEquals(4L, content.size)
                 when (content[0]) {
-                    case Media(kind, source) -> {
+                    case Media(val kind, val source) -> {
                         assertEquals(OutputMediaKind.Image, kind)
-                        when (source) { case Bytes(bytes, _) -> assertEquals((-1).toByte(), bytes[1]); else -> fail() }
+                        when (source) {
+                            case Bytes(val bytes, _) -> assertEquals((-1).toByte(), bytes[1]);
+                            else -> fail()
+                        }
                     }
+
                     else -> fail()
                 }
                 when (content[1]) {
-                    case Media(kind, source) -> {
+                    case Media(val kind, val source) -> {
                         assertEquals(OutputMediaKind.Audio, kind)
-                        when (source) { case Bytes(bytes, mime) -> { assertEquals((-1).toByte(), bytes[0]); assertEquals("audio/pcm;rate=24000", mime) }; else -> fail() }
+                        when (source) {
+                            case Bytes(val bytes, val mime) -> {
+                                assertEquals((-1).toByte(), bytes[0]);
+                                assertEquals("audio/pcm;rate=24000", mime)
+                            };
+
+                            else -> fail()
+                        }
                     }
+
                     else -> fail()
                 }
-                when (content[2]) { case Media(kind, _) -> assertEquals(OutputMediaKind.Video, kind); else -> fail() }
+                when (content[2]) {
+                    case Media(val kind, _) -> assertEquals(OutputMediaKind.Video, kind);
+                    else -> fail()
+                }
                 when (content[3]) {
-                    case Media(kind, source) -> {
+                    case Media(val kind, val source) -> {
                         assertEquals(OutputMediaKind.Document, kind)
-                        when (source) { case FileReference(file, _) -> assertEquals("report", file.value["displayName"]!!.asString()); else -> fail() }
+                        when (source) {
+                            case FileReference(val file, _) ->
+                                assertEquals("report", file.value["displayName"]!!.asString());
+                            else -> fail()
+                        }
                     }
+
                     else -> fail()
                 }
             }
+
             else -> fail()
         }
         val restored = Json.decodeFromString<LlmResponse>(Json.encodeToString(response))
-        assertEquals(Json.stringify(Json.parse(parts)), Json.stringify(generateContentHistory(restored)["parts"]!!))
+        assertEquals(
+            Json.stringify(Json.parse(parts)),
+            Json.stringify(generateContentHistory(restored)["parts"]!!)
+        )
     }
 
     @Test
     fun `generateContent unknown and untyped media remain native without guessing a file kind`() {
-        val response = generateContentDecode(generateContentBody("[{\"inlineData\":{\"mimeType\":\"application/x-custom\",\"data\":\"AQ==\"}}," +
-            "{\"fileData\":{\"fileUri\":\"files/opaque\"}}]"))
+        val response = generateContentDecode(
+            generateContentBody(
+                "[{\"inlineData\":{\"mimeType\":\"application/x-custom\",\"data\":\"AQ==\"}}," +
+                    "{\"fileData\":{\"fileUri\":\"files/opaque\"}}]"
+            )
+        )
         when (response.candidate(0L).items[0]) {
-            case Message(content, _) -> for (part in content) { when (part) { case Native(_, _) -> assertTrue(true); else -> fail() } }
+            case Message(val content, _) ->
+                for (part in content) {
+                    when (part) {
+                        case Native(_, _) -> assertTrue(true);
+                        else -> fail()
+                    }
+                }
             else -> fail()
         }
     }
