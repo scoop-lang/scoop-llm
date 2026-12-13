@@ -67,7 +67,7 @@ private class MediaCapabilityTest {
     @Test
     fun `overlapping facts are rejected including after decoding`() {
         assertFailsWith<IllegalArgumentException> {
-            val invalid = MediaCapabilities(
+            val _ = MediaCapabilities(
                 [
                     MediaFormatCapability(MediaFormat("audio/L16; rate=24000", Bytes), Unknown),
                     MediaFormatCapability(
@@ -83,7 +83,7 @@ private class MediaCapabilityTest {
                 Json.encodeToValue(MediaFormatCapability(MediaFormat("image/png", Bytes), Unknown))
             )
         assertFailsWith<IllegalArgumentException> {
-            val invalid = Json
+            val _ = Json
                 .decodeFromString<MediaCapabilities>("{\"formats\":[" + fact + "," + fact + "]}")
             Unit
         }
@@ -92,15 +92,15 @@ private class MediaCapabilityTest {
     @Test
     fun `formats require a concrete valid MIME type`() {
         assertFailsWith<HttpFieldParseException> {
-            val invalid = MediaFormat("image", Bytes);
+            val _ = MediaFormat("image", Bytes);
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val invalid = MediaFormat("image/*", Bytes);
+            val _ = MediaFormat("image/*", Bytes);
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val invalid = MediaFormat("*/*", Bytes);
+            val _ = MediaFormat("*/*", Bytes);
             Unit
         }
     }

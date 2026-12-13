@@ -73,7 +73,7 @@ private class OpenRouterStreamTest {
             )
         finishStream(decoder)
         val response = Json.decodeFromString<LlmResponse>(Json.encodeToString(decoder.response()))
-        assertEquals("answer", response.text)
+        assertEquals("answer", response.candidate(0L).text)
         assertEquals("other", response.candidate(2L).text)
         assertEquals("other thought", routerPartText(routerReasoning(response, 2L)[0L]))
         val parts = routerReasoning(response)

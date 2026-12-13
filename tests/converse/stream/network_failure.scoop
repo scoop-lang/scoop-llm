@@ -47,12 +47,11 @@ private class ConverseStreamNetworkFailureTest {
         val truncated = Array<Byte>(original.size - 1L) { index -> original[index] }
         for ((bytes, limit) in [(corrupt, 8192L), (truncated, 8192L), (original, 5L)]) {
             withConverseStreamReply(bytes) suspend { client, model ->
-                val options = LlmCallOptions(
-                    maxResponseBytes = limit, timeouts = LlmTimeouts(
-                        total = Some(Duration.seconds(2L))
-                    ),
-                    retries = LlmRetryOptions(maxRetries = 1L)
-                )
+                val options = llmCallOptions {
+                    this.maxResponseBytes = limit
+                    this.timeouts { this.total = Some(Duration.seconds(2L)) }
+                    this.retries { this.maxRetries = 1L }
+                }
                 val stream = client
                     .openStream(model, sampleRequest, options, StreamRetention.Result)
                 val error = expectLlmFailure<Throwable> suspend {
@@ -91,10 +90,10 @@ private class ConverseStreamNetworkFailureTest {
                 .openStream(
                     model,
                     sampleRequest,
-                    LlmCallOptions(
-                        retries = LlmRetryOptions(maxRetries = 1L),
-                        timeouts = LlmTimeouts(total = Some(Duration.seconds(2L)))
-                    ),
+                    llmCallOptions {
+                        this.retries { this.maxRetries = 1L }
+                        this.timeouts { this.total = Some(Duration.seconds(2L)) }
+                    },
                     StreamRetention.Result
                 )
             expectLlmFailure<LlmStreamProtocolException> suspend {

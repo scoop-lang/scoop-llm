@@ -115,7 +115,14 @@ private class ExplicitEndpointNetworkTest {
                 val result = client
                     .generate(
                         responses.model("literal/deployment:v1"), sampleRequest,
-                        LlmCallOptions(retries = LlmRetryOptions(1L, Duration.ZERO, Duration.ZERO))
+                        llmCallOptions {
+                            this
+                                .retries {
+                                    this.maxRetries = 1L
+                                    this.initialDelay = Duration.ZERO
+                                    this.maxDelay = Duration.ZERO
+                                }
+                        }
                     )
                 assertEquals("response answer", result.text)
                 assertEquals(2L, tokens.count)

@@ -1,0 +1,123 @@
+package scoop.llm.client.tests.client
+
+import scoop.llm.client.*
+import scoop.test.*
+import scoop.time.Duration
+
+@Test
+private class LlmConfigurationTest {
+    @Test
+    fun `defaults and explicit zero or disabled bounds remain distinct`() {
+        val defaults = llmCallOptions()
+        assertEquals(None, defaults.timeouts.total)
+        assertEquals(Some(Duration.seconds(300L)), defaults.timeouts.responseHeaders)
+        assertEquals(Some(Duration.seconds(300L)), defaults.timeouts.readIdle)
+        assertEquals(Some(Duration.seconds(60L)), defaults.timeouts.writeIdle)
+        assertEquals(2L, defaults.retries.maxRetries)
+        assertEquals(Duration.milliseconds(100L), defaults.retries.initialDelay)
+        assertEquals(Duration.seconds(30L), defaults.retries.maxDelay)
+        assertEquals(67108864L, defaults.maxResponseBytes)
+        assertEquals(65536L, defaults.maxErrorBytes)
+        assertTrue(
+            when (defaults.onFinished) {
+                case None -> true
+                case Some(_) -> false
+            }
+        )
+        val explicit = llmCallOptions {
+            timeouts {
+                total = Some(Duration.ZERO)
+                responseHeaders = None
+                readIdle = None
+                writeIdle = Some(Duration.ZERO)
+            }
+            retries { maxRetries = 0L }
+            maxResponseBytes = 0L
+            maxErrorBytes = 0L
+        }
+        assertEquals(Some(Duration.ZERO), explicit.timeouts.total)
+        assertEquals(None, explicit.timeouts.responseHeaders)
+        assertEquals(None, explicit.timeouts.readIdle)
+        assertEquals(Some(Duration.ZERO), explicit.timeouts.writeIdle)
+        assertEquals(0L, explicit.retries.maxRetries)
+        assertEquals(0L, explicit.maxResponseBytes)
+        assertEquals(0L, explicit.maxErrorBytes)
+    }
+
+    @Test
+    fun `nested blocks preserve current settings and published policies are snapshots`() {
+        val saved = SavedLlmBuilders()
+        val options = llmCallOptions {
+            saved.call = Some(this)
+            timeouts { total = Some(Duration.seconds(8L)) }
+            timeouts {}
+            timeouts { readIdle = None }
+            retries { maxRetries = 4L }
+            retries {}
+            retries { initialDelay = Duration.ZERO }
+            maxResponseBytes = 1024L
+            maxResponseBytes = 2048L
+        }
+        assertEquals(Some(Duration.seconds(8L)), options.timeouts.total)
+        assertEquals(None, options.timeouts.readIdle)
+        assertEquals(4L, options.retries.maxRetries)
+        assertEquals(Duration.ZERO, options.retries.initialDelay)
+        assertEquals(2048L, options.maxResponseBytes)
+        val replacement = llmTimeouts {
+            saved.timeouts = Some(this)
+            writeIdle = None
+        }
+        saved.call!!.timeouts = replacement
+        saved.call!!.maxResponseBytes = 0L
+        saved.timeouts!!.writeIdle = Some(Duration.ZERO)
+        assertEquals(Some(Duration.seconds(8L)), options.timeouts.total)
+        assertEquals(Some(Duration.seconds(60L)), options.timeouts.writeIdle)
+        assertEquals(2048L, options.maxResponseBytes)
+        assertEquals(None, replacement.writeIdle)
+        val replaced = llmCallOptions {
+            timeouts { total = Some(Duration.seconds(8L)) }
+            timeouts = replacement
+            timeouts {}
+            retries { maxRetries = 4L }
+            retries = llmRetryOptions { maxRetries = 0L }
+            retries {}
+        }
+        assertEquals(None, replaced.timeouts.total)
+        assertEquals(None, replaced.timeouts.writeIdle)
+        assertEquals(0L, replaced.retries.maxRetries)
+    }
+
+    @Test
+    fun `invalid policies and configuration failures remain visible`() {
+        assertFailsWith<IllegalArgumentException> {
+            val _ = llmTimeouts { total = Some(Duration.seconds(-1L)) }
+        }
+        assertFailsWith<IllegalArgumentException> {
+            val _ = llmCallOptions { maxResponseBytes = -1L }
+        }
+        assertFailsWith<IllegalArgumentException> { val _ = llmCallOptions { maxErrorBytes = -1L } }
+        for (limit in [-1L, Long.MAX_VALUE]) {
+            assertFailsWith<IllegalArgumentException> {
+                val _ = llmRetryOptions { maxRetries = limit }
+            }
+        }
+        assertFailsWith<IllegalArgumentException> {
+            val _ = llmRetryOptions { initialDelay = Duration.seconds(-1L) }
+        }
+        assertFailsWith<IllegalArgumentException> {
+            val _ = llmRetryOptions { maxDelay = Duration.ZERO }
+        }
+        assertEquals(
+            Some("configuration failed"),
+            assertFailsWith<IllegalStateException> {
+                val _ = llmCallOptions { throw IllegalStateException(Some("configuration failed")) }
+            }
+                .message
+        )
+    }
+}
+
+private class SavedLlmBuilders {
+    var call: LlmCallOptionsBuilder? = None
+    var timeouts: LlmTimeoutsBuilder? = None
+}

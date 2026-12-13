@@ -44,15 +44,15 @@ private class TokenCountDataTest {
     fun `token count constructors reject negative counts and output direction`() {
         val dialect = GeminiGenerateContentDialect().id
         assertFailsWith<IllegalArgumentException> {
-            val count = TokenCount(dialect, "m", Some(-1L));
+            val _ = TokenCount(dialect, "m", Some(-1L));
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val count = TokenCount(dialect, "m", cachedInputTokens = Some(-1L));
+            val _ = TokenCount(dialect, "m", cachedInputTokens = Some(-1L));
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val count = TokenCount(dialect, "m", modality = [ModalityTokenUsage(Output, Text, 1L)]);
+            val _ = TokenCount(dialect, "m", modality = [ModalityTokenUsage(Output, Text, 1L)]);
             Unit
         }
     }

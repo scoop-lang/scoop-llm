@@ -13,7 +13,7 @@ import scoop.url.Url
 @Test
 private class LlmGenerateTest {
     @Test
-    fun `text timing observes all candidates while the display view selects the first`() {
+    fun `text timing observes all candidates while display views require explicit selection`() {
         withLlmServer suspend { _, scope, listener, endpoint ->
             val serving = scope
                 .launch suspend {
@@ -30,7 +30,19 @@ private class LlmGenerateTest {
                 }
             withLlmClient suspend { client ->
                 val result = client.generate(endpoint.model("m"), sampleRequest)
-                assertEquals("", result.text)
+                assertEquals("", result.response.candidate(0L).text)
+                assertEquals("second", result.response.candidate(1L).text)
+                val views: Array<() -> Unit> = [
+                    { val _ = result.text },
+                    { val _ = result.clientToolCalls },
+                    { val _ = result.serverToolActivities }
+                ]
+                for (view in views) {
+                    assertEquals(
+                        LlmOutputFailure.AmbiguousCandidate,
+                        assertFailsWith<LlmOutputException> { view() }.reason
+                    )
+                }
                 assertEquals(2L, result.response.candidates.size)
                 assertTrue(result.metadata.attempts[0L].response.firstTextAt != None)
             }
@@ -132,9 +144,11 @@ private class LlmGenerateTest {
                         client
                             .generate(
                                 model, sampleRequest,
-                                LlmCallOptions(
-                                    onFinished = Some(suspend { value -> finished.record(value) })
-                                )
+                                llmCallOptions {
+                                    this.onFinished = Some(
+                                        suspend { value -> finished.record(value) }
+                                    )
+                                }
                             )
                     } finally {
                         client.close()
@@ -186,7 +200,7 @@ private class LlmGenerateTest {
                 val result = client
                     .generate(
                         model, sampleRequest,
-                        LlmCallOptions(retries = LlmRetryOptions(initialDelay = Duration.ZERO))
+                        llmCallOptions { this.retries { this.initialDelay = Duration.ZERO } }
                     )
                 assertEquals(2L, auth.requests.size)
                 assertLlmBytes(auth.requests[0L].body, auth.requests[1L].body)
@@ -229,10 +243,12 @@ private class LlmGenerateTest {
                             .generate(
                                 LlmEndpoint(endpoint.provider, auth, Some(endpoint.baseUrl))
                                     .model("m"), sampleRequest,
-                                LlmCallOptions(
-                                    maxErrorBytes = limit,
-                                    onFinished = Some(suspend { value -> finished.record(value) })
-                                )
+                                llmCallOptions {
+                                    this.maxErrorBytes = limit
+                                    this.onFinished = Some(
+                                        suspend { value -> finished.record(value) }
+                                    )
+                                }
                             );
                         Unit
                     }

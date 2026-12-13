@@ -97,13 +97,11 @@ private class GenerateContentNetworkTest {
                     val model = endpoint
                         .model(
                             "m",
-                            Some(
-                                ModelCapabilities(
-                                    sampling = SamplingCapabilities(
-                                        temperature = Unsupported("removed")
-                                    ),
-                                    streaming = Unsupported("disabled")
-                                )
+                            ModelCapabilities(
+                                sampling = SamplingCapabilities(
+                                    temperature = Unsupported("removed")
+                                ),
+                                streaming = Unsupported("disabled")
                             )
                         )
                     val error = expectLlmFailure<LlmRequestException> suspend {

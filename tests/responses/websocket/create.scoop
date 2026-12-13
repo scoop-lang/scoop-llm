@@ -114,7 +114,7 @@ private class ResponsesWebSocketCreateTest {
         }
         for (value in ["", "lane/name", "中文", "a".repeat(257L)])
             assertFailsWith<IllegalArgumentException> {
-                val invalid = ResponsesWebSocketCreateOptions(Some(value));
+                val _ = ResponsesWebSocketCreateOptions(Some(value));
                 Unit
             }
         assertEquals(

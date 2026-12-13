@@ -57,9 +57,9 @@ private class ConverseStreamNetworkTest {
                 val stream = client
                     .openStream(
                         endpoint.model("unlisted/model:version"), sampleRequest,
-                        LlmCallOptions(
-                            onFinished = Some(suspend { value -> finished.record(value) })
-                        ), StreamRetention.Result
+                        llmCallOptions {
+                            this.onFinished = Some(suspend { value -> finished.record(value) })
+                        }, StreamRetention.Result
                     )
                 val text = StringBuilder()
                 stream

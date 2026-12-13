@@ -82,7 +82,14 @@ private class DeepSeekResponsesNetworkTest {
                     .generate(
                         model,
                         request,
-                        LlmCallOptions(retries = LlmRetryOptions(1L, Duration.ZERO, Duration.ZERO))
+                        llmCallOptions {
+                            this
+                                .retries {
+                                    this.maxRetries = 1L
+                                    this.initialDelay = Duration.ZERO
+                                    this.maxDelay = Duration.ZERO
+                                }
+                        }
                     )
                 assertEquals(2L, generated.metadata.attempts.size)
                 assertEquals(Some(503U), generated.metadata.attempts[0L].status)

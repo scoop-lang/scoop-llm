@@ -1,8 +1,8 @@
 # LLM client 使用示例与缺省参数
 
-更新：2026-11-24。本文展示已实现的普通生成、流式、持久会话和辅助 API；可用入口见[库说明](../README.md)，验证范围见[实施记录](PROGRESS.md)。Converse 已接入同一个 generate／openStream 入口，流式使用 AWS EventStream；Gemini／Messages 的 token 预计数已接入，实际发送／接收时间戳与 token 用量均可读取。服务商附加信息直接保留原文，不设公共计费入口。Messages provider 缺省选择 API 版本 2026-10-21 和 4096 输出上限，沿用相同的 model／request／generate／openStream 入口；版本与默认上限均可显式设置。示例使用现有 Scoop 的数组、enum、Option、挂起函数、作用域及 JSON codec 语法，不新增语言机制。文本投影、结构化输出和按位置的扩展已结合 [AI SDK 对照评审](AI-SDK-REVIEW.md)细化。
+更新：2026-12-14。本文展示已实现的普通生成、流式、持久会话和辅助 API；可用入口见[库说明](../README.md)，验证范围见[实施记录](PROGRESS.md)。Converse 已接入同一个 generate／openStream 入口，流式使用 AWS EventStream；Gemini／Messages 的 token 预计数已接入，实际发送／接收时间戳与 token 用量均可读取。服务商附加信息直接保留原文，不设公共计费入口。Messages provider 缺省选择 API 版本 2026-10-21 和 4096 输出上限，沿用相同的 model／request／generate／openStream 入口；版本与默认上限均可显式设置。示例使用现有 Scoop 的数组、enum、Option、挂起函数、作用域及 JSON codec 语法，不新增语言机制。文本投影、结构化输出和按位置的扩展已结合 [AI SDK 对照评审](AI-SDK-REVIEW.md)细化。
 
-简单调用和完整调用共用 `generate(model, request, options = LlmCallOptions())`。不再保留先前草稿中的 `generate(model, prompt = ...)` 重载，也不增加 `generateText`、`SimpleClient` 或自动选择模型的入口。简单形态直接来自 request、消息和 options 的缺省字段。
+简单调用和完整调用共用 `generate(model, request, options = llmCallOptions())`。不再保留先前草稿中的 `generate(model, prompt = ...)` 重载，也不增加 `generateText`、`SimpleClient` 或自动选择模型的入口。简单形态直接来自 request、消息和 options 的缺省字段。
 
 代码片段按所在段落提供的 `client`、`model`、凭据或媒体数据使用；完整的无网络可运行示例见 [examples/protocol](../examples/protocol)。应用的来源依赖与工具链要求见根目录 [README](../README.md)。
 
@@ -26,18 +26,18 @@ public class LlmRequest public constructor(
 
 ```text
 LlmEndpoint(provider, authentication, baseUrl: Url? = None)
-endpoint.model(id, capabilities: ModelCapabilities? = None)
+endpoint.model(id, capabilities: ModelCapabilities = ModelCapabilities())
 
 LlmClient.open(scope, httpClient: HttpClient? = None)
 withLlmClient(httpClient: HttpClient? = None, block)
 
-client.generate(model, request, options = LlmCallOptions()) -> LlmResult
-client.openStream(model, request, options = LlmCallOptions(),
+client.generate(model, request, options = llmCallOptions()) -> LlmResult
+client.openStream(model, request, options = llmCallOptions(),
                   retention = StreamRetention.EventsOnly) -> LlmStream
-client.withStream(model, request, options = LlmCallOptions(),
+client.withStream(model, request, options = llmCallOptions(),
                   retention = StreamRetention.EventsOnly, block) -> T
-client.countTokens(model, request, options = LlmCallOptions()) -> LlmTokenCountResult
-client.compactResponse(model, request, options = LlmCallOptions()) -> ResponsesCompactionResult
+client.countTokens(model, request, options = llmCallOptions()) -> LlmTokenCountResult
+client.compactResponse(model, request, options = llmCallOptions()) -> ResponsesCompactionResult
 ```
 
 网络操作、client 创建和关闭都是 suspend；`withLlmClient`／`withStream` 的 block 是 suspend 函数。`withLlmClient` 只将 `open` 与既有 `useAsync` 的资源寿命组合起来，`withStream` 同理，不改变请求、缺省参数、错误或结果语义。
@@ -128,7 +128,7 @@ fun runHello(apiKey: String, modelId: String) {
 }
 ```
 
-这里省略了官方 URL、user role、system、tools、生成选项和调用选项。时间戳与各次尝试的 usage 在 `result.metadata` 中，最终响应用量在 `result.response.usage`，不需要开启额外模式。`result.text` 是主 candidate 的普通文本视图；工具、reasoning、媒体、停止状态和其他候选仍保留在完整结果中，空文本不代表生成失败。
+这里省略了官方 URL、user role、system、tools、生成选项和调用选项。时间戳与各次尝试的 usage 在 `result.metadata` 中，最终响应用量在 `result.response.usage`，不需要开启额外模式。`result.text` 是唯一 candidate 的普通文本视图；多个候选时抛 `LlmOutputException(AmbiguousCandidate)`，使用 `result.response.candidate(index).text` 显式选择。工具、reasoning、媒体、停止状态和其他候选仍保留在完整结果中，空文本不代表生成失败。
 
 应用已有 EventLoop 时，直接在其中复用 client；上面的 loop 只展示程序边界，不会在每次 generate 内创建。`endpoint.model(id)` 不发网络请求；缺少准确能力资料的项为 Unknown。
 
@@ -391,12 +391,12 @@ suspend fun useGateway(
         val result = client.generate(
             model,
             LlmRequest([Message([Text("完成这项较长的推理。")])]),
-            options = LlmCallOptions(
-                timeouts = LlmTimeouts(
-                    responseHeaders = Some(Duration.seconds(600L)),
+            options = llmCallOptions {
+                timeouts {
+                    responseHeaders = Some(Duration.seconds(600L))
                     readIdle = None
-                )
-            )
+                }
+            }
         )
         println(result.text)
     }
@@ -404,6 +404,8 @@ suspend fun useGateway(
 ```
 
 None 的语义按字段固定：`httpClient = None` 创建作用域内拥有的 HTTP client，Some 借入并复用；`baseUrl = None` 使用 provider 的 API 地址缺省；`readIdle = None` 关闭这个阶段的 idle 截止。它们均不兼任“继承上一层设置”。借入 client 的 TLS、代理和连接池配置保留；LLM 的请求级等待、重试、redirect 等策略按调用选项明确设置，不能通过复制连接池或覆盖原 observer 实现。
+
+调用配置用 `llmCallOptions { ... }` 构造不可变快照，超时和重试可写为嵌套的 `timeouts { ... }`／`retries { ... }`。重复块继续修改当前设置，空块保留已有值；`timeouts = llmTimeouts { ... }` 或 `retries = llmRetryOptions { ... }` 显式替换整组配置。缺省入口为 `llmCallOptions()`，旧的三个公开配置构造器已替换。请求与生成选项仍是可保存的数据构造器，不与传输配置混合。
 
 若要使用 Chat protocol，显式改用 `Providers.openAiChat()` 创建另一个 endpoint／model 绑定。不能只替换 URL 后继续套用 Responses 的工具或原生历史；两个 provider 可以共享同一个 http。两个绑定的 capability 各自取得，未知模型不触发目录联网查询。
 
@@ -986,7 +988,7 @@ startSent、sessionStarted、GptLiveSent／GptLiveReceived 均可保存；消息
 | --- | --- | --- |
 | Provider／认证／model ID | 必填；不选全局供应商、凭据或模型 | 选择另一绑定；无认证用 none |
 | Endpoint URL | 采用所选 provider 的已知 API 地址缺省 | `baseUrl = Some(url)`；无缺省的 provider 必填 |
-| Model capabilities | 省略描述时各项为 Unknown | `capabilities = Some(description)`；不改变 adapter 能否编码 |
+| Model capabilities | 省略描述时各项为 Unknown | `capabilities = description`；不改变 adapter 能否编码 |
 | Message role | 新输入为 User | 指定其他 role；模型原生历史用 toInput 保留 |
 | Request | input 必填；system、tools 为空 | 在同一 request 增加内容和工具 |
 | 方言扩展 | request／message／part／tool 的 extensions 分别为空 | 在有协议语义的位置显式填写，不作父子继承 |

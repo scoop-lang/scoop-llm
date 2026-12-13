@@ -13,7 +13,9 @@ private class LlmStreamLifetimeTest {
             val stream = client
                 .openStream(
                     model, sampleRequest,
-                    LlmCallOptions(onFinished = Some(suspend { value -> finished.record(value) })),
+                    llmCallOptions {
+                        this.onFinished = Some(suspend { value -> finished.record(value) })
+                    },
                     StreamRetention.Result
                 )
             stream.close()
@@ -45,15 +47,15 @@ private class LlmStreamLifetimeTest {
                 .openStream(
                     model,
                     sampleRequest,
-                    LlmCallOptions(
-                        onFinished = Some(
+                    llmCallOptions {
+                        this.onFinished = Some(
                             suspend { value ->
                                 finished.record(value);
                                 entered.signal();
                                 release.await()
                             }
                         )
-                    )
+                    }
                 )
             val reading = scope
                 .launch suspend {
@@ -93,14 +95,14 @@ private class LlmStreamLifetimeTest {
                 .openStream(
                     model,
                     sampleRequest,
-                    LlmCallOptions(
-                        onFinished = Some(
+                    llmCallOptions {
+                        this.onFinished = Some(
                             suspend { _ ->
                                 entered.signal();
                                 release.await()
                             }
                         )
-                    )
+                    }
                 )
             val closing = scope.launch suspend { client.close() }
             entered.await()

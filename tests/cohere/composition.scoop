@@ -10,7 +10,7 @@ private class CohereCompositionTest {
     fun `Cohere dialect binding rejects a foreign protocol`() {
         assertEquals(ApiProtocolId("cohere-chat-v2"), CohereChatDialect().id.protocol)
         assertFailsWith<IllegalArgumentException> {
-            val protocol = CohereChatProtocol(ForeignCohereDialect());
+            val _ = CohereChatProtocol(ForeignCohereDialect());
             Unit
         }
     }

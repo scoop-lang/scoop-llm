@@ -108,7 +108,7 @@ private class ChatResponseTest {
                 "{\"choices\":[{\"index\":7,\"finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"first\"}},{\"index\":3,\"finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"second\"}}]}"
             )
         val result = ChatProtocol(OpenAiChatDialect()).decodeResponse(body, chatRequest())
-        assertEquals("first", result.text)
+        assertEquals("first", result.candidate(7L).text)
         assertEquals("second", result.candidate(3L).text)
         assertFailsWith<LlmOutputException> {
             result.toInput();

@@ -82,10 +82,17 @@ private class ResponsesSessionHandshakeTest {
                     client
                         .withResponsesSession(
                             endpoint,
-                            LlmCallOptions(
-                                retries = LlmRetryOptions(1L, Duration.ZERO, Duration.ZERO),
-                                onFinished = Some(suspend { metadata -> finished.record(metadata) })
-                            )
+                            llmCallOptions {
+                                this
+                                    .retries {
+                                        this.maxRetries = 1L
+                                        this.initialDelay = Duration.ZERO
+                                        this.maxDelay = Duration.ZERO
+                                    }
+                                this.onFinished = Some(
+                                    suspend { metadata -> finished.record(metadata) }
+                                )
+                            }
                         ) suspend { session ->
                             assertEquals(2L, auth.requests.size)
                             for (request in auth.requests) {
@@ -126,14 +133,14 @@ private class ResponsesSessionHandshakeTest {
                     client
                         .openResponsesSession(
                             endpoint,
-                            LlmCallOptions(
-                                onFinished = Some(
+                            llmCallOptions {
+                                this.onFinished = Some(
                                     suspend { metadata ->
                                         assertEquals(LlmCallOutcome.Completed, metadata.outcome)
                                         throw failure
                                     }
                                 )
-                            )
+                            }
                         );
                     Unit
                 }

@@ -14,10 +14,10 @@ private class LlmStreamTimeoutTest {
             val stream = client
                 .openStream(
                     model, sampleRequest,
-                    LlmCallOptions(
-                        timeouts = LlmTimeouts(total = Some(Duration.milliseconds(100L))),
-                        onFinished = Some(suspend { _ -> finished.signal() })
-                    )
+                    llmCallOptions {
+                        this.timeouts { this.total = Some(Duration.milliseconds(100L)) }
+                        this.onFinished = Some(suspend { _ -> finished.signal() })
+                    }
                 )
             finished.await()
             expectLlmFailure<LlmTimeoutException> suspend { stream.close() }
@@ -33,7 +33,7 @@ private class LlmStreamTimeoutTest {
             val stream = client
                 .openStream(
                     model, sampleRequest,
-                    LlmCallOptions(timeouts = LlmTimeouts(total = Some(Duration.seconds(1L)))),
+                    llmCallOptions { this.timeouts { this.total = Some(Duration.seconds(1L)) } },
                     StreamRetention.Result
                 )
             stream

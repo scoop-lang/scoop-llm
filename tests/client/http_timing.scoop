@@ -44,9 +44,9 @@ private class ClientHttpTimingTest {
                 .useAsync suspend { http ->
                     withLlmClient(Some(http)) suspend { client ->
                         val model = endpoint.model("m")
-                        val options = LlmCallOptions(
-                            timeouts = LlmTimeouts(total = Some(Duration.seconds(2L)))
-                        )
+                        val options = llmCallOptions {
+                            this.timeouts { this.total = Some(Duration.seconds(2L)) }
+                        }
                         val stream = client.openStream(model, sampleRequest, options)
                         val before = stream.metadata
                         val failed = FinishedCalls()
@@ -55,9 +55,11 @@ private class ClientHttpTimingTest {
                                 .generate(
                                     model,
                                     sampleRequest,
-                                    LlmCallOptions(
-                                        onFinished = Some(suspend { value -> failed.record(value) })
-                                    )
+                                    llmCallOptions {
+                                        this.onFinished = Some(
+                                            suspend { value -> failed.record(value) }
+                                        )
+                                    }
                                 );
                             Unit
                         }

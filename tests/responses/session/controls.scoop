@@ -33,10 +33,7 @@ private class ResponsesSessionControlTest {
                 client
                     .withResponsesSession(endpoint) suspend { session ->
                         val invalid = endpoint
-                            .model(
-                                "bad",
-                                Some(ModelCapabilities(streaming = Unsupported("no stream")))
-                            )
+                            .model("bad", ModelCapabilities(streaming = Unsupported("no stream")))
                         expectLlmFailure<LlmRequestException> suspend {
                             session.create(invalid, responsesRequest());
                             Unit

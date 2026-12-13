@@ -43,7 +43,7 @@ internal class MessagesStreamTool public constructor(
         if (!streamed) return
         val parsed = try {
             Some(Json.parse(input.toString()))
-        } catch (error: DecodingException) {
+        } catch (_: DecodingException) {
             None
         }
         if (!llmPresent(parsed)) {

@@ -103,10 +103,8 @@ private class MessagesGenerationTest {
                     val model = endpoint
                         .model(
                             "model",
-                            Some(
-                                ModelCapabilities(
-                                    limits = ModelLimits(maxOutputTokens = Some(128UL))
-                                )
+                            ModelCapabilities(
+                                limits = ModelLimits(maxOutputTokens = Some(128UL))
                             )
                         )
                     val finished = FinishedCalls()
@@ -115,9 +113,11 @@ private class MessagesGenerationTest {
                             .generate(
                                 model,
                                 sampleRequest,
-                                LlmCallOptions(
-                                    onFinished = Some(suspend { value -> finished.record(value) })
-                                )
+                                llmCallOptions {
+                                    this.onFinished = Some(
+                                        suspend { value -> finished.record(value) }
+                                    )
+                                }
                             );
                         Unit
                     }

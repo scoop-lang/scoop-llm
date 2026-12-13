@@ -58,17 +58,17 @@ private class RealtimeSessionOpeningTest {
                             auth,
                             Some(Url.parse("http://127.0.0.1:1"))
                         )
-                            .model("m", Some(capabilities))
+                            .model("m", capabilities)
                         val error = expectLlmFailure<LlmRequestException> suspend {
                             client
                                 .openRealtimeSession(
                                     model,
                                     configuration,
-                                    LlmCallOptions(
-                                        onFinished = Some(
+                                    llmCallOptions {
+                                        this.onFinished = Some(
                                             suspend { value -> finished.record(value) }
                                         )
-                                    )
+                                    }
                                 );
                             Unit
                         }
@@ -122,11 +122,11 @@ private class RealtimeSessionOpeningTest {
                                 .openRealtimeSession(
                                     endpoint.model("m"),
                                     configuration,
-                                    LlmCallOptions(
-                                        onFinished = Some(
+                                    llmCallOptions {
+                                        this.onFinished = Some(
                                             suspend { value -> finished.record(value) }
                                         )
-                                    )
+                                    }
                                 );
                             Unit
                         }
@@ -206,21 +206,23 @@ private class RealtimeSessionOpeningTest {
                                                         endpoint.model("m"), RealtimeConfiguration(
                                                             instructions = Some("")
                                                         ),
-                                                        LlmCallOptions(
-                                                            timeouts = LlmTimeouts(
-                                                                total = if (timeout)
-                                                                    Some(
-                                                                        Duration.milliseconds(200L)
-                                                                    )
-                                                                else
-                                                                    None
-                                                            ),
-                                                            onFinished = Some(
+                                                        llmCallOptions {
+                                                            this
+                                                                .timeouts {
+                                                                    this.total = if (timeout)
+                                                                        Some(
+                                                                            Duration
+                                                                                .milliseconds(200L)
+                                                                        )
+                                                                    else
+                                                                        None
+                                                                }
+                                                            this.onFinished = Some(
                                                                 suspend { value ->
                                                                     finished.record(value)
                                                                 }
                                                             )
-                                                        )
+                                                        }
                                                     );
                                                 Unit
                                             }
@@ -264,14 +266,14 @@ private class RealtimeSessionOpeningTest {
                         client
                             .openRealtimeSession(
                                 endpoint.model("m"),
-                                openingOptions = LlmCallOptions(
-                                    onFinished = Some(
+                                openingOptions = llmCallOptions {
+                                    this.onFinished = Some(
                                         suspend { metadata ->
                                             assertEquals(LlmCallOutcome.Completed, metadata.outcome)
                                             throw failure
                                         }
                                     )
-                                )
+                                }
                             );
                         Unit
                     }

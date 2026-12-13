@@ -56,11 +56,11 @@ private class ModelCatalogLifetimeTest {
                                     client
                                         .listModels(
                                             endpoint,
-                                            options = LlmCallOptions(
-                                                onFinished = Some(
+                                            options = llmCallOptions {
+                                                this.onFinished = Some(
                                                     suspend { value -> finished.record(value) }
                                                 )
-                                            )
+                                            }
                                         );
                                     Unit
                                 }

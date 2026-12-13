@@ -127,11 +127,11 @@ private class NativeToolCapabilityTest {
         val tool = NativeToolCapability(OpenAiChatDialect().id, "web_search", Unknown)
         val field = NativeToolFieldCapability("size", Unknown)
         assertFailsWith<IllegalArgumentException> {
-            val invalid = NativeToolCapabilities([tool, tool]);
+            val _ = NativeToolCapabilities([tool, tool]);
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val invalid = NativeToolConfigurationCapabilities([field, field]);
+            val _ = NativeToolConfigurationCapabilities([field, field]);
             Unit
         }
         assertFailsWith<IllegalArgumentException> {

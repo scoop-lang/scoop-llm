@@ -27,7 +27,7 @@
 
 使用同一份已安装 Scoop 工具链及其配套系统库，保留 `scoop`／`sco` 的实际入口名称，不解析 multicall symlink 后改名调用。普通库开发不自动重建编译器或 sysroot。
 
-一批修改完成后先 `scoop fmt .`，再 `scoop check . --release`／`scoop check . --tests --release`，随后运行受影响的 Cone 测试；跨 Cone、公开 codec 或链接变化还需 `scoop build . --release` 与 `scoop run examples/protocol --release`。普通验证用 release，GC stress 仅用于专门的 GC 问题。Windows 使用 `sco`。
+一批修改完成后先 `scoop fmt .`，再 `scoop check . --release`／`scoop check . --tests --release`，随后运行受影响的 Cone 测试；跨 Cone、公开 codec 或链接变化还需 `scoop build . --release` 与 `scoop run --example protocol --release`。普通验证用 release，GC stress 仅用于专门的 GC 问题。Windows 使用 `sco`。
 
 普通行为放在 `scoop.test` 用例中，网络行为使用本地回环服务。新增测试应验证真实规则或必要的功能组合，不复制全套产物快照，不靠删掉源码、工具或已有产物证明缓存复用。
 

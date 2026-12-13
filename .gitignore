@@ -1,5 +1,4 @@
 target/
-Cone.lock
 .env*
 !.env.example
 .DS_Store

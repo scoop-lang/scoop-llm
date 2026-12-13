@@ -77,35 +77,35 @@ private class TokenUsageTest {
     @Test
     fun `negative token counts are rejected at construction`() {
         assertFailsWith<IllegalArgumentException> {
-            val invalid = TokenUsage(inputTokens = Some(-1L));
+            val _ = TokenUsage(inputTokens = Some(-1L));
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val invalid = TokenUsage(nonCachedInputTokens = Some(-1L));
+            val _ = TokenUsage(nonCachedInputTokens = Some(-1L));
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val invalid = TokenUsage(outputTokens = Some(-1L));
+            val _ = TokenUsage(outputTokens = Some(-1L));
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val invalid = TokenUsage(totalTokens = Some(-1L));
+            val _ = TokenUsage(totalTokens = Some(-1L));
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val invalid = TokenUsage(cacheReadTokens = Some(-1L));
+            val _ = TokenUsage(cacheReadTokens = Some(-1L));
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val invalid = TokenUsage(cacheWriteTokens = Some(-1L));
+            val _ = TokenUsage(cacheWriteTokens = Some(-1L));
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val invalid = TokenUsage(reasoningTokens = Some(-1L));
+            val _ = TokenUsage(reasoningTokens = Some(-1L));
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val invalid = ModalityTokenUsage(TokenDirection.Input, TokenModality.Text, -1L);
+            val _ = ModalityTokenUsage(TokenDirection.Input, TokenModality.Text, -1L);
             Unit
         }
     }

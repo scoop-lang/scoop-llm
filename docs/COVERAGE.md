@@ -33,7 +33,7 @@ OpenAI／Anthropic 文件操作包括上传、列表、元数据、下载和删�
 | 模型 capability 明确描述输入、输出、形式及工具组合 | Supported／Unsupported／Unknown 与请求检查；[capability](../tests/capability)、[client](../tests/client) |
 | 客户端函数／custom／原生工具与服务端工具区分 | 有序 ToolDefinition 与执行方分别编码；各协议的 tools、server_tools 和流事件测试 |
 | 文本、媒体、签名、reasoning、工具及历史可保存 | 公共 companion codec 和按 dialect 归属的原生历史；各协议的 media、history、tool_results 测试 |
-| 单次生成、流式、结构化结果共用 API | generate／openStream／withStream，textDeltas 与 decodeOutput；[network](../tests/network)、[response](../tests/response) |
+| 单次生成、流式、结构化结果共用 API，多个候选显式选择 | generate／openStream／withStream，textDeltas 与 decodeOutput；[network](../tests/network)、[response](../tests/response) |
 | 实际计时、token 与发送／接收时间戳 | 每次 HTTP 尝试与每条会话消息分别采样；[计时](../tests/response/timing.scoop)、[HTTP 时序](../tests/response/http_timing.scoop)、[metrics](../tests/metrics) 及各 session 测试 |
 | 附加信息保留原文 | native 与 dialect 扩展，不计算费用或推断缓存失效；兼容用例只验证缺失／改变形状不妨碍主线 |
 | 真实连接有界关闭与所有权 | HTTP／WebSocket 共享寿命，借入 HttpClient 不被连带关闭；各协议网络和 session 测试 |
@@ -48,6 +48,6 @@ OpenAI／Anthropic 文件操作包括上传、列表、元数据、下载和删�
 
 [tests/live](../tests/live) 中两个真实服务测试均标记 `@Ignore`，默认不执行。显式选择并启用 `--ignored` 时需要相应的 Google key／model 环境变量；缺少配置会报错。库本身不读取环境变量。
 
-本次拆仓没有重新执行供应商真实请求，也没有复验其他平台。旧分支的真实服务与跨主机记录可以在 Git 历史中查阅，不能据此宣称本次提交已经完成全部互通验证。表中的适配入口不保证任意模型、账号或服务版本都支持相同能力。
+2026-12-14 本机 macOS ARM64 使用 `0.1.0-alpha.3` 完成 release 构建、758 项普通测试和独立协议示例，两个真实用例按预期忽略。三平台 CI 的实际运行结果见 [GitHub Actions](https://github.com/scoop-lang/scoop-llm/actions)。本轮没有执行供应商真实请求；旧分支的真实服务与跨主机记录可以在 Git 历史中查阅，不能据此宣称本次提交已经完成全部供应商互通。表中的适配入口不保证任意模型、账号或服务版本都支持相同能力。
 
 范围到上述 LLM API 及相关辅助操作为止。模型选择、工具执行、Agent 循环、设备音频处理、云部署、账号管理、计费计算与缓存寿命判断由库外承担。

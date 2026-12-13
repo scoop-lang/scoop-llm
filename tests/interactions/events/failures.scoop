@@ -24,9 +24,11 @@ private class InteractionsEventsFailuresTest {
                         client
                             .openInteractionEvents(
                                 LlmEndpoint(provider, auth, Some(original.baseUrl)), id,
-                                options = LlmCallOptions(
-                                    onFinished = Some(suspend { value -> finished.record(value) })
-                                )
+                                options = llmCallOptions {
+                                    this.onFinished = Some(
+                                        suspend { value -> finished.record(value) }
+                                    )
+                                }
                             );
                         Unit
                     }
@@ -68,9 +70,9 @@ private class InteractionsEventsFailuresTest {
                         LlmAuth.none(),
                         Some(original.baseUrl)
                     )
-                    val options = LlmCallOptions(
-                        onFinished = Some(suspend { value -> finished.record(value) })
-                    )
+                    val options = llmCallOptions {
+                        this.onFinished = Some(suspend { value -> finished.record(value) })
+                    }
                     if (validMedia) {
                         val error = expectLlmFailure<LlmProtocolException> suspend {
                             client

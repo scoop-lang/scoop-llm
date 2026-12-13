@@ -41,7 +41,7 @@ internal class OllamaStreamDecoder(
                 )
             val raw = try {
                 Json.parse(record)
-            } catch (error: DecodingException) {
+            } catch (_: DecodingException) {
                 throw LlmStreamProtocolException(dialect.id, "invalid stream JSON", Some(record))
             }
             val batch = LlmStreamBatch(dialect.id, retention, nativeEvents)

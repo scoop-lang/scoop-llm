@@ -21,10 +21,10 @@ private class LiveGoogleFilesTest {
         val auth = LlmAuth.header("x-goog-api-key", key)
         val uploadEndpoint = LlmEndpoint(Providers.geminiGenerateContent(), auth)
         val readEndpoint = LlmEndpoint(Providers.geminiInteractions(), auth)
-        val options = LlmCallOptions(
-            timeouts = LlmTimeouts(total = Some(Duration.seconds(90L))),
-            retries = LlmRetryOptions(maxRetries = 0L)
-        )
+        val options = llmCallOptions {
+            this.timeouts { this.total = Some(Duration.seconds(90L)) }
+            this.retries { this.maxRetries = 0L }
+        }
         val loop = eventLoop()
         loop
             .run suspend {

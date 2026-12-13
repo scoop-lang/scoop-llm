@@ -30,7 +30,7 @@ internal class GenerateContentStreamDecoder public constructor(
                 )
             val raw = try {
                 Json.parse(data)
-            } catch (error: DecodingException) {
+            } catch (_: DecodingException) {
                 throw LlmStreamProtocolException(dialect.id, "invalid stream JSON", Some(data))
             }
             val batch = LlmStreamBatch(dialect.id, retention, nativeEvents)

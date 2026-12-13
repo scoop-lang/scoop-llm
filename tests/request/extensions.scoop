@@ -46,22 +46,22 @@ private class RequestExtensionsTest {
     fun `duplicate extensions report the exact request message or part position`() {
         val extension = exampleExtension()
         val requestError = assertFailsWith<LlmRequestException> {
-            val value = LlmRequest([], extensions = [extension, extension]);
+            val _ = LlmRequest([], extensions = [extension, extension]);
             Unit
         }
         assertEquals("/extensions/1", requestError.path)
         val messageError = assertFailsWith<LlmRequestException> {
-            val value = LlmRequest([Message([], extensions = [extension, extension])]);
+            val _ = LlmRequest([Message([], extensions = [extension, extension])]);
             Unit
         }
         assertEquals("/input/0/extensions/1", messageError.path)
         val partError = assertFailsWith<LlmRequestException> {
-            val value = LlmRequest([Message([Text("x", extensions = [extension, extension])])]);
+            val _ = LlmRequest([Message([Text("x", extensions = [extension, extension])])]);
             Unit
         }
         assertEquals("/input/0/content/0/extensions/1", partError.path)
         val systemError = assertFailsWith<LlmRequestException> {
-            val value = LlmRequest([], system = [Text("x", extensions = [extension, extension])]);
+            val _ = LlmRequest([], system = [Text("x", extensions = [extension, extension])]);
             Unit
         }
         assertEquals("/system/0/extensions/1", systemError.path)
@@ -85,13 +85,13 @@ private class RequestExtensionsTest {
     fun `extension values must be objects on construction and decoding`() {
         for (source in ["null", "1", "[]", "\"x\""]) {
             assertFailsWith<IllegalArgumentException> {
-                val value = DialectExtension(exampleDialect(), Json.parse(source));
+                val _ = DialectExtension(exampleDialect(), Json.parse(source));
                 Unit
             }
         }
         assertFailsWith<LlmRequestException> {
             val extension = Json.encodeToString(exampleExtension())
-            val value = Json
+            val _ = Json
                 .decodeFromString<LlmRequest>(
                     "{\"input\":[],\"extensions\":[" + extension + "," + extension + "]}"
                 )

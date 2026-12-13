@@ -116,7 +116,7 @@ private class MediaHistoryRequestTest {
     @Test
     fun `negative video offsets fail before sending any request`() {
         assertFailsWith<IllegalArgumentException> {
-            val value = VideoFrame(MediaSource.Bytes([], "image/png"), Duration.nanoseconds(-1L));
+            val _ = VideoFrame(MediaSource.Bytes([], "image/png"), Duration.nanoseconds(-1L));
             Unit
         }
     }

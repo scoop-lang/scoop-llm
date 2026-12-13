@@ -77,10 +77,15 @@ private class GeminiLiveSessionOpeningTest {
                     client
                         .withGeminiLiveSession(
                             endpoint.model("model"),
-                            openingOptions = LlmCallOptions(
-                                retries = LlmRetryOptions(1L, Duration.ZERO, Duration.ZERO),
-                                onFinished = Some(suspend { value -> finished.record(value) })
-                            )
+                            openingOptions = llmCallOptions {
+                                this
+                                    .retries {
+                                        this.maxRetries = 1L
+                                        this.initialDelay = Duration.ZERO
+                                        this.maxDelay = Duration.ZERO
+                                    }
+                                this.onFinished = Some(suspend { value -> finished.record(value) })
+                            }
                         ) suspend { session ->
                             assertEquals(2L, auth.requests.size)
                             for (request in auth.requests) {
@@ -131,11 +136,11 @@ private class GeminiLiveSessionOpeningTest {
                             client
                                 .openGeminiLiveSession(
                                     endpoint.model("m"),
-                                    openingOptions = LlmCallOptions(
-                                        onFinished = Some(
+                                    openingOptions = llmCallOptions {
+                                        this.onFinished = Some(
                                             suspend { value -> finished.record(value) }
                                         )
-                                    )
+                                    }
                                 );
                             Unit
                         }
@@ -178,17 +183,18 @@ private class GeminiLiveSessionOpeningTest {
                                     client
                                         .openGeminiLiveSession(
                                             endpoint.model("m"),
-                                            openingOptions = LlmCallOptions(
-                                                timeouts = LlmTimeouts(
-                                                    total = if (timeout)
-                                                        Some(Duration.milliseconds(200L))
-                                                    else
-                                                        None
-                                                ),
-                                                onFinished = Some(
+                                            openingOptions = llmCallOptions {
+                                                this
+                                                    .timeouts {
+                                                        this.total = if (timeout)
+                                                            Some(Duration.milliseconds(200L))
+                                                        else
+                                                            None
+                                                    }
+                                                this.onFinished = Some(
                                                     suspend { value -> finished.record(value) }
                                                 )
-                                            )
+                                            }
                                         );
                                     Unit
                                 }
@@ -229,14 +235,14 @@ private class GeminiLiveSessionOpeningTest {
                         client
                             .openGeminiLiveSession(
                                 endpoint.model("m"),
-                                openingOptions = LlmCallOptions(
-                                    onFinished = Some(
+                                openingOptions = llmCallOptions {
+                                    this.onFinished = Some(
                                         suspend { metadata ->
                                             assertEquals(LlmCallOutcome.Completed, metadata.outcome)
                                             throw failure
                                         }
                                     )
-                                )
+                                }
                             );
                         Unit
                     }

@@ -48,12 +48,12 @@ private class ResponsesSessionOpeningTest {
                                     SessionWaitingAuth(),
                                     Some(Url.parse("http://127.0.0.1:1"))
                                 ),
-                                LlmCallOptions(
-                                    timeouts = LlmTimeouts(
-                                        total = Some(Duration.milliseconds(20L))
-                                    ),
-                                    onFinished = Some(suspend { value -> finished.record(value) })
-                                )
+                                llmCallOptions {
+                                    this.timeouts { this.total = Some(Duration.milliseconds(20L)) }
+                                    this.onFinished = Some(
+                                        suspend { value -> finished.record(value) }
+                                    )
+                                }
                             );
                         Unit
                     }

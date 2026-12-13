@@ -27,10 +27,7 @@ private class TokenCountFailuresTest {
                 ),
                 (
                     gemini
-                        .model(
-                            "m",
-                            Some(ModelCapabilities(serverTokenCount = Unsupported("disabled")))
-                        ),
+                        .model("m", ModelCapabilities(serverTokenCount = Unsupported("disabled"))),
                     sampleRequest,
                     "/capabilities/serverTokenCount"
                 ),
@@ -48,9 +45,11 @@ private class TokenCountFailuresTest {
                             .countTokens(
                                 model,
                                 request,
-                                LlmCallOptions(
-                                    onFinished = Some(suspend { value -> finished.record(value) })
-                                )
+                                llmCallOptions {
+                                    this.onFinished = Some(
+                                        suspend { value -> finished.record(value) }
+                                    )
+                                }
                             );
                         Unit
                     }
@@ -85,14 +84,14 @@ private class TokenCountFailuresTest {
                         .countTokens(
                             LlmEndpoint(Providers.anthropicMessages(), auth, Some(endpoint.baseUrl))
                                 .model("m"), sampleRequest,
-                            LlmCallOptions(
-                                onFinished = Some(
+                            llmCallOptions {
+                                this.onFinished = Some(
                                     suspend { value ->
                                         finished.record(value);
                                         throw callback
                                     }
                                 )
-                            )
+                            }
                         );
                     Unit
                 }
@@ -123,10 +122,10 @@ private class TokenCountFailuresTest {
                                 Some(endpoint.baseUrl)
                             )
                                 .model("m"), sampleRequest,
-                            LlmCallOptions(
-                                timeouts = LlmTimeouts(total = Some(Duration.milliseconds(30L))),
-                                onFinished = Some(suspend { value -> finished.record(value) })
-                            )
+                            llmCallOptions {
+                                this.timeouts { this.total = Some(Duration.milliseconds(30L)) }
+                                this.onFinished = Some(suspend { value -> finished.record(value) })
+                            }
                         );
                     Unit
                 }

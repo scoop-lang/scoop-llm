@@ -14,7 +14,9 @@ private class LlmStreamNetworkTest {
             val stream = client
                 .openStream(
                     model, sampleRequest,
-                    LlmCallOptions(onFinished = Some(suspend { value -> finished.record(value) })),
+                    llmCallOptions {
+                        this.onFinished = Some(suspend { value -> finished.record(value) })
+                    },
                     StreamRetention.Result
                 )
             val initial = stream.metadata
@@ -63,7 +65,9 @@ private class LlmStreamNetworkTest {
             val answer = client
                 .withStream(
                     model, sampleRequest,
-                    LlmCallOptions(onFinished = Some(suspend { value -> finished.record(value) }))
+                    llmCallOptions {
+                        this.onFinished = Some(suspend { value -> finished.record(value) })
+                    }
                 ) suspend { stream ->
                     val text = stream.textDeltas()
                     var result = ""

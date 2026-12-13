@@ -24,9 +24,11 @@ private class StoredInteractionsFailuresTest {
                     val endpoint = LlmEndpoint(provider, auth, Some(original.baseUrl))
                     for (operation in ["retrieve", "cancel", "delete"]) {
                         val finished = FinishedCalls()
-                        val options = LlmCallOptions(
-                            onFinished = Some(suspend { metadata -> finished.record(metadata) })
-                        )
+                        val options = llmCallOptions {
+                            this.onFinished = Some(
+                                suspend { metadata -> finished.record(metadata) }
+                            )
+                        }
                         val error = expectLlmFailure<LlmRequestException> suspend {
                             if (operation == "retrieve")
                                 client.retrieveInteraction(endpoint, id, options = options)
@@ -77,9 +79,9 @@ private class StoredInteractionsFailuresTest {
                         auth,
                         Some(original.baseUrl)
                     )
-                    val options = LlmCallOptions(
-                        onFinished = Some(suspend { metadata -> finished.record(metadata) })
-                    )
+                    val options = llmCallOptions {
+                        this.onFinished = Some(suspend { metadata -> finished.record(metadata) })
+                    }
                     if (operation == "malformed") {
                         val error = expectLlmFailure<LlmProtocolException> suspend {
                             client.retrieveInteraction(endpoint, "id", options = options);

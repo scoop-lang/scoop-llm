@@ -29,7 +29,7 @@ private class UnsignedRequestTest {
             ]
         ) {
             val error = assertFailsWith<DecodingException> {
-                val invalid = Json.decodeFromString<LlmGenerationOptions>(source);
+                val _ = Json.decodeFromString<LlmGenerationOptions>(source);
                 Unit
             }
             assertEquals(path, error.path)

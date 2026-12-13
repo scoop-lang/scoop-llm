@@ -41,7 +41,7 @@ internal class ChatStreamDecoder public constructor(
             if (event != "message" && event != "") {
                 val value = try {
                     Json.parse(data)
-                } catch (error: DecodingException) {
+                } catch (_: DecodingException) {
                     JsonValue.fromString(data)
                 }
                 update.native(event, value)
@@ -58,7 +58,7 @@ internal class ChatStreamDecoder public constructor(
             } else {
                 val value = try {
                     Json.parse(data)
-                } catch (error: DecodingException) {
+                } catch (_: DecodingException) {
                     throw LlmStreamProtocolException(dialect.id, "invalid stream JSON", Some(data))
                 }
                 try {

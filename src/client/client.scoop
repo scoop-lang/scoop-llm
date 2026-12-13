@@ -42,56 +42,56 @@ public class LlmClient private constructor(internal val state: LlmClientState) :
     public suspend fun generate(
         model: LlmModel,
         request: LlmRequest,
-        options: LlmCallOptions = LlmCallOptions()
+        options: LlmCallOptions = llmCallOptions()
     ): LlmResult = generateLlm(state, model, request, options)
 
     public suspend fun countTokens(
         model: LlmModel,
         request: LlmRequest,
-        options: LlmCallOptions = LlmCallOptions()
+        options: LlmCallOptions = llmCallOptions()
     ): LlmTokenCountResult = countLlmTokens(state, model, request, options)
 
     public suspend fun listModels(
         endpoint: LlmEndpoint,
         query: UrlQuery = UrlQuery(),
-        options: LlmCallOptions = LlmCallOptions()
+        options: LlmCallOptions = llmCallOptions()
     ): LlmModelListResult = listLlmModels(state, endpoint, query, options)
 
     public suspend fun retrieveModel(
         endpoint: LlmEndpoint,
         modelId: String,
-        options: LlmCallOptions = LlmCallOptions(),
+        options: LlmCallOptions = llmCallOptions(),
         extensions: Array<DialectExtension> = []
     ): LlmModelResult = retrieveLlmModel(state, endpoint, modelId, options, extensions)
 
     public suspend fun uploadFile(
         endpoint: LlmEndpoint,
         upload: LlmFileUpload,
-        options: LlmCallOptions = LlmCallOptions()
+        options: LlmCallOptions = llmCallOptions()
     ): LlmFileResult = uploadLlmFile(state, endpoint, upload, options)
 
     public suspend fun listFiles(
         endpoint: LlmEndpoint,
         query: UrlQuery = UrlQuery(),
-        options: LlmCallOptions = LlmCallOptions()
+        options: LlmCallOptions = llmCallOptions()
     ): LlmFileListResult = listLlmFiles(state, endpoint, query, options)
 
     public suspend fun registerFiles(
         endpoint: LlmEndpoint,
         uris: Array<String>,
-        options: LlmCallOptions = LlmCallOptions()
+        options: LlmCallOptions = llmCallOptions()
     ): LlmFileListResult = registerLlmFiles(state, endpoint, uris, options)
 
     public suspend fun retrieveFile(
         endpoint: LlmEndpoint,
         fileId: String,
-        options: LlmCallOptions = LlmCallOptions()
+        options: LlmCallOptions = llmCallOptions()
     ): LlmFileResult = retrieveLlmFile(state, endpoint, fileId, options)
 
     public suspend fun downloadFile(
         endpoint: LlmEndpoint,
         fileId: String,
-        options: LlmCallOptions = LlmCallOptions()
+        options: LlmCallOptions = llmCallOptions()
     ): LlmFileContentResult {
         val(bytes, metadata) = readLlmFileBytes(state, endpoint, fileId, options, false)
         return LlmFileContentResult(endpoint.provider.protocol.dialectId, fileId, bytes, metadata)
@@ -100,7 +100,7 @@ public class LlmClient private constructor(internal val state: LlmClientState) :
     public suspend fun deleteFile(
         endpoint: LlmEndpoint,
         fileId: String,
-        options: LlmCallOptions = LlmCallOptions()
+        options: LlmCallOptions = llmCallOptions()
     ): LlmFileDeletionResult {
         val(native, metadata) = readLlmFileBytes(state, endpoint, fileId, options, true)
         return LlmFileDeletionResult(endpoint.provider.protocol.dialectId, fileId, native, metadata)
@@ -109,7 +109,7 @@ public class LlmClient private constructor(internal val state: LlmClientState) :
     public suspend fun compactResponse(
         model: LlmModel,
         request: LlmRequest,
-        options: LlmCallOptions = LlmCallOptions()
+        options: LlmCallOptions = llmCallOptions()
     ): ResponsesCompactionResult = compactLlmResponse(state, model, request, options)
 
     public suspend fun retrieveResponse(
@@ -117,7 +117,7 @@ public class LlmClient private constructor(internal val state: LlmClientState) :
         responseId: String,
         tools: Array<ToolDefinition> = [],
         include: Array<String> = [],
-        options: LlmCallOptions = LlmCallOptions()
+        options: LlmCallOptions = llmCallOptions()
     ): LlmResult = readStoredLlmResponse(
         state,
         endpoint,
@@ -132,33 +132,33 @@ public class LlmClient private constructor(internal val state: LlmClientState) :
         endpoint: LlmEndpoint,
         responseId: String,
         tools: Array<ToolDefinition> = [],
-        options: LlmCallOptions = LlmCallOptions()
+        options: LlmCallOptions = llmCallOptions()
     ): LlmResult = readStoredLlmResponse(state, endpoint, responseId, tools, [], options, true)
 
     public suspend fun deleteResponse(
         endpoint: LlmEndpoint,
         responseId: String,
-        options: LlmCallOptions = LlmCallOptions()
+        options: LlmCallOptions = llmCallOptions()
     ): ResponsesDeletionResult = deleteStoredLlmResponse(state, endpoint, responseId, options)
 
     public suspend fun retrieveInteraction(
         endpoint: LlmEndpoint,
         interactionId: String,
         tools: Array<ToolDefinition> = [],
-        options: LlmCallOptions = LlmCallOptions()
+        options: LlmCallOptions = llmCallOptions()
     ): LlmResult = readStoredLlmInteraction(state, endpoint, interactionId, tools, options, false)
 
     public suspend fun cancelInteraction(
         endpoint: LlmEndpoint,
         interactionId: String,
         tools: Array<ToolDefinition> = [],
-        options: LlmCallOptions = LlmCallOptions()
+        options: LlmCallOptions = llmCallOptions()
     ): LlmResult = readStoredLlmInteraction(state, endpoint, interactionId, tools, options, true)
 
     public suspend fun deleteInteraction(
         endpoint: LlmEndpoint,
         interactionId: String,
-        options: LlmCallOptions = LlmCallOptions()
+        options: LlmCallOptions = llmCallOptions()
     ): InteractionsDeletionResult = deleteStoredLlmInteraction(
         state,
         endpoint,
@@ -170,7 +170,7 @@ public class LlmClient private constructor(internal val state: LlmClientState) :
         endpoint: LlmEndpoint,
         interactionId: String,
         lastEventId: String? = None,
-        options: LlmCallOptions = LlmCallOptions()
+        options: LlmCallOptions = llmCallOptions()
     ): InteractionsEventStream = openLlmInteractionEvents(
         state,
         endpoint,
@@ -183,28 +183,28 @@ public class LlmClient private constructor(internal val state: LlmClientState) :
         endpoint: LlmEndpoint,
         interactionId: String,
         lastEventId: String? = None,
-        options: LlmCallOptions = LlmCallOptions(),
+        options: LlmCallOptions = llmCallOptions(),
         block: suspend (InteractionsEventStream) -> T
     ): T = openInteractionEvents(endpoint, interactionId, lastEventId, options).useAsync(block)
 
     public suspend fun openStream(
         model: LlmModel,
         request: LlmRequest,
-        options: LlmCallOptions = LlmCallOptions(),
+        options: LlmCallOptions = llmCallOptions(),
         retention: StreamRetention = EventsOnly
     ): LlmStream = openLlmStream(state, model, request, options, retention)
 
     public suspend fun <T> withStream(
         model: LlmModel,
         request: LlmRequest,
-        options: LlmCallOptions = LlmCallOptions(),
+        options: LlmCallOptions = llmCallOptions(),
         retention: StreamRetention = EventsOnly,
         block: suspend (LlmStream) -> T
     ): T = openStream(model, request, options, retention).useAsync(block)
 
     public suspend fun openResponsesSession(
         endpoint: LlmEndpoint,
-        handshakeOptions: LlmCallOptions = LlmCallOptions(),
+        handshakeOptions: LlmCallOptions = llmCallOptions(),
         webSocketOptions: HttpWebSocketOptions = httpWebSocketOptions()
     ): ResponsesSession = openResponsesSessionState(
         state,
@@ -215,7 +215,7 @@ public class LlmClient private constructor(internal val state: LlmClientState) :
 
     public suspend fun <T> withResponsesSession(
         endpoint: LlmEndpoint,
-        handshakeOptions: LlmCallOptions = LlmCallOptions(),
+        handshakeOptions: LlmCallOptions = llmCallOptions(),
         webSocketOptions: HttpWebSocketOptions = httpWebSocketOptions(),
         block: suspend (ResponsesSession) -> T
     ): T = openResponsesSession(endpoint, handshakeOptions, webSocketOptions).useAsync(block)
@@ -223,7 +223,7 @@ public class LlmClient private constructor(internal val state: LlmClientState) :
     public suspend fun openGeminiLiveSession(
         model: LlmModel,
         setup: GeminiLiveSetup = GeminiLiveSetup(),
-        openingOptions: LlmCallOptions = LlmCallOptions(),
+        openingOptions: LlmCallOptions = llmCallOptions(),
         webSocketOptions: HttpWebSocketOptions = httpWebSocketOptions()
     ): GeminiLiveSession = openGeminiLiveSessionState(
         state,
@@ -236,7 +236,7 @@ public class LlmClient private constructor(internal val state: LlmClientState) :
     public suspend fun <T> withGeminiLiveSession(
         model: LlmModel,
         setup: GeminiLiveSetup = GeminiLiveSetup(),
-        openingOptions: LlmCallOptions = LlmCallOptions(),
+        openingOptions: LlmCallOptions = llmCallOptions(),
         webSocketOptions: HttpWebSocketOptions = httpWebSocketOptions(),
         block: suspend (GeminiLiveSession) -> T
     ): T = openGeminiLiveSession(model, setup, openingOptions, webSocketOptions).useAsync(block)
@@ -244,7 +244,7 @@ public class LlmClient private constructor(internal val state: LlmClientState) :
     public suspend fun openRealtimeSession(
         model: LlmModel,
         configuration: RealtimeConfiguration = RealtimeConfiguration(),
-        openingOptions: LlmCallOptions = LlmCallOptions(),
+        openingOptions: LlmCallOptions = llmCallOptions(),
         webSocketOptions: HttpWebSocketOptions = httpWebSocketOptions()
     ): RealtimeSession = openRealtimeSessionState(
         state,
@@ -257,7 +257,7 @@ public class LlmClient private constructor(internal val state: LlmClientState) :
     public suspend fun <T> withRealtimeSession(
         model: LlmModel,
         configuration: RealtimeConfiguration = RealtimeConfiguration(),
-        openingOptions: LlmCallOptions = LlmCallOptions(),
+        openingOptions: LlmCallOptions = llmCallOptions(),
         webSocketOptions: HttpWebSocketOptions = httpWebSocketOptions(),
         block: suspend (RealtimeSession) -> T
     ): T = openRealtimeSession(model, configuration, openingOptions, webSocketOptions)
@@ -266,7 +266,7 @@ public class LlmClient private constructor(internal val state: LlmClientState) :
     public suspend fun openGptLiveSession(
         model: LlmModel,
         setup: GptLiveSetup = GptLiveSetup(),
-        openingOptions: LlmCallOptions = LlmCallOptions(),
+        openingOptions: LlmCallOptions = llmCallOptions(),
         webSocketOptions: HttpWebSocketOptions = httpWebSocketOptions()
     ): GptLiveSession = openGptLiveSessionState(
         state,
@@ -279,7 +279,7 @@ public class LlmClient private constructor(internal val state: LlmClientState) :
     public suspend fun <T> withGptLiveSession(
         model: LlmModel,
         setup: GptLiveSetup = GptLiveSetup(),
-        openingOptions: LlmCallOptions = LlmCallOptions(),
+        openingOptions: LlmCallOptions = llmCallOptions(),
         webSocketOptions: HttpWebSocketOptions = httpWebSocketOptions(),
         block: suspend (GptLiveSession) -> T
     ): T = openGptLiveSession(model, setup, openingOptions, webSocketOptions).useAsync(block)

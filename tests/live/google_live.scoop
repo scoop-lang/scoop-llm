@@ -51,11 +51,13 @@ private class LiveGoogleSessionTest {
                                     .withGeminiLiveSession(
                                         endpoint.model(modelId),
                                         setup,
-                                        LlmCallOptions(
-                                            timeouts = LlmTimeouts(
-                                                total = Some(Duration.seconds(30L))
-                                            ), retries = LlmRetryOptions(maxRetries = 0L)
-                                        )
+                                        llmCallOptions {
+                                            this
+                                                .timeouts {
+                                                    this.total = Some(Duration.seconds(30L))
+                                                }
+                                            this.retries { this.maxRetries = 0L }
+                                        }
                                     ) suspend { session ->
                                         assertEquals(
                                             LlmCallOutcome.Completed,

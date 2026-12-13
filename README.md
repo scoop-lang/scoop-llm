@@ -8,14 +8,14 @@ Scoop 语言的 LLM API 客户端。库的 Cone 坐标是 `scoop:scoop.llm.clien
 
 ## 环境与依赖
 
-使用带有配套预编译系统库和 `scoop.codec` 生成器的 Scoop 工具链。本次迁移采用 `0.0.0-dev.20261123`（`3910a8c5`），使用显式模式绑定、codec 生成注解及当前 HTTP／JSON DSL。项目尚未发布，不承诺与旧开发版工具链兼容。Windows 将下文的 `scoop` 命令替换为 `sco`。
+使用 Scoop `0.1.0-alpha.3` 及其配套预编译系统库、`scoop.codec` 生成器。asyncio、concurrent、crypto、HTTP／client／asyncio 和 URL 的最低版本已更新到 registry 的 `0.1.1`；core、std、platform、test 保持工具链的 `0.1.0`，JSON 使用 registry 的 `0.1.0`。仓库提交 `Cone.lock`，锁定 macOS ARM64、Linux x86-64 GNU 和 Windows x64 的生产、测试及示例依赖。Windows 将下文的 `scoop` 命令替换为 `sco`。
 
 本仓库是独立的普通 Cone。应用在自己的 `Cone.toml` 中指定来源，例如应用与本仓库并列时：
 
 ```toml
 [dependencies]
 "scoop:scoop.llm.client" = { path = "../scoop-llm" }
-"scoop:scoop.asyncio" = "0.1.0"
+"scoop:scoop.asyncio" = "0.1.1"
 ```
 
 应用使用其他系统库时，按实际 import 增加直接依赖；库自身的系统依赖已列在根目录 [Cone.toml](Cone.toml)。编译器与系统库由同一 Scoop 安装提供，无需把本库放回编译器仓库或复制 sysroot。
@@ -48,26 +48,64 @@ fun runHello(apiKey: String, modelId: String) {
 无需服务或密钥的完整示例位于 [examples/protocol](examples/protocol)。它从另一个 Cone 消费本库，保存并恢复请求，编码 Chat 请求，解码固定响应并恢复可接续历史：
 
 ```sh
-scoop run examples/protocol --release
+scoop run --example protocol --release
 ```
 
 更多调用见[使用指南](docs/USAGE.md)，包括认证、媒体、结构化输出、工具结果、各协议流和会话的资源寿命。
+
+本轮 API 更新直接替换尚未发布的旧入口：
+
+- `endpoint.model(id, capabilities)` 直接接收能力描述，省略时各项为 Unknown。
+- `llmCallOptions { ... }`、`llmTimeouts { ... }`、`llmRetryOptions { ... }` 替换三个公开配置构造器。超时与重试可用嵌套块修改，也可赋入完整配置；结果是不可变快照。
+- `result.text`、`clientToolCalls` 和 `serverToolActivities` 在多个候选时报告 `AmbiguousCandidate`。使用 `result.response.candidate(index)` 显式选择；index 是协议索引。
+
+```scoop
+val options = llmCallOptions {
+    timeouts { readIdle = None }
+    retries { maxRetries = 0L }
+}
+val result = client.generate(model, request, options)
+```
+
+具体审查发现与迁移依据见 [API 审查记录](docs/REVIEW.md)。
 
 ## 开发与验证
 
 在本仓库根目录执行：
 
 ```sh
+scoop pm fetch --locked
+scoop pm fetch --locked --purpose test
+scoop pm fetch --locked --example protocol
 scoop fmt .
-scoop check . --release
-scoop check . --tests --release
-scoop build . --release
-scoop test . --release
+scoop fmt --examples
+scoop check . --release --frozen
+scoop check . --tests --release --frozen
+scoop build . --release --frozen
+scoop test . --release --frozen
+scoop run --example protocol --release --frozen
 ```
 
 普通测试使用纯协议数据和本地回环 HTTP／SSE／EventStream／NDJSON／WebSocket 服务，不需要供应商凭据。运行范围和实际结果见[验证记录](docs/PROGRESS.md)。
 
 [tests/live](tests/live) 中两个真实服务用例带有 `@Ignore`，默认测试会跳过。只有显式选择用例并开启 `--ignored` 才运行：文件用例要求 `GOOGLE_AI_API_KEY`，Live 用例还要求 `GOOGLE_AI_LIVE_MODEL`。显式运行而缺少配置会报错；本仓库没有自动探测凭据或把配置缺失转成成功的运行器。真实服务请求可能产生供应商费用。
+
+## CI 与 registry 发布
+
+[CI](.github/workflows/ci.yml) 在 PR 和推送到 `main` 时运行，使用 Scoop `0.1.0-alpha.3`，在 Linux x86-64、macOS ARM64 和 Windows x64 上检查格式与源码、构建 release 库、运行独立 protocol 示例及完整普通测试。依赖先按 `Cone.lock` 获取，后续构建使用 `--frozen`。真实服务用例保持默认忽略。
+
+CI 使用 Scoop PM 打包并生成 registry 索引，复用 `scoop-base-cones` 的脚本验证本地 S3 发布、重试和冲突。Actions 中的 `registry-candidate` artifact 包含候选源码包和索引。
+
+[Release](.github/workflows/release.yml) 沿用 `scoop-video` 的流程。手动运行时选择 Git ref 并输入 `scoop/scoop.llm.client/vVERSION`，只生成与标签坐标一致的候选，不读取发布凭据或上传 R2。正式发布由推送版本标签触发；流程复用同一提交在 `main` 上成功的 push CI，未找到时重新运行三平台检查和测试。
+
+发布作业读取已配置的 secrets `R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`，以及 variables `R2_ENDPOINT_URL`、`R2_BUCKET_NAME`，上传本次验证过的候选，更新包索引和 registry 首页。相同版本、相同内容可重试，内容冲突时停止。
+
+发布前更新根 `Cone.toml` 的版本，重新解析锁文件并合入 `main`，在对应提交上推送匹配的标签，例如：
+
+```sh
+git tag scoop/scoop.llm.client/v0.1.0
+git push origin refs/tags/scoop/scoop.llm.client/v0.1.0
+```
 
 ## 文档与来源
 
@@ -77,5 +115,6 @@ scoop test . --release
 - [HTTP 集成说明](docs/HTTP-CLIENT-REVIEW.md)：传输配置、计时、取消与关闭。
 - [协议资料](docs/INVESTIGATION.md)与 [AI SDK 历史对照](docs/AI-SDK-REVIEW.md)：设计依据。
 - [迁移与验证记录](docs/PROGRESS.md)：拆分来源、工具链迁移和当前验证结果。
+- [API 审查记录](docs/REVIEW.md)：本轮问题、替换入口和必要回归。
 
 仓库从 Scoop 的 `codex/llm-client` 分支提取，保留与本库有关的 75 个提交。许可沿用 [MIT](LICENSE-MIT) 或 [Apache-2.0](LICENSE-APACHE)。

@@ -180,10 +180,14 @@ private class FileNetworkTest {
                     }
                 val finished = FinishedCalls()
                 withLlmClient suspend { client ->
-                    val options = LlmCallOptions(
-                        retries = LlmRetryOptions(maxRetries = 1L, initialDelay = Duration.ZERO),
-                        onFinished = Some(suspend { value -> finished.record(value) })
-                    )
+                    val options = llmCallOptions {
+                        this
+                            .retries {
+                                this.maxRetries = 1L
+                                this.initialDelay = Duration.ZERO
+                            }
+                        this.onFinished = Some(suspend { value -> finished.record(value) })
+                    }
                     val uploaded = Json
                         .decodeFromString<LlmFileResult>(
                             Json

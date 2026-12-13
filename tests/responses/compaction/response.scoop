@@ -29,7 +29,7 @@ private class ResponsesCompactionResponseTest {
         assertFalse(next.containsKey("instructions"))
         val active = LlmCallMetadata("active", Instant.fromEpochSeconds(0L))
         assertFailsWith<IllegalArgumentException> {
-            val invalid = ResponsesCompactionResult(value, active);
+            val _ = ResponsesCompactionResult(value, active);
             Unit
         }
     }

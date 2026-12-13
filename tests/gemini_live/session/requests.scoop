@@ -45,17 +45,17 @@ private class GeminiLiveSessionRequestTest {
                     ) {
                         val auth = RecordingAuth()
                         val finished = FinishedCalls()
-                        val model = LlmEndpoint(provider, auth).model("m", Some(capabilities))
+                        val model = LlmEndpoint(provider, auth).model("m", capabilities)
                         val error = expectLlmFailure<LlmRequestException> suspend {
                             client
                                 .openGeminiLiveSession(
                                     model,
                                     setup,
-                                    LlmCallOptions(
-                                        onFinished = Some(
+                                    llmCallOptions {
+                                        this.onFinished = Some(
                                             suspend { value -> finished.record(value) }
                                         )
-                                    )
+                                    }
                                 );
                             Unit
                         }
@@ -98,7 +98,7 @@ private class GeminiLiveSessionRequestTest {
                 )
                 withLlmClient suspend { client ->
                     client
-                        .withGeminiLiveSession(endpoint.model("m", Some(capabilities))) suspend {
+                        .withGeminiLiveSession(endpoint.model("m", capabilities)) suspend {
                             session
                             ->
                             for (
