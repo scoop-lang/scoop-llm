@@ -15,7 +15,7 @@
 | 工作流 `actionlint 1.7.12`、本地文档路径与 Git diff 检查 | 通过 |
 | Scoop PM 打包、registry 索引与本地 S3 发布测试 | 通过；覆盖上传、重试、首页并发更新、已撤回版本和内容冲突 |
 
-CI 和 Release 复用 `scoop-video` 的三平台与 registry 流程，固定 `scoop-base-cones` 工具提交及 Scoop `0.1.0-alpha.3`。Linux／Windows 本机仅完成依赖锁定，运行结果由 [GitHub Actions](https://github.com/scoop-lang/scoop-llm/actions)提供。本轮没有调用供应商真实服务或向 R2 正式发布；原始日志与候选包均放在仓库外。
+CI 和 Release 复用 `scoop-video` 的三平台与 registry 流程，固定 `scoop-base-cones` 工具提交及 Scoop `0.1.0-alpha.3`。初次 Windows CI 暴露换行转换造成的格式差异，已补齐与参考仓库相同的 `.scoop` LF 属性。Linux／Windows 本机仅完成依赖锁定，运行结果由 [GitHub Actions](https://github.com/scoop-lang/scoop-llm/actions)提供。本轮没有调用供应商真实服务或向 R2 正式发布；原始日志与候选包均放在仓库外。
 
 ## 2026-11-24：拆仓
 

@@ -92,7 +92,7 @@ scoop run --example protocol --release --frozen
 
 ## CI 与 registry 发布
 
-[CI](.github/workflows/ci.yml) 在 PR 和推送到 `main` 时运行，使用 Scoop `0.1.0-alpha.3`，在 Linux x86-64、macOS ARM64 和 Windows x64 上检查格式与源码、构建 release 库、运行独立 protocol 示例及完整普通测试。依赖先按 `Cone.lock` 获取，后续构建使用 `--frozen`。真实服务用例保持默认忽略。
+[CI](.github/workflows/ci.yml) 在 PR 和推送到 `main` 时运行，使用 Scoop `0.1.0-alpha.3`，在 Linux x86-64、macOS ARM64 和 Windows x64 上检查格式与源码、构建 release 库、运行独立 protocol 示例及完整普通测试。Git 按 `.gitattributes` 将 Scoop 源码统一签出为 LF，避免 Windows 的换行转换影响格式检查。依赖先按 `Cone.lock` 获取，后续构建使用 `--frozen`。真实服务用例保持默认忽略。
 
 CI 使用 Scoop PM 打包并生成 registry 索引，复用 `scoop-base-cones` 的脚本验证本地 S3 发布、重试和冲突。Actions 中的 `registry-candidate` artifact 包含候选源码包和索引。
 
