@@ -112,7 +112,7 @@ private class ConverseStreamNetworkTest {
 
     @Test
     fun `Converse EventStream rejects SSE media before publishing a stream`() {
-        withConverseStreamReply([], streamFields) suspend { client, model ->
+        withConverseStreamFailureReply([], streamFields) suspend { client, model ->
             expectLlmFailure<LlmStreamProtocolException> suspend {
                 client.openStream(model, sampleRequest);
                 Unit

@@ -17,6 +17,8 @@
 
 CI 和 Release 复用 `scoop-video` 的三平台与 registry 流程，固定 `scoop-base-cones` 工具提交及 Scoop `0.1.0-alpha.3`。初次 Windows CI 暴露换行转换造成的格式差异，已补齐与参考仓库相同的 `.scoop` LF 属性。Linux／Windows 本机仅完成依赖锁定，运行结果由 [GitHub Actions](https://github.com/scoop-lang/scoop-llm/actions)提供。本轮没有调用供应商真实服务或向 R2 正式发布；原始日志与候选包均放在仓库外。
 
+随后三平台通过格式、源码、生产库及独立示例检查；macOS 完整 CI 通过。Linux／Windows 各有一项 Converse 负向用例因客户端拒绝超限流后重置连接、mock 继续写入而失败。已将负向 mock 的关闭处理限定为 portable `ConnectionReset`／`BrokenPipe`；CRC、截断、读取上限、失败状态及不重试断言仍完整保留，成功服务继续报告写入错误。最新完整运行结果见 Actions。
+
 ## 2026-11-24：拆仓
 
 日期：2026-11-24。
