@@ -15,10 +15,7 @@ private class ResponsesCountFailuresTest {
             val endpoint = LlmEndpoint(Providers.openAiResponses(), auth, Some(original.baseUrl))
             val deepSeek = LlmEndpoint(Providers.deepSeekResponses(), auth, Some(original.baseUrl))
             val unsupported = endpoint
-                .model(
-                    "model",
-                    Some(ModelCapabilities(serverTokenCount = Unsupported("not available")))
-                )
+                .model("model", ModelCapabilities(serverTokenCount = Unsupported("not available")))
             val prompt = LlmRequest(
                 [],
                 extensions = [
@@ -42,9 +39,11 @@ private class ResponsesCountFailuresTest {
                             .countTokens(
                                 model,
                                 request,
-                                LlmCallOptions(
-                                    onFinished = Some(suspend { value -> finished.record(value) })
-                                )
+                                llmCallOptions {
+                                    this.onFinished = Some(
+                                        suspend { value -> finished.record(value) }
+                                    )
+                                }
                             );
                         Unit
                     }
@@ -79,9 +78,9 @@ private class ResponsesCountFailuresTest {
                         .countTokens(
                             LlmEndpoint(Providers.openAiResponses(), auth, Some(original.baseUrl))
                                 .model("model"), sampleRequest,
-                            LlmCallOptions(
-                                onFinished = Some(suspend { value -> finished.record(value) })
-                            )
+                            llmCallOptions {
+                                this.onFinished = Some(suspend { value -> finished.record(value) })
+                            }
                         );
                     Unit
                 }

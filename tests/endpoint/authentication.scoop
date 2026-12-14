@@ -71,9 +71,11 @@ private class EndpointAuthenticationTest {
                             .generate(
                                 failedModel,
                                 sampleRequest,
-                                LlmCallOptions(
-                                    onFinished = Some(suspend { value -> failed.record(value) })
-                                )
+                                llmCallOptions {
+                                    this.onFinished = Some(
+                                        suspend { value -> failed.record(value) }
+                                    )
+                                }
                             );
                         Unit
                     }
@@ -91,12 +93,12 @@ private class EndpointAuthenticationTest {
                             .generate(
                                 LlmEndpoint(Providers.openAiChat(), waiting).model("m"),
                                 sampleRequest,
-                                LlmCallOptions(
-                                    timeouts = LlmTimeouts(
-                                        total = Some(Duration.milliseconds(25L))
-                                    ),
-                                    onFinished = Some(suspend { value -> timedOut.record(value) })
-                                )
+                                llmCallOptions {
+                                    this.timeouts { this.total = Some(Duration.milliseconds(25L)) }
+                                    this.onFinished = Some(
+                                        suspend { value -> timedOut.record(value) }
+                                    )
+                                }
                             );
                         Unit
                     }

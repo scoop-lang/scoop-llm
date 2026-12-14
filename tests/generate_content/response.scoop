@@ -43,7 +43,7 @@ private class GenerateContentResponseTest {
                     "{\"content\":{\"role\":\"\",\"parts\":[{\"text\":\"zero\"}]},\"finishReason\":\"STOP\"}]}"
             )
         val response = generateContentDecode(body)
-        assertEquals("four", response.text)
+        assertEquals("four", response.candidate(4L).text)
         assertEquals("zero", response.candidate(0L).text)
         assertEquals(
             LlmOutputFailure.AmbiguousCandidate,

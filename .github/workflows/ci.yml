@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag to match against the packaged Cone
+        required: true
+        type: string
+      skip-tests:
+        description: Only build the candidate for a dry run or a commit with successful main CI
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  sources:
+    if: ${{ !inputs.skip-tests }}
+    name: ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-26.04
+            target: x86_64-unknown-linux-gnu
+            driver: scoop
+          - runner: xcode-27
+            target: aarch64-apple-darwin
+            driver: scoop
+          - runner: windows-2025
+            target: x86_64-pc-windows-msvc-ucrt
+            driver: sco
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      DRIVER: ${{ matrix.driver }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: scoop-lang/scoop-base-cones/.github/actions/install-scoop@b70b8ed640a0ad56187de071c5d17446a9e5c2192b260565e8c1fa0a2daf294f
+        with:
+          version: '0.1.0-alpha.3'
+      - if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: amd64
+      - name: Fetch locked sources and native archives
+        run: |
+          fetch_locked() {
+            for delay in 0 5 15; do
+              sleep "$delay"
+              if "$DRIVER" pm fetch --locked "$@"; then return 0; fi
+            done
+            return 1
+          }
+          fetch_locked
+          fetch_locked --purpose test
+          fetch_locked --example protocol
+      - name: Check formatting and sources
+        run: |
+          "$DRIVER" fmt --check .
+          "$DRIVER" fmt --check --examples
+          "$DRIVER" check . --release --frozen
+          "$DRIVER" check . --tests --release --frozen
+          "$DRIVER" check --examples --release --frozen
+      - name: Build the library and run its public consumer
+        run: |
+          "$DRIVER" build . --release --frozen
+          "$DRIVER" run --example protocol --release --frozen
+      - name: Run protocol and loopback network tests
+        run: '"$DRIVER" test . --release --frozen'
+
+  candidate:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-registry
+      - name: Package the Cone and check its release tag
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          scoop-pm package --offline --target-dir "$RUNNER_TEMP/packages"
+          scoop-pm registry init --root candidate
+          scoop-pm registry add --root candidate "$RUNNER_TEMP"/packages/package/scoop/scoop.llm.client/*.tar.zst
+          expected=$(jq -r '"\(.group)/\(.name)/v\(.versions[0].version)"' candidate/packages/scoop/scoop.llm.client.json)
+          echo "Packaged $expected"
+          if [[ -n "$TAG" && "$TAG" != "$expected" ]]; then
+            echo "::error::Expected release tag $expected"
+            exit 1
+          fi
+      - name: Test publication, retries and conflicts in a local S3 bucket
+        run: |
+          python -m pip install 'moto[s3]>=5.1,<6'
+          python tools/scripts/registry/test_publication.py compiler/tooling/registry candidate
+      - uses: actions/upload-artifact@v7
+        with:
+          name: registry-candidate
+          path: candidate/
+          if-no-files-found: error
+          compression-level: 0

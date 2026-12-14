@@ -57,9 +57,9 @@ private class ConverseStreamNetworkTest {
                 val stream = client
                     .openStream(
                         endpoint.model("unlisted/model:version"), sampleRequest,
-                        LlmCallOptions(
-                            onFinished = Some(suspend { value -> finished.record(value) })
-                        ), StreamRetention.Result
+                        llmCallOptions {
+                            this.onFinished = Some(suspend { value -> finished.record(value) })
+                        }, StreamRetention.Result
                     )
                 val text = StringBuilder()
                 stream
@@ -112,7 +112,7 @@ private class ConverseStreamNetworkTest {
 
     @Test
     fun `Converse EventStream rejects SSE media before publishing a stream`() {
-        withConverseStreamReply([], streamFields) suspend { client, model ->
+        withConverseStreamFailureReply([], streamFields) suspend { client, model ->
             expectLlmFailure<LlmStreamProtocolException> suspend {
                 client.openStream(model, sampleRequest);
                 Unit

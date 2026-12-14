@@ -37,7 +37,7 @@ private class GptLiveOpeningTest {
                             auth,
                             Some(Url.parse("http://127.0.0.1:1"))
                         )
-                            .model("m", Some(capabilities))
+                            .model("m", capabilities)
                         val failure = expectLlmFailure<LlmRequestException> suspend {
                             client.openGptLiveSession(model, GptLiveSetup(instructions = Some("")));
                             Unit
@@ -80,11 +80,11 @@ private class GptLiveOpeningTest {
                                 client
                                     .openGptLiveSession(
                                         endpoint.model("m"),
-                                        openingOptions = LlmCallOptions(
-                                            onFinished = Some(
+                                        openingOptions = llmCallOptions {
+                                            this.onFinished = Some(
                                                 suspend { value -> finished.record(value) }
                                             )
-                                        )
+                                        }
                                     );
                                 Unit
                             }
@@ -135,14 +135,15 @@ private class GptLiveOpeningTest {
                                         client
                                             .openGptLiveSession(
                                                 endpoint.model("m"),
-                                                openingOptions = LlmCallOptions(
-                                                    timeouts = LlmTimeouts(
-                                                        total = if (timeout)
-                                                            Some(Duration.milliseconds(200L))
-                                                        else
-                                                            None
-                                                    )
-                                                )
+                                                openingOptions = llmCallOptions {
+                                                    this
+                                                        .timeouts {
+                                                            this.total = if (timeout)
+                                                                Some(Duration.milliseconds(200L))
+                                                            else
+                                                                None
+                                                        }
+                                                }
                                             );
                                         Unit
                                     }

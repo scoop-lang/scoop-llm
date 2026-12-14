@@ -20,10 +20,10 @@ private class LlmStreamEofTest {
                     .openStream(
                         model,
                         sampleRequest,
-                        LlmCallOptions(
-                            timeouts = LlmTimeouts(total = Some(Duration.seconds(1L))),
-                            onFinished = Some(suspend { value -> finished.record(value) })
-                        ),
+                        llmCallOptions {
+                            this.timeouts { this.total = Some(Duration.seconds(1L)) }
+                            this.onFinished = Some(suspend { value -> finished.record(value) })
+                        },
                         retention
                     )
                 val text = StringBuilder()

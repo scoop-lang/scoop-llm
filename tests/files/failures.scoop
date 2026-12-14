@@ -29,9 +29,9 @@ private class FileFailureTest {
                             []
                     )
                     val finished = FinishedCalls()
-                    val options = LlmCallOptions(
-                        onFinished = Some(suspend { value -> finished.record(value) })
-                    )
+                    val options = llmCallOptions {
+                        this.onFinished = Some(suspend { value -> finished.record(value) })
+                    }
                     val error = expectLlmFailure<LlmRequestException> suspend {
                         if (operation == 0L || operation == 6L)
                             client.uploadFile(endpoint, LlmFileUpload("a", []), options)
@@ -78,9 +78,9 @@ private class FileFailureTest {
                     }
                 val finished = FinishedCalls()
                 withLlmClient suspend { client ->
-                    val options = LlmCallOptions(
-                        onFinished = Some(suspend { value -> finished.record(value) })
-                    )
+                    val options = llmCallOptions {
+                        this.onFinished = Some(suspend { value -> finished.record(value) })
+                    }
                     if (malformed) {
                         val error = expectLlmFailure<LlmProtocolException> suspend {
                             client.listFiles(endpoint, options = options);

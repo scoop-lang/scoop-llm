@@ -125,10 +125,10 @@ private class StoredResponsesNetworkTest {
                 )
                 .useAsync suspend { http ->
                     val finished = FinishedCalls()
-                    val options = LlmCallOptions(
-                        retries = LlmRetryOptions(initialDelay = Duration.ZERO),
-                        onFinished = Some(suspend { metadata -> finished.record(metadata) })
-                    )
+                    val options = llmCallOptions {
+                        this.retries { this.initialDelay = Duration.ZERO }
+                        this.onFinished = Some(suspend { metadata -> finished.record(metadata) })
+                    }
                     withLlmClient(Some(http)) suspend { client ->
                         val created = client
                             .generate(

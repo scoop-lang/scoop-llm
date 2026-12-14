@@ -104,7 +104,7 @@ private class ResponseTimingTest {
         assertEquals(LlmCallOutcome.Failed, restored.outcome)
         assertEquals(Some(Duration.milliseconds(5L)), restored.totalDuration)
         assertFailsWith<IllegalArgumentException> {
-            val invalid = LlmResult(LlmResponse(responseDialect(), []), restored);
+            val _ = LlmResult(LlmResponse(responseDialect(), []), restored);
             Unit
         }
     }
@@ -112,26 +112,26 @@ private class ResponseTimingTest {
     @Test
     fun `impossible local timing and call state combinations fail at construction`() {
         assertFailsWith<IllegalArgumentException> {
-            val invalid = point(0L, -1L);
+            val _ = point(0L, -1L);
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val invalid = LlmAttemptMetadata(0L);
+            val _ = LlmAttemptMetadata(0L);
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val invalid = LlmAttemptMetadata(
+            val _ = LlmAttemptMetadata(
                 1L, LlmRequestTiming(Some(point(0L, 20L))),
                 LlmResponseTiming(received = Some(point(0L, 10L)))
             );
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val invalid = LlmCallMetadata("x", Instant.fromEpochSeconds(0L), outcome = Completed);
+            val _ = LlmCallMetadata("x", Instant.fromEpochSeconds(0L), outcome = Completed);
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val invalid = LlmCallMetadata(
+            val _ = LlmCallMetadata(
                 "x",
                 Instant.fromEpochSeconds(0L),
                 finished = Some(point(0L, 1L))
@@ -139,7 +139,7 @@ private class ResponseTimingTest {
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val invalid = LlmCallMetadata(
+            val _ = LlmCallMetadata(
                 "x",
                 Instant.fromEpochSeconds(0L),
                 [LlmAttemptMetadata(2L), LlmAttemptMetadata(1L)]

@@ -52,13 +52,14 @@ private class NativeModelRetryTest {
                 val result = client
                     .retrieveModel(
                         endpoint, "org/model:tag",
-                        LlmCallOptions(
-                            retries = LlmRetryOptions(
-                                maxRetries = 1L,
-                                initialDelay = Duration.ZERO
-                            ),
-                            onFinished = Some(suspend { value -> finished.record(value) })
-                        ), [ollamaModelOptions(Some(true))]
+                        llmCallOptions {
+                            this
+                                .retries {
+                                    this.maxRetries = 1L
+                                    this.initialDelay = Duration.ZERO
+                                }
+                            this.onFinished = Some(suspend { value -> finished.record(value) })
+                        }, [ollamaModelOptions(Some(true))]
                     )
                 assertEquals(None, result.model.id)
                 assertEquals("org/model:tag", result.requestedId)

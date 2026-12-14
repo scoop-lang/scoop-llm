@@ -19,7 +19,7 @@ private class ConverseDialectTest {
         )
         assertEquals(None, dialect.serverResultName("unknown_result"))
         assertFailsWith<IllegalArgumentException> {
-            val protocol = ConverseProtocol(ForeignConverseDialect());
+            val _ = ConverseProtocol(ForeignConverseDialect());
             Unit
         }
     }

@@ -98,9 +98,9 @@ private class RealtimeSessionConversationTest {
                             endpoint.model("m"), RealtimeConfiguration(
                                 tools = Some([rtFunction, rtMcp])
                             ),
-                            LlmCallOptions(
-                                onFinished = Some(suspend { value -> finished.record(value) })
-                            )
+                            llmCallOptions {
+                                this.onFinished = Some(suspend { value -> finished.record(value) })
+                            }
                         ) suspend { session ->
                             val after = SystemClock.now()
                             assertEquals(1L, finished.values.size)
@@ -167,7 +167,7 @@ private class RealtimeSessionConversationTest {
                 socket.sendText("{\"type\":\"session.updated\",\"session\":{}}")
                 assertEquals("session.update", readRealtimeCommand(socket)["type"]!!.asString())
                 socket.sendText("{\"type\":\"error\",\"error\":{\"message\":\"update rejected\"}}")
-                for (index in [0L, 1L, 2L])
+                for (_ in [0L, 1L, 2L])
                     socket.sendText(realtimeCallReply)
             },
             suspend { _, _, endpoint ->

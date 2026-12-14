@@ -52,7 +52,7 @@ private class MessagesRequestTest {
                 .asLong()
         )
         assertFailsWith<IllegalArgumentException> {
-            val invalid = LlmEndpoint(
+            val _ = LlmEndpoint(
                 Providers.anthropicMessages(),
                 LlmAuth.none(),
                 fields = [HttpField("Anthropic-Version".toByteArray(), "2023-06-01".toByteArray())]

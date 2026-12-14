@@ -87,7 +87,11 @@ private class OllamaStreamJsonNetworkTest {
                 model
                 ->
                 val stream = client
-                    .openStream(model, sampleRequest, LlmCallOptions(maxResponseBytes = limit))
+                    .openStream(
+                        model,
+                        sampleRequest,
+                        llmCallOptions { this.maxResponseBytes = limit }
+                    )
                 val error = expectLlmFailure<Throwable> suspend {
                     stream.useAsync suspend { opened -> drainStream(opened) }
                 }

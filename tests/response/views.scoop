@@ -62,11 +62,11 @@ private class ResponseViewsTest {
         val restored = Json.decodeFromValue<JsonToolArguments>(stored)
         assertEquals(9007199254740993L, restored.value["count"]!!.asLong())
         assertFailsWith<DecodingException> {
-            val invalid = JsonToolArguments("[]");
+            val _ = JsonToolArguments("[]");
             Unit
         }
         assertFailsWith<DecodingException> {
-            val invalid = JsonToolArguments("{");
+            val _ = JsonToolArguments("{");
             Unit
         }
         val wrongShape = ClientToolCall(
@@ -123,11 +123,11 @@ private class ResponseViewsTest {
             else -> fail(Some("expected message"))
         }
         assertFailsWith<IllegalArgumentException> {
-            val invalid = TextRange(-1L, 0L, Utf8Bytes);
+            val _ = TextRange(-1L, 0L, Utf8Bytes);
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val invalid = TextRange(3L, 2L, UnicodeScalars);
+            val _ = TextRange(3L, 2L, UnicodeScalars);
             Unit
         }
     }
@@ -147,7 +147,7 @@ private class ResponseViewsTest {
                 .reason
         )
         assertFailsWith<IllegalArgumentException> {
-            val invalid = LlmResponse(
+            val _ = LlmResponse(
                 responseDialect(),
                 [textCandidate(2L, "a"), textCandidate(2L, "b")]
             );

@@ -1,6 +1,6 @@
 # LLM client 架构设计
 
-更新：2026-11-24。实现入口见[覆盖矩阵](COVERAGE.md)，分批验证见[实施记录](PROGRESS.md)。本文确定 `scoop.llm.client` 的协议、方言、provider、模型能力、服务端工具、计时与 token 统计边界；服务商附加信息原样保留并由具体 dialect 提供访问。协议覆盖调查见 [INVESTIGATION.md](INVESTIGATION.md)，传输细节见 [HTTP client 评审](HTTP-CLIENT-REVIEW.md)，具体调用与缺省参数见[使用示例](USAGE.md)。相关架构表述以本文为准，正式 API 合同在实现前写入[库规范](specs/SCOOP-LLM-CLIENT-SPEC.md)。
+更新：2026-12-14。实现入口见[覆盖矩阵](COVERAGE.md)，分批验证见[实施记录](PROGRESS.md)。本文确定 `scoop.llm.client` 的协议、方言、provider、模型能力、服务端工具、计时与 token 统计边界；服务商附加信息原样保留并由具体 dialect 提供访问。协议覆盖调查见 [INVESTIGATION.md](INVESTIGATION.md)，传输细节见 [HTTP client 评审](HTTP-CLIENT-REVIEW.md)，具体调用与缺省参数见[使用示例](USAGE.md)。相关架构表述以本文为准，正式 API 合同在实现前写入[库规范](specs/SCOOP-LLM-CLIENT-SPEC.md)。
 
 本库负责一次生成或显式会话的请求、响应、流、取消和协议数据回传。模型选择、自动切换、工具执行、Agent 循环和会话存储由应用承担。本库作为独立仓库的普通 Scoop Cone，使用配套工具链的序列化和 HTTP 能力，不改变语言、编译 pipeline 或 runtime。
 
@@ -63,9 +63,9 @@ withLlmClient suspend { client ->
 }
 ```
 
-普通消息默认 User，request 的 system／tools 为空，生成选项默认省略。简单调用与复杂调用共用 `client.generate(model, request, options = LlmCallOptions())`，不提供 prompt 重载或另一种文本专用 client。`Message`／`Text` 是普通 enum 变体的类型上下文短写。生成参数只在 request 中表达，调用选项管理等待、重试与观察；常用值由应用直接复用，不建立多层隐式生成参数合并。
+普通消息默认 User，request 的 system／tools 为空，生成选项默认省略。简单调用与复杂调用共用 `client.generate(model, request, options = llmCallOptions())`，不提供 prompt 重载或另一种文本专用 client。`Message`／`Text` 是普通 enum 变体的类型上下文短写。生成参数只在 request 中表达，调用选项管理等待、重试与观察；常用值由应用直接复用，不建立多层隐式生成参数合并。
 
-`endpoint.model(id)` 允许省略能力描述，此时未掌握的能力为 Unknown；显式描述使用 `capabilities = Some(description)`。Endpoint 未传 baseUrl 时采用 provider 的缺省 API 地址，覆盖用 `baseUrl = Some(url)`；没有缺省地址的 provider 必须指定 URL。认证与 model ID 必填，不从环境中隐式查找凭据或选择模型。
+`endpoint.model(id)` 允许省略能力描述，此时未掌握的能力为 Unknown；显式描述使用 `capabilities = description`。Endpoint 未传 baseUrl 时采用 provider 的缺省 API 地址，覆盖用 `baseUrl = Some(url)`；没有缺省地址的 provider 必须指定 URL。认证与 model ID 必填，不从环境中隐式查找凭据或选择模型。
 
 Endpoint 按显式 baseUrl 追加协议操作路径，不提供独立的部署对象，也不从 model ID 推导云部署。已有地址包含的路径前缀与 query 照常保留。认证的 bearer／header 可接收 suspend 凭据回调，每次实际尝试取得一次值，刷新与登录仍由应用负责；具体合同见[库规范 §43](specs/SCOOP-LLM-CLIENT-SPEC.md#43-显式-api-端点与认证字段回调)。
 
@@ -366,7 +366,7 @@ Dialect 明确原生计数是总量还是子项。例如 Claude 的原生 input_
 
 工具调用次数、搜索次数、音频秒数等保留为带单位的 usage 明细，不强行转换成 token。整条响应级 usage 不按 candidate、item 或工具重复分摊，重复查询同一生成任务也不产生新的模型用量。每个 usage 快照标明 Partial／Final；累计更新替换相应字段，delta 只处理一次，未出现的字段不擦除已有值。完成状态不能把未返回的计数自动变成 Final 的零值。重试的 usage 分别属于各次尝试，最终响应不掩盖之前已知的用量；逻辑调用汇总只汇总明确、互不重复的项，并标记遗漏。
 
-请求前的 `countTokens(model, request, options = LlmCallOptions())` 是显式操作，与 response usage 分开。当前通过所选 dialect 提供的服务端计数接口执行；没有实际 tokenizer 实现时不增加本地模式选择器。调用不在 generate 前偷偷联网或重复分词；结果保留方法、请求的模型与已报告版本、输入范围以及精确或估算的性质。计数针对实际 protocol／dialect 的输入表示，包括可计算的 system、工具 schema 和历史；媒体或隐藏包装无法计算的部分明确缺失。没有适用 tokenizer 时不默认用字符数冒充精确 token，也不承诺服务端预计数等于最终计费用量。预估值不能覆盖服务端报告值。
+请求前的 `countTokens(model, request, options = llmCallOptions())` 是显式操作，与 response usage 分开。当前通过所选 dialect 提供的服务端计数接口执行；没有实际 tokenizer 实现时不增加本地模式选择器。调用不在 generate 前偷偷联网或重复分词；结果保留方法、请求的模型与已报告版本、输入范围以及精确或估算的性质。计数针对实际 protocol／dialect 的输入表示，包括可计算的 system、工具 schema 和历史；媒体或隐藏包装无法计算的部分明确缺失。没有适用 tokenizer 时不默认用字符数冒充精确 token，也不承诺服务端预计数等于最终计费用量。预估值不能覆盖服务端报告值。
 
 ## 7. 一次请求的执行路径
 

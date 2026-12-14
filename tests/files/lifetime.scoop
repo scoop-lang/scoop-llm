@@ -57,11 +57,11 @@ private class FileLifetimeTest {
                                         .downloadFile(
                                             endpoint,
                                             "file",
-                                            LlmCallOptions(
-                                                onFinished = Some(
+                                            llmCallOptions {
+                                                this.onFinished = Some(
                                                     suspend { value -> finished.record(value) }
                                                 )
-                                            )
+                                            }
                                         );
                                     Unit
                                 }
@@ -102,10 +102,10 @@ private class FileLifetimeTest {
                         .downloadFile(
                             endpoint,
                             "file",
-                            LlmCallOptions(
-                                maxResponseBytes = 2L,
-                                onFinished = Some(suspend { value -> finished.record(value) })
-                            )
+                            llmCallOptions {
+                                this.maxResponseBytes = 2L
+                                this.onFinished = Some(suspend { value -> finished.record(value) })
+                            }
                         );
                     Unit
                 }

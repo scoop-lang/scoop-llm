@@ -28,11 +28,13 @@ public class LlmResponse public constructor(
         }
     }
 
-    public val text: String get() = if (candidates.size == 0L) "" else candidates[0].text
+    /** Reads the sole candidate; multiple candidates require explicit candidate(index) selection. */
+    public val text: String
+        get() = if (candidates.size == 0L) "" else selectCandidate(this, None).text
     public val clientToolCalls: Array<ClientToolCall>
-        get() = if (candidates.size == 0L) [] else candidates[0].clientToolCalls
+        get() = if (candidates.size == 0L) [] else selectCandidate(this, None).clientToolCalls
     public val serverToolActivities: Array<ServerToolActivity>
-        get() = if (candidates.size == 0L) [] else candidates[0].serverToolActivities
+        get() = if (candidates.size == 0L) [] else selectCandidate(this, None).serverToolActivities
 
     public fun candidate(index: Long): LlmCandidate {
         for (value in candidates) {

@@ -25,17 +25,16 @@ private class LlmStreamOpeningTest {
                     val auth = RecordingAuth()
                     val finished = FinishedCalls()
                     val model = LlmEndpoint(Providers.openAiChat(), auth)
-                        .model(
-                            "m",
-                            Some(ModelCapabilities(streaming = Unsupported("disabled")))
-                        )
+                        .model("m", ModelCapabilities(streaming = Unsupported("disabled")))
                     val error = expectLlmFailure<LlmRequestException> suspend {
                         client
                             .openStream(
                                 model, sampleRequest,
-                                LlmCallOptions(
-                                    onFinished = Some(suspend { value -> finished.record(value) })
-                                )
+                                llmCallOptions {
+                                    this.onFinished = Some(
+                                        suspend { value -> finished.record(value) }
+                                    )
+                                }
                             );
                         Unit
                     }
@@ -60,12 +59,12 @@ private class LlmStreamOpeningTest {
                             .openStream(
                                 model,
                                 sampleRequest,
-                                LlmCallOptions(
-                                    timeouts = LlmTimeouts(
-                                        total = Some(Duration.milliseconds(25L))
-                                    ),
-                                    onFinished = Some(suspend { value -> finished.record(value) })
-                                )
+                                llmCallOptions {
+                                    this.timeouts { this.total = Some(Duration.milliseconds(25L)) }
+                                    this.onFinished = Some(
+                                        suspend { value -> finished.record(value) }
+                                    )
+                                }
                             );
                         Unit
                     }
@@ -99,7 +98,7 @@ private class LlmStreamOpeningTest {
                 val stream = client
                     .openStream(
                         model, sampleRequest,
-                        LlmCallOptions(retries = LlmRetryOptions(initialDelay = Duration.ZERO)),
+                        llmCallOptions { this.retries { this.initialDelay = Duration.ZERO } },
                         StreamRetention.Result
                     )
                 stream.useAsync suspend { opened -> drainStream(opened) }
@@ -133,9 +132,9 @@ private class LlmStreamOpeningTest {
                     client
                         .openStream(
                             endpoint.model("m"), sampleRequest,
-                            LlmCallOptions(
-                                onFinished = Some(suspend { value -> finished.record(value) })
-                            )
+                            llmCallOptions {
+                                this.onFinished = Some(suspend { value -> finished.record(value) })
+                            }
                         );
                     Unit
                 }

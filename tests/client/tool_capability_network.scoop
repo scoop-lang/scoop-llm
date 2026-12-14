@@ -28,7 +28,7 @@ internal fun withToolCapabilityReply(
                 .decodeFromString<ModelCapabilities>(Json.encodeToString(capabilities))
             val result = client
                 .generate(
-                    endpoint.model("m", Some(restored)),
+                    endpoint.model("m", restored),
                     LlmRequest(sampleRequest.input, tools = tools)
                 )
             assertEquals("hello", result.text)

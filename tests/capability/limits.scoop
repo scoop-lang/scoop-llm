@@ -39,13 +39,13 @@ private class CapabilityLimitsTest {
     fun `ULong limits reject negative and overflowing JSON at decoding`() {
         for (number in ["-1", "18446744073709551616"]) {
             val mediaError = assertFailsWith<DecodingException> {
-                val invalid = Json
+                val _ = Json
                     .decodeFromString<MediaLimits>("{\"maxBytesPerItem\":" + number + "}");
                 Unit
             }
             assertEquals("/maxBytesPerItem", mediaError.path)
             val modelError = assertFailsWith<DecodingException> {
-                val invalid = Json
+                val _ = Json
                     .decodeFromString<ModelCapabilities>(
                         "{\"limits\":{\"maxCandidates\":" + number + "}}"
                     );

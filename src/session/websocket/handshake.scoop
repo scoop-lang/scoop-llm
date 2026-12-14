@@ -26,12 +26,11 @@ internal suspend fun openLlmWebSocketHandshake(
             acquired.value = Some(socket)
             scope
                 .launch suspend {
-                    var failure: Throwable? = None
-                    try {
+                    val failure = try {
                         socket.awaitClosed();
-                        failure = socket.failure
+                        socket.failure
                     } catch (error: Throwable) {
-                        failure = Some(error)
+                        Some(error)
                     }
                     state.socketEnd(failure)
                 }

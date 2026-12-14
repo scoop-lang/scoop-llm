@@ -40,9 +40,9 @@ private class InteractionsEventsLifetimeTest {
                 val stream = client
                     .openInteractionEvents(
                         endpoint, "id", Some("seed"),
-                        LlmCallOptions(
-                            onFinished = Some(suspend { value -> finished.record(value) })
-                        )
+                        llmCallOptions {
+                            this.onFinished = Some(suspend { value -> finished.record(value) })
+                        }
                     )
                 assertEquals(Some("seed"), stream.lastEventId)
                 assertEquals(None, stream.metadata.attempts[0].response.firstEventAt)
@@ -104,11 +104,11 @@ private class InteractionsEventsLifetimeTest {
                                         Providers.geminiInteractions(), LlmAuth.none(),
                                         Some(original.baseUrl)
                                     ), "id", Some("seed"),
-                                    LlmCallOptions(
-                                        onFinished = Some(
+                                    llmCallOptions {
+                                        this.onFinished = Some(
                                             suspend { value -> finished.record(value) }
                                         )
-                                    )
+                                    }
                                 )
                             if (cancelReader) {
                                 val started = LlmGate()

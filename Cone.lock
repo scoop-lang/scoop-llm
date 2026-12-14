@@ -1,0 +1,2974 @@
+format = 2
+
+[[resolutions]]
+root = "."
+purpose = "production"
+target = "aarch64-apple-darwin"
+root-coordinate = "scoop:scoop.llm.client:0.1.0"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.asyncio/0.1.1.tar.zst"
+sha256 = "f9862c02f226a21f333b3dbba25899ba98cf24ea9551a65003402272d355adde"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.charset:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.text.backend:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.charset/0.1.1.tar.zst"
+sha256 = "4bd0a8fd60049b02f616564d30a8b32b278e1c445adc99648ea1fd12bcd03794"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.compression:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.compression/0.1.0.tar.zst"
+sha256 = "a47a6e9a4aa87b729b1869f4be0fdd62f8d92d578e93fb4ad4d1fd3415a09f26"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.compression/0.1.0/aarch64-apple-darwin.tar.zst"
+sha256 = "9d226a5170c917874283071b64bad130743fe487a95e697c656a176b8fbce541"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.concurrent:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.concurrent/0.1.1.tar.zst"
+sha256 = "e9c392f77dee0859b7ff5af0d7b73418c5721addc1d759835841bb00a62ceff2"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.core:0.1.0"
+kind = "library"
+dependencies = []
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.core"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.crypto:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.crypto/0.1.1.tar.zst"
+sha256 = "133f2eeef67be4357efc4ab390fe072906202af78640fad792d3cc805dccb78d"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.crypto/0.1.1/aarch64-apple-darwin.tar.zst"
+sha256 = "65eade388f3042ab7ff0468a63fd375e69352f88bdfcaf1fc49687b577a56d00"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http.asyncio/0.1.1.tar.zst"
+sha256 = "5165d212b18ba7a73101795798856c644bdcec6ad9c633d82e89a931bbb6a491"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http.client:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.charset:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.http.asyncio:0.1.1",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.tls.asyncio:0.1.1",
+    "scoop:scoop.tls:0.1.1",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http.client/0.1.1.tar.zst"
+sha256 = "8cc4e1cf3b8d45b6c367b0b26199a1839e3da497709ee60bcd608ea7d5d06ec8"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.charset:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.idna:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http/0.1.1.tar.zst"
+sha256 = "c2900b59a6fde9aef0c3aabdfcbfc357441d7a27c5424e48f07f8e1fb1355cea"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.idna:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.text.backend:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.idna/0.1.1.tar.zst"
+sha256 = "3a957aeb3501e148b0a0f8fbd5177970145b6870283ead108b70edef16a2f41f"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.json:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.json/0.1.0.tar.zst"
+sha256 = "1f257e191d18dff46d8ed6d057aa5f1171d78166a32fc2acf30bd5be6bc8e01e"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.llm.client:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.http.asyncio:0.1.1",
+    "scoop:scoop.http.client:0.1.1",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "path"
+path = "."
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.platform:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.platform"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.std:0.1.0"
+kind = "library"
+dependencies = ["scoop:scoop.core:0.1.0"]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.std"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.text.backend:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.text.backend/0.1.1.tar.zst"
+sha256 = "6bb4e200aec9f5bc663a9cf8d80ab2dff733a30599a22d0ef3e50ae02ffd58ee"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.tls.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.tls:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.tls.asyncio/0.1.1.tar.zst"
+sha256 = "cda4859a5ca23754f0f4546f9e3255ffdd1efff7fd556c6ea5dafbdf69662b6b"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.tls:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.tls/0.1.1.tar.zst"
+sha256 = "dfb702439f5258fcdfe71c229d782470d9eb9c42a5d62483301310e760478e12"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.tls/0.1.1/aarch64-apple-darwin.tar.zst"
+sha256 = "1477ad27197f2f5ac5cf5aae8e368b2aa8dff97beb272e4666840e563c97793b"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.url:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.idna:0.1.1",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.url/0.1.1.tar.zst"
+sha256 = "140c8c7e1ec41640d4124232bc345aad807b1a6f2bd0e18aaf855197d3b336c4"
+
+[[resolutions]]
+root = "."
+purpose = "production"
+target = "x86_64-pc-windows-msvc-ucrt"
+root-coordinate = "scoop:scoop.llm.client:0.1.0"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.asyncio/0.1.1.tar.zst"
+sha256 = "f9862c02f226a21f333b3dbba25899ba98cf24ea9551a65003402272d355adde"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.charset:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.text.backend:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.charset/0.1.1.tar.zst"
+sha256 = "4bd0a8fd60049b02f616564d30a8b32b278e1c445adc99648ea1fd12bcd03794"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.compression:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.compression/0.1.0.tar.zst"
+sha256 = "a47a6e9a4aa87b729b1869f4be0fdd62f8d92d578e93fb4ad4d1fd3415a09f26"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.compression/0.1.0/x86_64-pc-windows-msvc-ucrt.tar.zst"
+sha256 = "2878153a31e7094b8fbded24273ed9e88b00b3a9b93c78b16a37328df0d16ee3"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.concurrent:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.concurrent/0.1.1.tar.zst"
+sha256 = "e9c392f77dee0859b7ff5af0d7b73418c5721addc1d759835841bb00a62ceff2"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.core:0.1.0"
+kind = "library"
+dependencies = []
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.core"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.crypto:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.crypto/0.1.1.tar.zst"
+sha256 = "133f2eeef67be4357efc4ab390fe072906202af78640fad792d3cc805dccb78d"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.crypto/0.1.1/x86_64-pc-windows-msvc-ucrt.tar.zst"
+sha256 = "1c58a6c375c859a58a8b383ddd05e9833bafaaf7b4af4b5dc7bef73d80d3020b"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http.asyncio/0.1.1.tar.zst"
+sha256 = "5165d212b18ba7a73101795798856c644bdcec6ad9c633d82e89a931bbb6a491"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http.client:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.charset:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.http.asyncio:0.1.1",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.tls.asyncio:0.1.1",
+    "scoop:scoop.tls:0.1.1",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http.client/0.1.1.tar.zst"
+sha256 = "8cc4e1cf3b8d45b6c367b0b26199a1839e3da497709ee60bcd608ea7d5d06ec8"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.charset:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.idna:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http/0.1.1.tar.zst"
+sha256 = "c2900b59a6fde9aef0c3aabdfcbfc357441d7a27c5424e48f07f8e1fb1355cea"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.idna:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.text.backend:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.idna/0.1.1.tar.zst"
+sha256 = "3a957aeb3501e148b0a0f8fbd5177970145b6870283ead108b70edef16a2f41f"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.json:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.json/0.1.0.tar.zst"
+sha256 = "1f257e191d18dff46d8ed6d057aa5f1171d78166a32fc2acf30bd5be6bc8e01e"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.llm.client:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.http.asyncio:0.1.1",
+    "scoop:scoop.http.client:0.1.1",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "path"
+path = "."
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.platform:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.platform"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.std:0.1.0"
+kind = "library"
+dependencies = ["scoop:scoop.core:0.1.0"]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.std"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.text.backend:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.text.backend/0.1.1.tar.zst"
+sha256 = "6bb4e200aec9f5bc663a9cf8d80ab2dff733a30599a22d0ef3e50ae02ffd58ee"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.tls.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.tls:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.tls.asyncio/0.1.1.tar.zst"
+sha256 = "cda4859a5ca23754f0f4546f9e3255ffdd1efff7fd556c6ea5dafbdf69662b6b"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.tls:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.tls/0.1.1.tar.zst"
+sha256 = "dfb702439f5258fcdfe71c229d782470d9eb9c42a5d62483301310e760478e12"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.tls/0.1.1/x86_64-pc-windows-msvc-ucrt.tar.zst"
+sha256 = "50c7cb36adb0fbc076ebc1022e66742df73a8e8ed0d0351c74a562de42329525"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.url:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.idna:0.1.1",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.url/0.1.1.tar.zst"
+sha256 = "140c8c7e1ec41640d4124232bc345aad807b1a6f2bd0e18aaf855197d3b336c4"
+
+[[resolutions]]
+root = "."
+purpose = "production"
+target = "x86_64-unknown-linux-gnu"
+root-coordinate = "scoop:scoop.llm.client:0.1.0"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.asyncio/0.1.1.tar.zst"
+sha256 = "f9862c02f226a21f333b3dbba25899ba98cf24ea9551a65003402272d355adde"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.charset:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.text.backend:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.charset/0.1.1.tar.zst"
+sha256 = "4bd0a8fd60049b02f616564d30a8b32b278e1c445adc99648ea1fd12bcd03794"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.compression:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.compression/0.1.0.tar.zst"
+sha256 = "a47a6e9a4aa87b729b1869f4be0fdd62f8d92d578e93fb4ad4d1fd3415a09f26"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.compression/0.1.0/x86_64-unknown-linux-gnu.tar.zst"
+sha256 = "de3f62f373b74c63e0e08c4aedb23d95dd0f320bdac72fa4313f7ddc82546ff9"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.concurrent:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.concurrent/0.1.1.tar.zst"
+sha256 = "e9c392f77dee0859b7ff5af0d7b73418c5721addc1d759835841bb00a62ceff2"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.core:0.1.0"
+kind = "library"
+dependencies = []
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.core"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.crypto:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.crypto/0.1.1.tar.zst"
+sha256 = "133f2eeef67be4357efc4ab390fe072906202af78640fad792d3cc805dccb78d"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.crypto/0.1.1/x86_64-unknown-linux-gnu.tar.zst"
+sha256 = "341fff915b6db1c2feeaaadbb842d25426a9618f80bdd8ca7c709c1b69998627"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http.asyncio/0.1.1.tar.zst"
+sha256 = "5165d212b18ba7a73101795798856c644bdcec6ad9c633d82e89a931bbb6a491"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http.client:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.charset:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.http.asyncio:0.1.1",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.tls.asyncio:0.1.1",
+    "scoop:scoop.tls:0.1.1",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http.client/0.1.1.tar.zst"
+sha256 = "8cc4e1cf3b8d45b6c367b0b26199a1839e3da497709ee60bcd608ea7d5d06ec8"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.charset:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.idna:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http/0.1.1.tar.zst"
+sha256 = "c2900b59a6fde9aef0c3aabdfcbfc357441d7a27c5424e48f07f8e1fb1355cea"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.idna:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.text.backend:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.idna/0.1.1.tar.zst"
+sha256 = "3a957aeb3501e148b0a0f8fbd5177970145b6870283ead108b70edef16a2f41f"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.json:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.json/0.1.0.tar.zst"
+sha256 = "1f257e191d18dff46d8ed6d057aa5f1171d78166a32fc2acf30bd5be6bc8e01e"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.llm.client:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.http.asyncio:0.1.1",
+    "scoop:scoop.http.client:0.1.1",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "path"
+path = "."
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.platform:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.platform"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.std:0.1.0"
+kind = "library"
+dependencies = ["scoop:scoop.core:0.1.0"]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.std"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.text.backend:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.text.backend/0.1.1.tar.zst"
+sha256 = "6bb4e200aec9f5bc663a9cf8d80ab2dff733a30599a22d0ef3e50ae02ffd58ee"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.tls.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.tls:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.tls.asyncio/0.1.1.tar.zst"
+sha256 = "cda4859a5ca23754f0f4546f9e3255ffdd1efff7fd556c6ea5dafbdf69662b6b"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.tls:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.tls/0.1.1.tar.zst"
+sha256 = "dfb702439f5258fcdfe71c229d782470d9eb9c42a5d62483301310e760478e12"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.tls/0.1.1/x86_64-unknown-linux-gnu.tar.zst"
+sha256 = "fcec76175bb2bb1a6c207a73c38a7da87dbc5e70508253905533915f9644c18b"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.url:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.idna:0.1.1",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.url/0.1.1.tar.zst"
+sha256 = "140c8c7e1ec41640d4124232bc345aad807b1a6f2bd0e18aaf855197d3b336c4"
+
+[[resolutions]]
+root = "."
+purpose = "test"
+target = "aarch64-apple-darwin"
+root-coordinate = "scoop:scoop.llm.client:0.1.0"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.asyncio/0.1.1.tar.zst"
+sha256 = "f9862c02f226a21f333b3dbba25899ba98cf24ea9551a65003402272d355adde"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.charset:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.text.backend:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.charset/0.1.1.tar.zst"
+sha256 = "4bd0a8fd60049b02f616564d30a8b32b278e1c445adc99648ea1fd12bcd03794"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.compression:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.compression/0.1.0.tar.zst"
+sha256 = "a47a6e9a4aa87b729b1869f4be0fdd62f8d92d578e93fb4ad4d1fd3415a09f26"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.compression/0.1.0/aarch64-apple-darwin.tar.zst"
+sha256 = "9d226a5170c917874283071b64bad130743fe487a95e697c656a176b8fbce541"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.concurrent:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.concurrent/0.1.1.tar.zst"
+sha256 = "e9c392f77dee0859b7ff5af0d7b73418c5721addc1d759835841bb00a62ceff2"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.core:0.1.0"
+kind = "library"
+dependencies = []
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.core"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.crypto:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.crypto/0.1.1.tar.zst"
+sha256 = "133f2eeef67be4357efc4ab390fe072906202af78640fad792d3cc805dccb78d"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.crypto/0.1.1/aarch64-apple-darwin.tar.zst"
+sha256 = "65eade388f3042ab7ff0468a63fd375e69352f88bdfcaf1fc49687b577a56d00"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http.asyncio/0.1.1.tar.zst"
+sha256 = "5165d212b18ba7a73101795798856c644bdcec6ad9c633d82e89a931bbb6a491"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http.client:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.charset:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.http.asyncio:0.1.1",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.tls.asyncio:0.1.1",
+    "scoop:scoop.tls:0.1.1",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http.client/0.1.1.tar.zst"
+sha256 = "8cc4e1cf3b8d45b6c367b0b26199a1839e3da497709ee60bcd608ea7d5d06ec8"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.charset:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.idna:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http/0.1.1.tar.zst"
+sha256 = "c2900b59a6fde9aef0c3aabdfcbfc357441d7a27c5424e48f07f8e1fb1355cea"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.idna:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.text.backend:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.idna/0.1.1.tar.zst"
+sha256 = "3a957aeb3501e148b0a0f8fbd5177970145b6870283ead108b70edef16a2f41f"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.json:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.json/0.1.0.tar.zst"
+sha256 = "1f257e191d18dff46d8ed6d057aa5f1171d78166a32fc2acf30bd5be6bc8e01e"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.llm.client:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.http.asyncio:0.1.1",
+    "scoop:scoop.http.client:0.1.1",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = ["scoop:scoop.test:0.1.0"]
+
+[resolutions.nodes.source]
+kind = "path"
+path = "."
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.platform:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.platform"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.std:0.1.0"
+kind = "library"
+dependencies = ["scoop:scoop.core:0.1.0"]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.std"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.test:0.1.0"
+kind = "library"
+dependencies = ["scoop:scoop.core:0.1.0"]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.test"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.text.backend:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.text.backend/0.1.1.tar.zst"
+sha256 = "6bb4e200aec9f5bc663a9cf8d80ab2dff733a30599a22d0ef3e50ae02ffd58ee"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.tls.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.tls:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.tls.asyncio/0.1.1.tar.zst"
+sha256 = "cda4859a5ca23754f0f4546f9e3255ffdd1efff7fd556c6ea5dafbdf69662b6b"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.tls:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.tls/0.1.1.tar.zst"
+sha256 = "dfb702439f5258fcdfe71c229d782470d9eb9c42a5d62483301310e760478e12"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.tls/0.1.1/aarch64-apple-darwin.tar.zst"
+sha256 = "1477ad27197f2f5ac5cf5aae8e368b2aa8dff97beb272e4666840e563c97793b"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.url:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.idna:0.1.1",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.url/0.1.1.tar.zst"
+sha256 = "140c8c7e1ec41640d4124232bc345aad807b1a6f2bd0e18aaf855197d3b336c4"
+
+[[resolutions]]
+root = "."
+purpose = "test"
+target = "x86_64-pc-windows-msvc-ucrt"
+root-coordinate = "scoop:scoop.llm.client:0.1.0"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.asyncio/0.1.1.tar.zst"
+sha256 = "f9862c02f226a21f333b3dbba25899ba98cf24ea9551a65003402272d355adde"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.charset:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.text.backend:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.charset/0.1.1.tar.zst"
+sha256 = "4bd0a8fd60049b02f616564d30a8b32b278e1c445adc99648ea1fd12bcd03794"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.compression:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.compression/0.1.0.tar.zst"
+sha256 = "a47a6e9a4aa87b729b1869f4be0fdd62f8d92d578e93fb4ad4d1fd3415a09f26"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.compression/0.1.0/x86_64-pc-windows-msvc-ucrt.tar.zst"
+sha256 = "2878153a31e7094b8fbded24273ed9e88b00b3a9b93c78b16a37328df0d16ee3"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.concurrent:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.concurrent/0.1.1.tar.zst"
+sha256 = "e9c392f77dee0859b7ff5af0d7b73418c5721addc1d759835841bb00a62ceff2"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.core:0.1.0"
+kind = "library"
+dependencies = []
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.core"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.crypto:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.crypto/0.1.1.tar.zst"
+sha256 = "133f2eeef67be4357efc4ab390fe072906202af78640fad792d3cc805dccb78d"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.crypto/0.1.1/x86_64-pc-windows-msvc-ucrt.tar.zst"
+sha256 = "1c58a6c375c859a58a8b383ddd05e9833bafaaf7b4af4b5dc7bef73d80d3020b"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http.asyncio/0.1.1.tar.zst"
+sha256 = "5165d212b18ba7a73101795798856c644bdcec6ad9c633d82e89a931bbb6a491"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http.client:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.charset:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.http.asyncio:0.1.1",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.tls.asyncio:0.1.1",
+    "scoop:scoop.tls:0.1.1",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http.client/0.1.1.tar.zst"
+sha256 = "8cc4e1cf3b8d45b6c367b0b26199a1839e3da497709ee60bcd608ea7d5d06ec8"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.charset:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.idna:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http/0.1.1.tar.zst"
+sha256 = "c2900b59a6fde9aef0c3aabdfcbfc357441d7a27c5424e48f07f8e1fb1355cea"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.idna:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.text.backend:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.idna/0.1.1.tar.zst"
+sha256 = "3a957aeb3501e148b0a0f8fbd5177970145b6870283ead108b70edef16a2f41f"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.json:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.json/0.1.0.tar.zst"
+sha256 = "1f257e191d18dff46d8ed6d057aa5f1171d78166a32fc2acf30bd5be6bc8e01e"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.llm.client:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.http.asyncio:0.1.1",
+    "scoop:scoop.http.client:0.1.1",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = ["scoop:scoop.test:0.1.0"]
+
+[resolutions.nodes.source]
+kind = "path"
+path = "."
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.platform:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.platform"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.std:0.1.0"
+kind = "library"
+dependencies = ["scoop:scoop.core:0.1.0"]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.std"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.test:0.1.0"
+kind = "library"
+dependencies = ["scoop:scoop.core:0.1.0"]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.test"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.text.backend:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.text.backend/0.1.1.tar.zst"
+sha256 = "6bb4e200aec9f5bc663a9cf8d80ab2dff733a30599a22d0ef3e50ae02ffd58ee"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.tls.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.tls:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.tls.asyncio/0.1.1.tar.zst"
+sha256 = "cda4859a5ca23754f0f4546f9e3255ffdd1efff7fd556c6ea5dafbdf69662b6b"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.tls:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.tls/0.1.1.tar.zst"
+sha256 = "dfb702439f5258fcdfe71c229d782470d9eb9c42a5d62483301310e760478e12"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.tls/0.1.1/x86_64-pc-windows-msvc-ucrt.tar.zst"
+sha256 = "50c7cb36adb0fbc076ebc1022e66742df73a8e8ed0d0351c74a562de42329525"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.url:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.idna:0.1.1",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.url/0.1.1.tar.zst"
+sha256 = "140c8c7e1ec41640d4124232bc345aad807b1a6f2bd0e18aaf855197d3b336c4"
+
+[[resolutions]]
+root = "."
+purpose = "test"
+target = "x86_64-unknown-linux-gnu"
+root-coordinate = "scoop:scoop.llm.client:0.1.0"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.asyncio/0.1.1.tar.zst"
+sha256 = "f9862c02f226a21f333b3dbba25899ba98cf24ea9551a65003402272d355adde"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.charset:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.text.backend:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.charset/0.1.1.tar.zst"
+sha256 = "4bd0a8fd60049b02f616564d30a8b32b278e1c445adc99648ea1fd12bcd03794"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.compression:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.compression/0.1.0.tar.zst"
+sha256 = "a47a6e9a4aa87b729b1869f4be0fdd62f8d92d578e93fb4ad4d1fd3415a09f26"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.compression/0.1.0/x86_64-unknown-linux-gnu.tar.zst"
+sha256 = "de3f62f373b74c63e0e08c4aedb23d95dd0f320bdac72fa4313f7ddc82546ff9"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.concurrent:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.concurrent/0.1.1.tar.zst"
+sha256 = "e9c392f77dee0859b7ff5af0d7b73418c5721addc1d759835841bb00a62ceff2"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.core:0.1.0"
+kind = "library"
+dependencies = []
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.core"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.crypto:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.crypto/0.1.1.tar.zst"
+sha256 = "133f2eeef67be4357efc4ab390fe072906202af78640fad792d3cc805dccb78d"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.crypto/0.1.1/x86_64-unknown-linux-gnu.tar.zst"
+sha256 = "341fff915b6db1c2feeaaadbb842d25426a9618f80bdd8ca7c709c1b69998627"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http.asyncio/0.1.1.tar.zst"
+sha256 = "5165d212b18ba7a73101795798856c644bdcec6ad9c633d82e89a931bbb6a491"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http.client:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.charset:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.http.asyncio:0.1.1",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.tls.asyncio:0.1.1",
+    "scoop:scoop.tls:0.1.1",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http.client/0.1.1.tar.zst"
+sha256 = "8cc4e1cf3b8d45b6c367b0b26199a1839e3da497709ee60bcd608ea7d5d06ec8"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.charset:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.idna:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http/0.1.1.tar.zst"
+sha256 = "c2900b59a6fde9aef0c3aabdfcbfc357441d7a27c5424e48f07f8e1fb1355cea"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.idna:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.text.backend:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.idna/0.1.1.tar.zst"
+sha256 = "3a957aeb3501e148b0a0f8fbd5177970145b6870283ead108b70edef16a2f41f"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.json:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.json/0.1.0.tar.zst"
+sha256 = "1f257e191d18dff46d8ed6d057aa5f1171d78166a32fc2acf30bd5be6bc8e01e"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.llm.client:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.http.asyncio:0.1.1",
+    "scoop:scoop.http.client:0.1.1",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = ["scoop:scoop.test:0.1.0"]
+
+[resolutions.nodes.source]
+kind = "path"
+path = "."
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.platform:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.platform"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.std:0.1.0"
+kind = "library"
+dependencies = ["scoop:scoop.core:0.1.0"]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.std"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.test:0.1.0"
+kind = "library"
+dependencies = ["scoop:scoop.core:0.1.0"]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.test"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.text.backend:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.text.backend/0.1.1.tar.zst"
+sha256 = "6bb4e200aec9f5bc663a9cf8d80ab2dff733a30599a22d0ef3e50ae02ffd58ee"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.tls.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.tls:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.tls.asyncio/0.1.1.tar.zst"
+sha256 = "cda4859a5ca23754f0f4546f9e3255ffdd1efff7fd556c6ea5dafbdf69662b6b"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.tls:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.tls/0.1.1.tar.zst"
+sha256 = "dfb702439f5258fcdfe71c229d782470d9eb9c42a5d62483301310e760478e12"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.tls/0.1.1/x86_64-unknown-linux-gnu.tar.zst"
+sha256 = "fcec76175bb2bb1a6c207a73c38a7da87dbc5e70508253905533915f9644c18b"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.url:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.idna:0.1.1",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.url/0.1.1.tar.zst"
+sha256 = "140c8c7e1ec41640d4124232bc345aad807b1a6f2bd0e18aaf855197d3b336c4"
+
+[[resolutions]]
+root = "examples/protocol"
+purpose = "production"
+target = "aarch64-apple-darwin"
+root-coordinate = "scoop.examples:llm.protocol:0.1.0"
+
+[[resolutions.nodes]]
+coordinate = "scoop.examples:llm.protocol:0.1.0"
+kind = "executable"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.llm.client:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "path"
+path = "examples/protocol"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.asyncio/0.1.1.tar.zst"
+sha256 = "f9862c02f226a21f333b3dbba25899ba98cf24ea9551a65003402272d355adde"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.charset:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.text.backend:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.charset/0.1.1.tar.zst"
+sha256 = "4bd0a8fd60049b02f616564d30a8b32b278e1c445adc99648ea1fd12bcd03794"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.compression:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.compression/0.1.0.tar.zst"
+sha256 = "a47a6e9a4aa87b729b1869f4be0fdd62f8d92d578e93fb4ad4d1fd3415a09f26"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.compression/0.1.0/aarch64-apple-darwin.tar.zst"
+sha256 = "9d226a5170c917874283071b64bad130743fe487a95e697c656a176b8fbce541"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.concurrent:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.concurrent/0.1.1.tar.zst"
+sha256 = "e9c392f77dee0859b7ff5af0d7b73418c5721addc1d759835841bb00a62ceff2"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.core:0.1.0"
+kind = "library"
+dependencies = []
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.core"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.crypto:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.crypto/0.1.1.tar.zst"
+sha256 = "133f2eeef67be4357efc4ab390fe072906202af78640fad792d3cc805dccb78d"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.crypto/0.1.1/aarch64-apple-darwin.tar.zst"
+sha256 = "65eade388f3042ab7ff0468a63fd375e69352f88bdfcaf1fc49687b577a56d00"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http.asyncio/0.1.1.tar.zst"
+sha256 = "5165d212b18ba7a73101795798856c644bdcec6ad9c633d82e89a931bbb6a491"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http.client:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.charset:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.http.asyncio:0.1.1",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.tls.asyncio:0.1.1",
+    "scoop:scoop.tls:0.1.1",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http.client/0.1.1.tar.zst"
+sha256 = "8cc4e1cf3b8d45b6c367b0b26199a1839e3da497709ee60bcd608ea7d5d06ec8"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.charset:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.idna:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http/0.1.1.tar.zst"
+sha256 = "c2900b59a6fde9aef0c3aabdfcbfc357441d7a27c5424e48f07f8e1fb1355cea"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.idna:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.text.backend:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.idna/0.1.1.tar.zst"
+sha256 = "3a957aeb3501e148b0a0f8fbd5177970145b6870283ead108b70edef16a2f41f"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.json:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.json/0.1.0.tar.zst"
+sha256 = "1f257e191d18dff46d8ed6d057aa5f1171d78166a32fc2acf30bd5be6bc8e01e"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.llm.client:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.http.asyncio:0.1.1",
+    "scoop:scoop.http.client:0.1.1",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "path"
+path = "."
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.platform:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.platform"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.std:0.1.0"
+kind = "library"
+dependencies = ["scoop:scoop.core:0.1.0"]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.std"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.text.backend:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.text.backend/0.1.1.tar.zst"
+sha256 = "6bb4e200aec9f5bc663a9cf8d80ab2dff733a30599a22d0ef3e50ae02ffd58ee"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.tls.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.tls:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.tls.asyncio/0.1.1.tar.zst"
+sha256 = "cda4859a5ca23754f0f4546f9e3255ffdd1efff7fd556c6ea5dafbdf69662b6b"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.tls:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.tls/0.1.1.tar.zst"
+sha256 = "dfb702439f5258fcdfe71c229d782470d9eb9c42a5d62483301310e760478e12"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.tls/0.1.1/aarch64-apple-darwin.tar.zst"
+sha256 = "1477ad27197f2f5ac5cf5aae8e368b2aa8dff97beb272e4666840e563c97793b"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.url:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.idna:0.1.1",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.url/0.1.1.tar.zst"
+sha256 = "140c8c7e1ec41640d4124232bc345aad807b1a6f2bd0e18aaf855197d3b336c4"
+
+[[resolutions]]
+root = "examples/protocol"
+purpose = "production"
+target = "x86_64-pc-windows-msvc-ucrt"
+root-coordinate = "scoop.examples:llm.protocol:0.1.0"
+
+[[resolutions.nodes]]
+coordinate = "scoop.examples:llm.protocol:0.1.0"
+kind = "executable"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.llm.client:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "path"
+path = "examples/protocol"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.asyncio/0.1.1.tar.zst"
+sha256 = "f9862c02f226a21f333b3dbba25899ba98cf24ea9551a65003402272d355adde"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.charset:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.text.backend:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.charset/0.1.1.tar.zst"
+sha256 = "4bd0a8fd60049b02f616564d30a8b32b278e1c445adc99648ea1fd12bcd03794"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.compression:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.compression/0.1.0.tar.zst"
+sha256 = "a47a6e9a4aa87b729b1869f4be0fdd62f8d92d578e93fb4ad4d1fd3415a09f26"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.compression/0.1.0/x86_64-pc-windows-msvc-ucrt.tar.zst"
+sha256 = "2878153a31e7094b8fbded24273ed9e88b00b3a9b93c78b16a37328df0d16ee3"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.concurrent:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.concurrent/0.1.1.tar.zst"
+sha256 = "e9c392f77dee0859b7ff5af0d7b73418c5721addc1d759835841bb00a62ceff2"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.core:0.1.0"
+kind = "library"
+dependencies = []
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.core"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.crypto:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.crypto/0.1.1.tar.zst"
+sha256 = "133f2eeef67be4357efc4ab390fe072906202af78640fad792d3cc805dccb78d"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.crypto/0.1.1/x86_64-pc-windows-msvc-ucrt.tar.zst"
+sha256 = "1c58a6c375c859a58a8b383ddd05e9833bafaaf7b4af4b5dc7bef73d80d3020b"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http.asyncio/0.1.1.tar.zst"
+sha256 = "5165d212b18ba7a73101795798856c644bdcec6ad9c633d82e89a931bbb6a491"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http.client:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.charset:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.http.asyncio:0.1.1",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.tls.asyncio:0.1.1",
+    "scoop:scoop.tls:0.1.1",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http.client/0.1.1.tar.zst"
+sha256 = "8cc4e1cf3b8d45b6c367b0b26199a1839e3da497709ee60bcd608ea7d5d06ec8"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.charset:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.idna:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http/0.1.1.tar.zst"
+sha256 = "c2900b59a6fde9aef0c3aabdfcbfc357441d7a27c5424e48f07f8e1fb1355cea"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.idna:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.text.backend:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.idna/0.1.1.tar.zst"
+sha256 = "3a957aeb3501e148b0a0f8fbd5177970145b6870283ead108b70edef16a2f41f"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.json:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.json/0.1.0.tar.zst"
+sha256 = "1f257e191d18dff46d8ed6d057aa5f1171d78166a32fc2acf30bd5be6bc8e01e"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.llm.client:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.http.asyncio:0.1.1",
+    "scoop:scoop.http.client:0.1.1",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "path"
+path = "."
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.platform:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.platform"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.std:0.1.0"
+kind = "library"
+dependencies = ["scoop:scoop.core:0.1.0"]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.std"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.text.backend:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.text.backend/0.1.1.tar.zst"
+sha256 = "6bb4e200aec9f5bc663a9cf8d80ab2dff733a30599a22d0ef3e50ae02ffd58ee"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.tls.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.tls:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.tls.asyncio/0.1.1.tar.zst"
+sha256 = "cda4859a5ca23754f0f4546f9e3255ffdd1efff7fd556c6ea5dafbdf69662b6b"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.tls:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.tls/0.1.1.tar.zst"
+sha256 = "dfb702439f5258fcdfe71c229d782470d9eb9c42a5d62483301310e760478e12"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.tls/0.1.1/x86_64-pc-windows-msvc-ucrt.tar.zst"
+sha256 = "50c7cb36adb0fbc076ebc1022e66742df73a8e8ed0d0351c74a562de42329525"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.url:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.idna:0.1.1",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.url/0.1.1.tar.zst"
+sha256 = "140c8c7e1ec41640d4124232bc345aad807b1a6f2bd0e18aaf855197d3b336c4"
+
+[[resolutions]]
+root = "examples/protocol"
+purpose = "production"
+target = "x86_64-unknown-linux-gnu"
+root-coordinate = "scoop.examples:llm.protocol:0.1.0"
+
+[[resolutions.nodes]]
+coordinate = "scoop.examples:llm.protocol:0.1.0"
+kind = "executable"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.llm.client:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "path"
+path = "examples/protocol"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.asyncio/0.1.1.tar.zst"
+sha256 = "f9862c02f226a21f333b3dbba25899ba98cf24ea9551a65003402272d355adde"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.charset:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.text.backend:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.charset/0.1.1.tar.zst"
+sha256 = "4bd0a8fd60049b02f616564d30a8b32b278e1c445adc99648ea1fd12bcd03794"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.compression:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.compression/0.1.0.tar.zst"
+sha256 = "a47a6e9a4aa87b729b1869f4be0fdd62f8d92d578e93fb4ad4d1fd3415a09f26"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.compression/0.1.0/x86_64-unknown-linux-gnu.tar.zst"
+sha256 = "de3f62f373b74c63e0e08c4aedb23d95dd0f320bdac72fa4313f7ddc82546ff9"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.concurrent:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.concurrent/0.1.1.tar.zst"
+sha256 = "e9c392f77dee0859b7ff5af0d7b73418c5721addc1d759835841bb00a62ceff2"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.core:0.1.0"
+kind = "library"
+dependencies = []
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.core"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.crypto:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.crypto/0.1.1.tar.zst"
+sha256 = "133f2eeef67be4357efc4ab390fe072906202af78640fad792d3cc805dccb78d"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.crypto/0.1.1/x86_64-unknown-linux-gnu.tar.zst"
+sha256 = "341fff915b6db1c2feeaaadbb842d25426a9618f80bdd8ca7c709c1b69998627"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http.asyncio/0.1.1.tar.zst"
+sha256 = "5165d212b18ba7a73101795798856c644bdcec6ad9c633d82e89a931bbb6a491"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http.client:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.charset:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.http.asyncio:0.1.1",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.tls.asyncio:0.1.1",
+    "scoop:scoop.tls:0.1.1",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http.client/0.1.1.tar.zst"
+sha256 = "8cc4e1cf3b8d45b6c367b0b26199a1839e3da497709ee60bcd608ea7d5d06ec8"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.http:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.charset:0.1.1",
+    "scoop:scoop.compression:0.1.0",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.idna:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.http/0.1.1.tar.zst"
+sha256 = "c2900b59a6fde9aef0c3aabdfcbfc357441d7a27c5424e48f07f8e1fb1355cea"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.idna:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.text.backend:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.idna/0.1.1.tar.zst"
+sha256 = "3a957aeb3501e148b0a0f8fbd5177970145b6870283ead108b70edef16a2f41f"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.json:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.json/0.1.0.tar.zst"
+sha256 = "1f257e191d18dff46d8ed6d057aa5f1171d78166a32fc2acf30bd5be6bc8e01e"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.llm.client:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.concurrent:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.http.asyncio:0.1.1",
+    "scoop:scoop.http.client:0.1.1",
+    "scoop:scoop.http:0.1.1",
+    "scoop:scoop.json:0.1.0",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.url:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "path"
+path = "."
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.platform:0.1.0"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.platform"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.std:0.1.0"
+kind = "library"
+dependencies = ["scoop:scoop.core:0.1.0"]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "sysroot"
+name = "scoop.std"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.text.backend:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.text.backend/0.1.1.tar.zst"
+sha256 = "6bb4e200aec9f5bc663a9cf8d80ab2dff733a30599a22d0ef3e50ae02ffd58ee"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.tls.asyncio:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.asyncio:0.1.1",
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+    "scoop:scoop.tls:0.1.1",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.tls.asyncio/0.1.1.tar.zst"
+sha256 = "cda4859a5ca23754f0f4546f9e3255ffdd1efff7fd556c6ea5dafbdf69662b6b"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.tls:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.crypto:0.1.1",
+    "scoop:scoop.platform:0.1.0",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.tls/0.1.1.tar.zst"
+sha256 = "dfb702439f5258fcdfe71c229d782470d9eb9c42a5d62483301310e760478e12"
+
+[resolutions.nodes.source.native]
+archive = "archives/scoop/scoop.tls/0.1.1/x86_64-unknown-linux-gnu.tar.zst"
+sha256 = "fcec76175bb2bb1a6c207a73c38a7da87dbc5e70508253905533915f9644c18b"
+
+[[resolutions.nodes]]
+coordinate = "scoop:scoop.url:0.1.1"
+kind = "library"
+dependencies = [
+    "scoop:scoop.core:0.1.0",
+    "scoop:scoop.idna:0.1.1",
+    "scoop:scoop.std:0.1.0",
+]
+test-dependencies = []
+
+[resolutions.nodes.source]
+kind = "registry"
+registry = "https://registry.scoop-lang.org/"
+archive = "archives/scoop/scoop.url/0.1.1.tar.zst"
+sha256 = "140c8c7e1ec41640d4124232bc345aad807b1a6f2bd0e18aaf855197d3b336c4"

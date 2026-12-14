@@ -10,7 +10,7 @@ private class OllamaCompositionTest {
     @Test
     fun `Ollama dialect receives original root accounting fields and rejects a foreign protocol`() {
         assertFailsWith<IllegalArgumentException> {
-            val protocol = OllamaChatProtocol(OllamaTestDialect(ApiProtocolId("chat-completions")));
+            val _ = OllamaChatProtocol(OllamaTestDialect(ApiProtocolId("chat-completions")));
             Unit
         }
         val protocol = OllamaChatProtocol(OllamaTestDialect(ApiProtocolId("ollama-chat")))

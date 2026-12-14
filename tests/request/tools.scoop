@@ -69,7 +69,7 @@ private class RequestToolsTest {
         assertEquals(
             "/tools/1/key",
             assertFailsWith<LlmRequestException> {
-                val value = LlmRequest([], tools = [tool, tool]);
+                val _ = LlmRequest([], tools = [tool, tool]);
                 Unit
             }
                 .path
@@ -77,7 +77,7 @@ private class RequestToolsTest {
         assertEquals(
             "/options/toolChoice",
             assertFailsWith<LlmRequestException> {
-                val value = LlmRequest(
+                val _ = LlmRequest(
                     [],
                     tools = [tool],
                     options = LlmGenerationOptions(toolChoice = Specific(ToolKey("missing")))
@@ -89,7 +89,7 @@ private class RequestToolsTest {
         assertEquals(
             "/tools/0/key",
             assertFailsWith<LlmRequestException> {
-                val value = LlmRequest([], tools = [Server(ToolKey(""), WebSearch())]);
+                val _ = LlmRequest([], tools = [Server(ToolKey(""), WebSearch())]);
                 Unit
             }
                 .path
@@ -97,7 +97,7 @@ private class RequestToolsTest {
         assertEquals(
             "/tools/0/name",
             assertFailsWith<LlmRequestException> {
-                val value = LlmRequest([], tools = [ClientCustom(ToolKey("x"), "")]);
+                val _ = LlmRequest([], tools = [ClientCustom(ToolKey("x"), "")]);
                 Unit
             }
                 .path
@@ -105,7 +105,7 @@ private class RequestToolsTest {
         assertEquals(
             "/tools/0/parameters",
             assertFailsWith<LlmRequestException> {
-                val value = LlmRequest(
+                val _ = LlmRequest(
                     [],
                     tools = [ClientFunction(ToolKey("x"), "f", Json.parse("[]"))]
                 );
@@ -134,7 +134,7 @@ private class RequestToolsTest {
             "/tools/0/extensions/1",
             assertFailsWith<LlmRequestException> {
                 val extension = exampleExtension()
-                val value = LlmRequest(
+                val _ = LlmRequest(
                     [],
                     tools = [
                         Server(
@@ -149,7 +149,7 @@ private class RequestToolsTest {
                 .path
         )
         assertFailsWith<IllegalArgumentException> {
-            val value = NativeToolDefinition(exampleDialect(), "search_v2", Json.parse("null"));
+            val _ = NativeToolDefinition(exampleDialect(), "search_v2", Json.parse("null"));
             Unit
         }
     }

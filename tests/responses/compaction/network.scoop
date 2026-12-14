@@ -142,15 +142,17 @@ private class ResponsesCompactionNetworkTest {
                                     )
                                 )
                         )
-                    val model = endpoint.model("literal/model:v1", Some(capabilities))
+                    val model = endpoint.model("literal/model:v1", capabilities)
                     withLlmClient(Some(http)) suspend { client ->
                         val compacted = client
                             .compactResponse(
                                 model, compactionRequest(),
-                                LlmCallOptions(
-                                    retries = LlmRetryOptions(initialDelay = Duration.ZERO),
-                                    onFinished = Some(suspend { value -> finished.record(value) })
-                                )
+                                llmCallOptions {
+                                    this.retries { this.initialDelay = Duration.ZERO }
+                                    this.onFinished = Some(
+                                        suspend { value -> finished.record(value) }
+                                    )
+                                }
                             )
                         val restored = Json
                             .decodeFromString<ResponsesCompactionResult>(

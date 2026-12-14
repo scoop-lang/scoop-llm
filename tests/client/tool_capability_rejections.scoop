@@ -25,13 +25,15 @@ internal suspend fun assertToolCapabilityFailure(
     path: String
 ) {
     val auth = RecordingAuth()
-    val model = LlmEndpoint(Providers.openAiChat(), auth).model("m", Some(capabilities))
+    val model = LlmEndpoint(Providers.openAiChat(), auth).model("m", capabilities)
     val finished = FinishedCalls()
     val error = expectLlmFailure<LlmRequestException> suspend {
         client
             .generate(
                 model, LlmRequest(sampleRequest.input, tools = tools),
-                LlmCallOptions(onFinished = Some(suspend { value -> finished.record(value) }))
+                llmCallOptions {
+                    this.onFinished = Some(suspend { value -> finished.record(value) })
+                }
             );
         Unit
     }

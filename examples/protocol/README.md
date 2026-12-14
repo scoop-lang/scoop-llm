@@ -5,7 +5,7 @@
 在仓库根目录运行：
 
 ```sh
-scoop run examples/protocol --release
+scoop run --example protocol --release
 ```
 
 输出第一行是包含 `model` 和 `messages` 的请求 JSON，随后是：

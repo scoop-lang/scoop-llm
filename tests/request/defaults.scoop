@@ -87,19 +87,19 @@ private class RequestDefaultsTest {
     @Test
     fun `settings reject invalid numbers without inventing per-model sampling ranges`() {
         assertFailsWith<IllegalArgumentException> {
-            val value = LlmGenerationOptions(temperature = Some(Double.POSITIVE_INFINITY));
+            val _ = LlmGenerationOptions(temperature = Some(Double.POSITIVE_INFINITY));
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val value = LlmGenerationOptions(topP = Some(Double.NaN));
+            val _ = LlmGenerationOptions(topP = Some(Double.NaN));
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val value = LlmGenerationOptions(candidates = Some(0UL));
+            val _ = LlmGenerationOptions(candidates = Some(0UL));
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val value = LlmGenerationOptions(output = JsonSchema(Json.parse("[]")));
+            val _ = LlmGenerationOptions(output = JsonSchema(Json.parse("[]")));
             Unit
         }
         val explicit = LlmGenerationOptions(

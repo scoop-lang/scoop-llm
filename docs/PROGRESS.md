@@ -1,4 +1,25 @@
-# 拆仓与验证记录
+# 更新与验证记录
+
+## 2026-12-14：工具链、API 与发布流程
+
+使用 `scoop 0.1.0-alpha.3`（`8efe3a6de68016df351e22d29d31375db304005c`），本机目标 `aarch64-apple-darwin`，普通验证全部为 release，不启用 GC stress。相关 API 的问题与替换入口见[审查记录](REVIEW.md)。
+
+本轮更新七项直接 registry 依赖的最低版本为 `0.1.1`，保留配套 core／std／platform／test 与 JSON 的 `0.1.0`；提交三平台的生产、测试和 protocol 示例共 9 个锁记录。调用配置迁移为接收者工厂，模型能力直接传值，多候选便利视图要求显式选择，并同步规范、实际调用者和文档。新版编译器指出的未使用变量已清理。
+
+| 验证范围 | 结果 |
+| --- | --- |
+| 格式与生产／测试语义检查 | 通过；生产和完整测试源码均无诊断 |
+| `scoop build . --release --frozen` | 通过，生成生产库 `.slib` |
+| `scoop test . --release --frozen` | 280 个容器，758 项通过，2 项真实服务用例按预期忽略，0 失败、0 未运行 |
+| protocol 示例检查与 `scoop run --example protocol --release --frozen` | 通过；输出请求 JSON、`Hello, Scoop!` 和 `History items: 1`，包含新公共配置与模型绑定入口 |
+| 工作流 `actionlint 1.7.12`、本地文档路径与 Git diff 检查 | 通过 |
+| Scoop PM 打包、registry 索引与本地 S3 发布测试 | 通过；覆盖上传、重试、首页并发更新、已撤回版本和内容冲突 |
+
+CI 和 Release 复用 `scoop-video` 的三平台与 registry 流程，固定 `scoop-base-cones` 工具提交及 Scoop `0.1.0-alpha.3`。初次 Windows CI 暴露换行转换造成的格式差异，已补齐与参考仓库相同的 `.scoop` LF 属性。Linux／Windows 本机仅完成依赖锁定，运行结果由 [GitHub Actions](https://github.com/scoop-lang/scoop-llm/actions)提供。本轮没有调用供应商真实服务或向 R2 正式发布；原始日志与候选包均放在仓库外。
+
+随后三平台通过格式、源码、生产库及独立示例检查；macOS 完整 CI 通过。Linux／Windows 各有一项 Converse 负向用例因客户端拒绝超限流后重置连接、mock 继续写入而失败。已将负向 mock 的关闭处理限定为 portable `ConnectionReset`／`BrokenPipe`；CRC、截断、读取上限、失败状态及不重试断言仍完整保留，成功服务继续报告写入错误。最新完整运行结果见 Actions。
+
+## 2026-11-24：拆仓
 
 日期：2026-11-24。
 

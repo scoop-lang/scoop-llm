@@ -1,0 +1,80 @@
+package scoop.llm.client
+
+import scoop.time.Duration
+
+/** Creates an immutable call policy without opening resources or sending a request. */
+public fun llmCallOptions(configure: LlmCallOptionsBuilder.() -> Unit = {}): LlmCallOptions {
+    val builder = LlmCallOptionsBuilder()
+    builder.configure()
+    return builder.snapshot()
+}
+
+/** Creates timeout settings; None disables a bound and zero remains an immediate deadline. */
+public fun llmTimeouts(configure: LlmTimeoutsBuilder.() -> Unit = {}): LlmTimeouts {
+    val builder = LlmTimeoutsBuilder()
+    builder.configure()
+    return builder.snapshot()
+}
+
+/** Creates the policy for explicit, retryable service rejections. */
+public fun llmRetryOptions(configure: LlmRetryOptionsBuilder.() -> Unit = {}): LlmRetryOptions {
+    val builder = LlmRetryOptionsBuilder()
+    builder.configure()
+    return builder.snapshot()
+}
+
+/** Mutable construction settings. Returned policies never refer back to this builder. */
+public class LlmCallOptionsBuilder internal constructor() {
+    public var timeouts: LlmTimeouts = llmTimeouts()
+    public var retries: LlmRetryOptions = llmRetryOptions()
+    /** Maximum decoded success body bytes. */
+    public var maxResponseBytes: Long = 67108864L
+    /** Maximum retained error prefix bytes. */
+    public var maxErrorBytes: Long = 65536L
+    /** Runs once after actual call cleanup, including failure and cancellation. */
+    public var onFinished: (suspend (LlmCallMetadata) -> Unit)? = None
+
+    /** Updates the current timeout settings; repeated and empty blocks preserve earlier fields. */
+    public fun timeouts(configure: LlmTimeoutsBuilder.() -> Unit) {
+        val builder = LlmTimeoutsBuilder(timeouts)
+        builder.configure()
+        timeouts = builder.snapshot()
+    }
+
+    /** Updates the current retry settings; assigning retries explicitly replaces them. */
+    public fun retries(configure: LlmRetryOptionsBuilder.() -> Unit) {
+        val builder = LlmRetryOptionsBuilder(retries)
+        builder.configure()
+        retries = builder.snapshot()
+    }
+
+    internal fun snapshot(): LlmCallOptions = LlmCallOptions(
+        timeouts,
+        retries,
+        maxResponseBytes,
+        maxErrorBytes,
+        onFinished
+    )
+}
+
+/** Durations must be nonnegative. None explicitly disables the selected timeout. */
+public class LlmTimeoutsBuilder internal constructor(base: LlmTimeouts = LlmTimeouts()) {
+    public var total: Duration? = base.total
+    public var responseHeaders: Duration? = base.responseHeaders
+    public var readIdle: Duration? = base.readIdle
+    public var writeIdle: Duration? = base.writeIdle
+
+    internal fun snapshot(): LlmTimeouts = LlmTimeouts(total, responseHeaders, readIdle, writeIdle)
+}
+
+/** Backoff durations must be nonnegative and maxDelay must be at least initialDelay. */
+public class LlmRetryOptionsBuilder internal constructor(
+    base: LlmRetryOptions = LlmRetryOptions()
+) {
+    /** Additional attempts after the first request; zero disables retries. */
+    public var maxRetries: Long = base.maxRetries
+    public var initialDelay: Duration = base.initialDelay
+    public var maxDelay: Duration = base.maxDelay
+
+    internal fun snapshot(): LlmRetryOptions = LlmRetryOptions(maxRetries, initialDelay, maxDelay)
+}

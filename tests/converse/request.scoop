@@ -28,7 +28,7 @@ private class ConverseRequestTest {
                 .toString()
         )
         assertFailsWith<IllegalArgumentException> {
-            val endpoint = LlmEndpoint(provider, LlmAuth.none());
+            val _ = LlmEndpoint(provider, LlmAuth.none());
             Unit
         }
         assertEquals(

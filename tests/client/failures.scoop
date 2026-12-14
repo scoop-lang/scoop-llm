@@ -38,9 +38,11 @@ private class LlmFailureTest {
                             .generate(
                                 LlmEndpoint(Providers.deepSeekChat(), auth).model("m"),
                                 sampleRequest,
-                                LlmCallOptions(
-                                    onFinished = Some(suspend { value -> finished.record(value) })
-                                )
+                                llmCallOptions {
+                                    this.onFinished = Some(
+                                        suspend { value -> finished.record(value) }
+                                    )
+                                }
                             );
                         Unit
                     }
@@ -78,16 +80,17 @@ private class LlmFailureTest {
                             .generate(
                                 LlmEndpoint(endpoint.provider, auth, Some(endpoint.baseUrl))
                                     .model("m"), sampleRequest,
-                                LlmCallOptions(
-                                    timeouts = LlmTimeouts(
-                                        total = Some(Duration.milliseconds(750L))
-                                    ),
-                                    retries = LlmRetryOptions(
-                                        initialDelay = Duration.ZERO,
-                                        maxDelay = Duration.ZERO
-                                    ),
-                                    onFinished = Some(suspend { value -> finished.record(value) })
-                                )
+                                llmCallOptions {
+                                    this.timeouts { this.total = Some(Duration.milliseconds(750L)) }
+                                    this
+                                        .retries {
+                                            this.initialDelay = Duration.ZERO
+                                            this.maxDelay = Duration.ZERO
+                                        }
+                                    this.onFinished = Some(
+                                        suspend { value -> finished.record(value) }
+                                    )
+                                }
                             );
                         Unit
                     }
@@ -123,14 +126,14 @@ private class LlmFailureTest {
                         .generate(
                             LlmEndpoint(endpoint.provider, auth, Some(endpoint.baseUrl)).model("m"),
                             sampleRequest,
-                            LlmCallOptions(
-                                onFinished = Some(
+                            llmCallOptions {
+                                this.onFinished = Some(
                                     suspend { value ->
                                         finished.record(value);
                                         throw callback
                                     }
                                 )
-                            )
+                            }
                         );
                     Unit
                 }
@@ -190,11 +193,11 @@ private class LlmFailureTest {
                                         client
                                             .generate(
                                                 endpoint.model("m"), sampleRequest,
-                                                LlmCallOptions(
-                                                    onFinished = Some(
+                                                llmCallOptions {
+                                                    this.onFinished = Some(
                                                         suspend { value -> finished.record(value) }
                                                     )
-                                                )
+                                                }
                                             )
                                     } catch (error: Throwable) {
                                         errors.add(error)
@@ -243,9 +246,11 @@ private class LlmFailureTest {
                             .generate(
                                 model,
                                 sampleRequest,
-                                LlmCallOptions(
-                                    onFinished = Some(suspend { value -> finished.record(value) })
-                                )
+                                llmCallOptions {
+                                    this.onFinished = Some(
+                                        suspend { value -> finished.record(value) }
+                                    )
+                                }
                             );
                         Unit
                     }

@@ -78,9 +78,7 @@ private class RealtimeSessionControlTest {
                 )
                 withLlmClient suspend { client ->
                     client
-                        .withRealtimeSession(endpoint.model("m", Some(capabilities))) suspend {
-                            session
-                            ->
+                        .withRealtimeSession(endpoint.model("m", capabilities)) suspend { session ->
                             assertEquals(
                                 "/mimeType",
                                 expectLlmFailure<LlmRequestException> suspend {

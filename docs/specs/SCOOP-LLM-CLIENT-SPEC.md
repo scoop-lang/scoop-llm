@@ -4,7 +4,7 @@
 
 ## 0. 工具链与资源边界
 
-本库使用当前 Scoop 的显式模式绑定（`case Some(val value)`）、receiver 协程作用域、`eventLoop()` 工厂和 `jsonObject`／`jsonArray`、`Url.copy`、HTTP 配置 DSL。系统库由配套 Scoop 工具链提供；普通构建不读取编译器仓库或重建系统库。应用通过显式 path 或 Git 来源依赖本 Cone，不能假定它是 sysroot 的内置库。
+本库使用 Scoop `0.1.0-alpha.3` 的显式模式绑定（`case Some(val value)`）、receiver 协程作用域、`eventLoop()` 工厂和 `jsonObject`／`jsonArray`、`Url.copy`、HTTP 配置 DSL。core、std、platform 和测试库使用工具链配套的 `0.1.0`，JSON 使用 registry 的 `0.1.0`；asyncio、concurrent、crypto、HTTP 及其 client／asyncio 适配、URL 的最低依赖版本为 registry 的 `0.1.1`。普通构建不读取编译器仓库或重建系统库。应用通过显式 registry、path 或 Git 来源依赖本 Cone，不能假定它是 sysroot 的内置库。仓库提交 `Cone.lock`，按目标分别锁定生产、测试和已登记的 protocol 示例。
 
 可保存类型的 companion 显式声明 codec 接口，并用 `@GenerateWith("scoop.codec", [...])` 生成对应方法；泛型类型保留实际的条件接口约束。生成器属于 Scoop 工具链，不在本仓库复制编译器或另建序列化实现。
 
@@ -161,7 +161,7 @@ call.decodeArguments<T>(codec) 只接受 JsonArguments，使用 Json.decodeFromV
 
 ### 4.3 候选选择、结构化解码和保存
 
-response.text、clientToolCalls、serverToolActivities 是首个候选的只读便利视图；没有候选时分别为空串／空数组。响应保留完整 candidates；客户端调用视图只返回 isExecutable 的调用。`candidate(index)` 按协议 index 查找，缺失时报告 LlmOutputException，不将 index 当作数组下标。
+response.text、clientToolCalls、serverToolActivities 是唯一候选的只读便利视图；没有候选时分别为空串／空数组，多于一个候选时均抛 `LlmOutputException(AmbiguousCandidate)`，调用者使用 `candidate(index)` 显式选择后读取对应视图。`LlmResult` 的同名视图遵守相同规则，不静默选择可能包含不同工具调用的候选。响应保留完整 candidates；客户端调用视图只返回 isExecutable 的调用。`candidate(index)` 按协议 index 查找，缺失时报告 LlmOutputException，不将 index 当作数组下标。
 
 response.toInput(candidateIndex = None) 选定一个候选，仅返回其 LlmHistory，不从通用读取视图重建或混合 raw。未指定 index 时必须恰有一个候选；history 缺失时明确报错。返回的 History 不携带 usage、时间戳或 HTTP metadata。同方言历史能否在具体请求模式下回传，由 adapter 编码时检查；原始未知字段、reasoning、签名和工具关联保留在 history 中。
 
@@ -225,7 +225,7 @@ request、message、part、tool 的 extensions 只合并到当前位置；Chat �
 
 `LlmProvider(name, protocol, defaultBaseUrl = None)` 固定一个协议／方言组合。`Providers.openAiChat()` 与 deepSeekChat() 分别提供已实现的两个组合及官方 URL 缺省。`LlmEndpoint(provider, authentication, baseUrl = None, fields = [])` 绑定已有 API 端点；缺少官方缺省又未传 URL 时构造失败。URL 必须是绝对 http(s) 地址且无 fragment。协议在现有 base path 后追加操作路径，保留 query；不把 base path 当成要被替换的文件名，不额外推导或管理云部署。
 
-`endpoint.model(id, capabilities = None)` 创建不可变 LlmModel，保存 endpoint、原始 model ID 与能力；省略的能力使用 ModelCapabilities()，不联网查询目录。空 ID 失败，斜杠／冒号按模型数据保留，不解析年代或切换协议。相同 model ID 在不同 endpoint／provider 中形成独立绑定。认证、client 和模型绑定不提供消息 codec，不把密钥随历史保存。
+`endpoint.model(id, capabilities: ModelCapabilities = ModelCapabilities())` 创建不可变 LlmModel，保存 endpoint、原始 model ID 与能力；省略的能力各项为 Unknown，显式描述直接传入 `ModelCapabilities`，不使用没有独立含义的 Option 包装，不联网查询目录。空 ID 失败，斜杠／冒号按模型数据保留，不解析年代或切换协议。相同 model ID 在不同 endpoint／provider 中形成独立绑定。认证、client 和模型绑定不提供消息 codec，不把密钥随历史保存。
 
 `LlmAuth` 的 suspend fields(request: LlmAuthRequest) 返回本次认证字段。LlmAuthRequest 是最终 POST 的 method、Url、现有字段与不可变 body 字节；认证每次尝试重新调用，签名和发送共享同一 body。LlmAuth.none() 不增加字段，bearer(token) 产生 Authorization；自定义认证实现同一公开接口。认证字段不得与 endpoint 的同名字段重复，字段合法性复用 HttpField；不自动读取环境变量或替换借入 HTTP client 的身份。最终发送前的 HTTP 自定义 hook 仍由 HTTP 调用者负责，不把用户代码视为隐式签名保证。
 
@@ -233,7 +233,7 @@ request、message、part、tool 的 extensions 只合并到当前位置；Chat �
 
 `LlmClient.open(scope, httpClient = None)` 是 suspend 工厂，绑定当前 EventLoop 与给定活动 CoroutineScope。未传 HTTP client 时创建并拥有一个，传入时借用；close 取消并等待本 client 的调用及完成回调，关闭拥有的 HTTP client，保留借入者。重复关闭幂等，并发关闭等待同一轮收尾；从本 client 的生成／认证／完成回调中等待自身 close 明确失败。取消 owner scope 也启动相同收尾，不以 GC 替代网络资源关闭。
 
-`withLlmClient(httpClient = None, block)` 只组合 open、useAsync 与 coroutineScope。`generate(model, request, options = LlmCallOptions())` 进行一次模型生成，返回 LlmResult；不运行工具、不建立 Agent 循环。它先记录调用开始，再检查已知模型能力和当前 adapter 能否表达请求。明确 Unsupported 的输入／控制在对应公共请求路径失败；Unknown 交给 adapter／服务端判断。可直接观察的媒体字节数及请求内数量遵守已知上限，不读取媒体来猜页数、分辨率或 token 数；Native 与原生 history 不伪装成已验证的通用模态。
+`withLlmClient(httpClient = None, block)` 只组合 open、useAsync 与 coroutineScope。`generate(model, request, options = llmCallOptions())` 进行一次模型生成，返回 LlmResult；不运行工具、不建立 Agent 循环。它先记录调用开始，再检查已知模型能力和当前 adapter 能否表达请求。明确 Unsupported 的输入／控制在对应公共请求路径失败；Unknown 交给 adapter／服务端判断。可直接观察的媒体字节数及请求内数量遵守已知上限，不读取媒体来猜页数、分辨率或 token 数；Native 与原生 history 不伪装成已验证的通用模态。
 
 LlmCallOptions 保存 timeouts、retries、maxResponseBytes（缺省 64 MiB）、maxErrorBytes（缺省 64 KiB）与可选 suspend onFinished(metadata)。两个大小上限只约束当前响应的实际内存读取，不构成通用资源预算。成功 JSON 使用严格 UTF-8 及现有 Json decoder；非 2xx 读取有限错误前缀并保存截断事实，随后关闭响应，不无界 drain。错误正文不要求合法 JSON。
 
@@ -244,6 +244,22 @@ LlmRetryOptions 的 maxRetries 缺省 2，初始退避 100 毫秒，上限 30 �
 每次尝试保存独立 LlmAttemptMetadata，未到发送点的尝试没有 sentAt。请求与最终响应头时间直接使用 HTTP 观察快照；1xx 不充当 receivedAt。完整响应解析后采样 completed；有非空输出时同时取得该完整响应的 firstOutput，普通文本非空时取得 firstText；不声称这些非流式采样是服务端逐 token 生成时刻。底层未提供 UTC 首字节／body 完成点时保持 None，不以回调执行时间冒充。
 
 onFinished 在实际收尾后执行一次，成功、输入检查失败、服务拒绝、超时、调用者取消和关闭均得到独立快照；取消保持 CancellationException。回调在不受原取消阻断的收尾作用域中执行，不运行在共享 HTTP 驱动内。回调失败照常向调用者报告；已有操作失败时使用 ResourceUseException 保留两者，metadata 中的 outcome 仍描述已完成的生成／收尾事实。失败不返回伪造 LlmResult，已观察的时间与用量通过回调取得。
+
+### 9.1 调用配置构造
+
+传输配置使用与 HTTP 库一致的同步接收者 DSL：
+
+```scoop
+public fun llmCallOptions(configure: LlmCallOptionsBuilder.() -> Unit = {}): LlmCallOptions
+public fun llmTimeouts(configure: LlmTimeoutsBuilder.() -> Unit = {}): LlmTimeouts
+public fun llmRetryOptions(configure: LlmRetryOptionsBuilder.() -> Unit = {}): LlmRetryOptions
+```
+
+三种结果类型保持不可变的公开属性，构造器改为 internal，由工厂完成检查后返回完整配置。Builder 构造器同样为 internal；配置块同步执行一次，不发送请求，也不取得资源。此迁移直接替换旧的公开配置构造器，不提供兼容重载。可保存的 `LlmRequest`／`LlmGenerationOptions` 等请求数据继续使用其公开数据构造器和 codec，不改变 wire 或保存格式。
+
+`LlmCallOptionsBuilder` 提供可写的 timeouts、retries、maxResponseBytes、maxErrorBytes、onFinished，默认值和 §9 一致；`timeouts(configure)` 和 `retries(configure)` 在当前配置上修改，重复块保留先前字段，空块不重置。显式赋入一个完整 timeouts／retries 值表示替换。`LlmTimeoutsBuilder` 的 total、responseHeaders、readIdle、writeIdle 使用 `Duration?`，None 明确关闭；`LlmRetryOptionsBuilder` 的 maxRetries、initialDelay、maxDelay 使用 §9 的类型、单位与默认值。标量后写覆盖先写。
+
+结果保存与 Builder 后续修改无关的配置快照；回调引用按原合同保存。负超时、负读取上限和不合法的重试配置仍在构造时抛 `IllegalArgumentException`，配置块自己的异常直接传播，不返回部分结果。所有普通、流式、辅助和持久会话入口统一使用 `llmCallOptions()` 作为缺省值。
 
 ## 10. SSE 解码与 Chat 增量状态
 
@@ -269,7 +285,7 @@ Native 事件保留无法通用解释的字段／事件及其位置；Result 将
 
 ## 11. 流式网络寿命与读取视图
 
-`client.openStream(model, request, options = LlmCallOptions(), retention = EventsOnly)` 返回 `LlmStream : AsyncCloseable`；`withStream` 使用相同参数加 suspend block，仅组合 openStream 与 useAsync，返回 block 的值。打开前检查 streaming capability；明确 Unsupported 或协议没有已支持的流式合同时在认证／发送前失败，Unknown 不被当作不支持。SSE 成功响应必须为 text/event-stream，AWS EventStream 必须为 application/vnd.amazon.eventstream。服务拒绝的认证、有限错误读取与重试沿第 9 节，取得成功响应后的任何读取／解析失败均不重试，也不重新连接。
+`client.openStream(model, request, options = llmCallOptions(), retention = EventsOnly)` 返回 `LlmStream : AsyncCloseable`；`withStream` 使用相同参数加 suspend block，仅组合 openStream 与 useAsync，返回 block 的值。打开前检查 streaming capability；明确 Unsupported 或协议没有已支持的流式合同时在认证／发送前失败，Unknown 不被当作不支持。SSE 成功响应必须为 text/event-stream，AWS EventStream 必须为 application/vnd.amazon.eventstream。服务拒绝的认证、有限错误读取与重试沿第 9 节，取得成功响应后的任何读取／解析失败均不重试，也不重新连接。
 
 流属于 client 所在 EventLoop，并由 client 跟踪至实际清理和 onFinished 完成。打开过程受打开者取消控制；打开返回后由流的显式寿命接管。`next(): LlmEvent?` 的调用者取消会取消该生成，等待真实清理后保持 CancellationException。流只在消费者请求下一条事件时读取，允许相应定界 source 的有限缓冲和一个已解码事件批次；不后台预读完整输出。maxResponseBytes 约束读取的已解码 HTTP 正文字节（含 SSE／EventStream framing 与有限 read-ahead），超限沿用 ReadLimitException；SSE 单行和事件数据的上限也使用该值，避免额外隐含的较小限制。
 
@@ -680,7 +696,7 @@ LlmHttpTiming(queue = None, resolve = None, connect = None, proxyTls = None, pro
 
 ## 34. 显式输入 token 计数
 
-LlmClient.countTokens(model, request, options = LlmCallOptions()) 返回 LlmTokenCountResult(count, metadata)。这是独立的服务器操作，不自动生成、不在 generate／openStream 前执行，也不以预计数覆盖 response.usage。当前适配 Gemini GenerateContent、Anthropic Messages 和 OpenAI Responses（§41）的计数接口；不提供没有 tokenizer 实现的本地模式或字符数回退。ModelCapabilities.serverTokenCount 缺省 Unknown；显式 Unsupported 在认证前失败，Unknown 允许由已选 adapter 和服务器判断。
+LlmClient.countTokens(model, request, options = llmCallOptions()) 返回 LlmTokenCountResult(count, metadata)。这是独立的服务器操作，不自动生成、不在 generate／openStream 前执行，也不以预计数覆盖 response.usage。当前适配 Gemini GenerateContent、Anthropic Messages 和 OpenAI Responses（§41）的计数接口；不提供没有 tokenizer 实现的本地模式或字符数回退。ModelCapabilities.serverTokenCount 缺省 Unknown；显式 Unsupported 在认证前失败，Unknown 允许由已选 adapter 和服务器判断。
 
 LlmApiProtocol.tokenCounter() 缺省 None；LlmTokenCounter 定义 countUrl、encodeRequest、decodeResponse 三个纯适配操作。Messages／GenerateContent／Responses protocol 将选择委托给 dialect 的同名可选方法。内置 dialect 提供实际 counter，自定义 dialect 缺省不继承另一个服务商的计数语义。没有 counter 在认证前报告 LlmRequestException。
 
@@ -724,7 +740,7 @@ Steering 通知和 error 的作用范围由会话层处理；这组纯协议入�
 
 ## 37. Responses WebSocket 网络会话
 
-LlmClient.openResponsesSession(endpoint, handshakeOptions = LlmCallOptions(), webSocketOptions = httpWebSocketOptions()) 返回 AsyncCloseable 的 ResponsesSession；withResponsesSession 使用同一入口与 useAsync。endpoint 必须选择 ResponsesProtocol，连接固定其部署、dialect 与认证，同连接可以使用该 endpoint 创建的不同 LlmModel。没有 provider／模型目录查询或模型名路由。会话由 LlmClient 持有并随 client 关闭，借入的 HttpClient 仍归调用者所有。打开期间随打开调用者取消，交付后会话寿命由显式关闭、所属 client 或底层连接结束控制。
+LlmClient.openResponsesSession(endpoint, handshakeOptions = llmCallOptions(), webSocketOptions = httpWebSocketOptions()) 返回 AsyncCloseable 的 ResponsesSession；withResponsesSession 使用同一入口与 useAsync。endpoint 必须选择 ResponsesProtocol，连接固定其部署、dialect 与认证，同连接可以使用该 endpoint 创建的不同 LlmModel。没有 provider／模型目录查询或模型名路由。会话由 LlmClient 持有并随 client 关闭，借入的 HttpClient 仍归调用者所有。打开期间随打开调用者取消，交付后会话寿命由显式关闭、所属 client 或底层连接结束控制。
 
 握手为实际 HTTP GET，认证使用相应 http／https URL、最终显式 fields 和空 body；共用普通请求的认证冲突、错误正文、服务拒绝分类和重试规则。handshakeOptions 只作用于握手，包括总超时、响应头等待、失败正文上限与 onFinished；成功后的持久会话使用 webSocketOptions 的帧、消息、压缩和关闭设置。握手完成时交付独立的 LlmCallMetadata，保存在 session.handshake。认证或握手回调失败必须关闭已取得的连接。成功握手不生成模型输出、usage 或首文本时间，不能作为任何生成消息的收发时间。
 
@@ -782,7 +798,7 @@ annotations 按实际数组增量保存，文件 annotations 随历史回传；�
 
 ## 40. Responses 服务端状态操作
 
-LlmClient.retrieveResponse(endpoint, responseId, tools = [], include = [], options = LlmCallOptions()) 显式读取已经创建的 response；cancelResponse(endpoint, responseId, tools = [], options = LlmCallOptions()) 显式取消 background response；deleteResponse(endpoint, responseId, options = LlmCallOptions()) 显式删除已存储的 response。三者使用同一 client 和 endpoint，不需要模型目录或重复提供 model ID，不执行轮询、任务调度或自动删除。background／store 继续通过已有的 Responses 请求扩展设置；服务端决定资源是否存在、可取消或可删除。
+LlmClient.retrieveResponse(endpoint, responseId, tools = [], include = [], options = llmCallOptions()) 显式读取已经创建的 response；cancelResponse(endpoint, responseId, tools = [], options = llmCallOptions()) 显式取消 background response；deleteResponse(endpoint, responseId, options = llmCallOptions()) 显式删除已存储的 response。三者使用同一 client 和 endpoint，不需要模型目录或重复提供 model ID，不执行轮询、任务调度或自动删除。background／store 继续通过已有的 Responses 请求扩展设置；服务端决定资源是否存在、可取消或可删除。
 
 ResponsesDialect.supportsStoredResponses 缺省 false，OpenAiResponsesDialect 为 true，DeepSeek 保持 false。该属性描述适配器提供的操作，与模型的生成能力分开。非 Responses protocol 或未实现存储操作的 dialect 在认证和 I/O 前报 LlmRequestException。responseId 非空，作为一个原始 URL path segment 编码；保留 endpoint 的部署路径和 query。retrieve 使用 GET /responses/{response_id}，include 按重复 include[] query 发送，非空时覆盖部署 query 中的同名 include／include[]，空数组沿用部署 query，值不设封闭枚举；cancel 使用 POST /responses/{response_id}/cancel；delete 使用 DELETE /responses/{response_id}。这些操作不发送 JSON body，认证看到实际 method、URL、fields 和空字节正文。读取入口返回单个 JSON 快照，不启动流或恢复事件。
 
@@ -808,7 +824,7 @@ temperature、top_p、max_output_tokens、include、background、store、metadat
 
 ## 42. Responses 显式上下文压缩
 
-`LlmClient.compactResponse(model, request, options = LlmCallOptions())` 返回 `ResponsesCompactionResult(compaction, metadata)`，调用部署路径下的 `POST /responses/compact`。应用显式决定调用时机及后续请求。`ResponsesDialect.supportsCompaction` 缺省 false，OpenAiResponsesDialect 开启；DeepSeek Responses 不继承此操作。`ModelCapabilities.serverCompaction: Capability<Unit>` 缺省 Unknown；明确 Unsupported 在认证前失败，Unknown 交给已选 dialect 和服务端。模型标识原样写入 body，不查询模型目录。
+`LlmClient.compactResponse(model, request, options = llmCallOptions())` 返回 `ResponsesCompactionResult(compaction, metadata)`，调用部署路径下的 `POST /responses/compact`。应用显式决定调用时机及后续请求。`ResponsesDialect.supportsCompaction` 缺省 false，OpenAiResponsesDialect 开启；DeepSeek Responses 不继承此操作。`ModelCapabilities.serverCompaction: Capability<Unit>` 缺省 Unknown；明确 Unsupported 在认证前失败，Unknown 交给已选 dialect 和服务端。模型标识原样写入 body，不查询模型目录。
 
 `ResponsesProtocol.compactUrl`、`encodeCompactionRequest`、`decodeCompaction` 提供相同的纯适配入口。请求只使用 LlmRequest 的 input、system 和 extensions；复用普通 Responses 的消息、多模态、工具结果及原生历史编码。tools 与 options 是下一次生成的声明，不发送至压缩端点，也不据其检查生成能力；仍检查实际提交的 system／input 的输入能力。请求扩展允许 previous_response_id、prompt_cache_key、prompt_cache_options、prompt_cache_retention、service_tier，原值发送；model、input、instructions 由公共字段管理，其他根扩展报路径错误，不能悄悄丢掉 conversation 等输入来源。压缩入口不推导缓存策略或寿命。
 
@@ -830,11 +846,11 @@ LlmEndpoint 只接收已有 API 的 baseUrl、headers 与认证，不包含部�
 
 ## 44. Interactions 状态快照、取消与删除
 
-`LlmClient.retrieveInteraction(endpoint, interactionId, tools = [], options = LlmCallOptions())` 显式读取单个 JSON 状态快照；`cancelInteraction(endpoint, interactionId, tools = [], options = LlmCallOptions())` 请求取消已有后台 interaction。二者返回既有 LlmResult，由同一个 Interactions decoder 解释状态、输出、工具、usage 和原文。tools 仅用于本地关联，既不发送，也不从响应中的工具声明自动注册。模型 ID 不参与资源操作，不查询模型目录，不轮询或发起下一轮生成。
+`LlmClient.retrieveInteraction(endpoint, interactionId, tools = [], options = llmCallOptions())` 显式读取单个 JSON 状态快照；`cancelInteraction(endpoint, interactionId, tools = [], options = llmCallOptions())` 请求取消已有后台 interaction。二者返回既有 LlmResult，由同一个 Interactions decoder 解释状态、输出、工具、usage 和原文。tools 仅用于本地关联，既不发送，也不从响应中的工具声明自动注册。模型 ID 不参与资源操作，不查询模型目录，不轮询或发起下一轮生成。
 
 `InteractionsProtocol.retrieveUrl`、`cancelUrl`、`deleteUrl` 提供纯路径构造。interactionId 必须非空，按单个原始 path segment 编码；分别使用 GET `/interactions/{id}`、POST `/interactions/{id}/cancel`、DELETE `/interactions/{id}`，均发送空正文。路径前缀、认证 query 和其他参数保留；这三个资源操作清除 baseUrl 上的 stream、last_event_id、alt，快照读取采用协议缺省的非流式 JSON 表示。协议选择或空 ID 错误在认证和 I/O 前报告。GET 的 SSE 与 last_event_id 接续是独立的流操作，不混入本节的快照返回值。
 
-`deleteInteraction(endpoint, interactionId, options = LlmCallOptions())` 返回 `InteractionsDeletionResult(native, metadata)`。该 API 成功时可以没有正文；native 保存实际收到的原始字节，空正文保留空数组，不强制 JSON 解码，也不合成 deleted=true、服务端 ID 或其他确认字段。返回类支持 companion codec。服务商附加信息只保留原值，不检查其内容或格式。
+`deleteInteraction(endpoint, interactionId, options = llmCallOptions())` 返回 `InteractionsDeletionResult(native, metadata)`。该 API 成功时可以没有正文；native 保存实际收到的原始字节，空正文保留空数组，不强制 JSON 解码，也不合成 deleted=true、服务端 ID 或其他确认字段。返回类支持 companion codec。服务商附加信息只保留原值，不检查其内容或格式。
 
 操作复用现有 HTTP 清理、认证、dialect 服务错误／重试资格、取消、总截止及完成回调。读取／取消报告的历史 usage 只在 LlmResponse 中，不成为本次 attempt 的生成用量、首输出时间或输出速率；attempt 仅记录实际 HTTP 收发和完成时间，并保留返回资源的真实 ID。删除没有返回资源 ID，attempt.responseId 保持 None。失败、取消与 client.close 仍等待清理后完成一次回调，借入的 HttpClient 保持原所有权。
 
@@ -842,7 +858,7 @@ LlmEndpoint 只接收已有 API 的 baseUrl、headers 与认证，不包含部�
 
 ## 45. Interactions 事件读取与显式接续
 
-`LlmClient.openInteractionEvents(endpoint, interactionId, lastEventId = None, options = LlmCallOptions())` 返回 `InteractionsEventStream`；`withInteractionEvents` 在相同参数后接受 suspend block，按现有 useAsync 规则关闭。流提供 `next(): LlmNativeEvent?`、`lastEventId`、`metadata`、`isClosed` 和 `close()`，使用既有单消费者、按需读取和 client 所有权合同。每次 next 返回一个完整原始 JSON 事件，event 为其 event_type，value 保留 event_id 及所有其他字段。游标初始为调用参数，只在事件交付后按字符串 event_id 更新；缺失、null 或其他形状保持原文且不改变游标。关闭或失败后仍可读取最后已交付游标。
+`LlmClient.openInteractionEvents(endpoint, interactionId, lastEventId = None, options = llmCallOptions())` 返回 `InteractionsEventStream`；`withInteractionEvents` 在相同参数后接受 suspend block，按现有 useAsync 规则关闭。流提供 `next(): LlmNativeEvent?`、`lastEventId`、`metadata`、`isClosed` 和 `close()`，使用既有单消费者、按需读取和 client 所有权合同。每次 next 返回一个完整原始 JSON 事件，event 为其 event_type，value 保留 event_id 及所有其他字段。游标初始为调用参数，只在事件交付后按字符串 event_id 更新；缺失、null 或其他形状保持原文且不改变游标。关闭或失败后仍可读取最后已交付游标。
 
 `InteractionsProtocol.retrieveStreamUrl(baseUrl, interactionId, lastEventId = None)` 在 §44 的资源路径上设置 `stream=true`、`alt=sse`，仅在 Some 时设置 last_event_id，保留其原始字符串并按 query 编码。GET 发送空正文，使用现有认证与明确服务拒绝的重试规则；协议和空 ID 错误在认证前报告。发生读错误后不自动重连，应用显式发起下一次调用，各次调用保留独立的实际收发时间。
 
@@ -852,7 +868,7 @@ GET 的事件回放仅记录实际首事件和完成时间，不记录生成首�
 
 ## 46. 显式模型目录查询
 
-`LlmClient.listModels(endpoint, query = UrlQuery(), options = LlmCallOptions())` 只读取一页，返回 `LlmModelListResult(page, metadata)`；`retrieveModel(endpoint, modelId, options = LlmCallOptions(), extensions = [])` 读取单个模型，返回 `LlmModelResult(model, metadata, requestedId)`。目录不参与 generate、模型绑定或 capability 检查，不自动翻页、选择模型、注册模型或缓存查询。代理没有目录入口时，显式查询照常报告服务错误，不影响生成。
+`LlmClient.listModels(endpoint, query = UrlQuery(), options = llmCallOptions())` 只读取一页，返回 `LlmModelListResult(page, metadata)`；`retrieveModel(endpoint, modelId, options = llmCallOptions(), extensions = [])` 读取单个模型，返回 `LlmModelResult(model, metadata, requestedId)`。目录不参与 generate、模型绑定或 capability 检查，不自动翻页、选择模型、注册模型或缓存查询。代理没有目录入口时，显式查询照常报告服务错误，不影响生成。
 
 `LlmApiProtocol.modelCatalog(): LlmModelCatalog?` 缺省 None，具体 protocol 委托 dialect 提供已支持的操作。LlmModelCatalog 提供纯 listUrl／decodeList；具有单模型 API 的目录同时实现 LlmModelLookup 的 retrieveUrl／decodeModel。此步接入 OpenAI Chat／Responses、DeepSeek Chat／Responses、Anthropic Messages、Gemini generateContent／Interactions。OpenAI、Anthropic 和 Gemini 支持单模型读取；DeepSeek 仅按已公布的模型列表 API 接入，不用下载整个目录模拟单模型读取。不支持的操作在认证和 I/O 前报 /provider 错误，并执行既有完成通知。
 
@@ -880,7 +896,7 @@ Bedrock 查询使用 /foundation-models、modelSummaries[].modelId，以及 /fou
 
 ## 48. OpenAI 与 Anthropic 文件 API
 
-`LlmClient.uploadFile(endpoint, upload, options = LlmCallOptions())`、`listFiles(endpoint, query = UrlQuery(), options = LlmCallOptions())`、`retrieveFile(endpoint, fileId, options = LlmCallOptions())`、`downloadFile(endpoint, fileId, options = LlmCallOptions())` 和 `deleteFile(endpoint, fileId, options = LlmCallOptions())` 显式执行一次文件操作。它们服务于生成输入和生成文件的读取，不隐式上传媒体、轮询处理状态、自动翻页或清理服务端文件。
+`LlmClient.uploadFile(endpoint, upload, options = llmCallOptions())`、`listFiles(endpoint, query = UrlQuery(), options = llmCallOptions())`、`retrieveFile(endpoint, fileId, options = llmCallOptions())`、`downloadFile(endpoint, fileId, options = llmCallOptions())` 和 `deleteFile(endpoint, fileId, options = llmCallOptions())` 显式执行一次文件操作。它们服务于生成输入和生成文件的读取，不隐式上传媒体、轮询处理状态、自动翻页或清理服务端文件。
 
 `LlmFileUpload(filename, bytes, mimeType = "application/octet-stream", extensions = [])` 是可保存的内存上传数据，不包含本地路径或凭据。文件名和 MIME 由应用提供，不探测文件内容。`LlmApiProtocol.fileApi(): LlmFileApi?` 缺省 None；Chat、Responses、Messages protocol 委托具体 dialect，当前 OpenAI Chat／Responses 与 Anthropic Messages 提供文件操作。`LlmFileApi` 提供纯 URL 构造、上传编码及文件／列表解码；上传编码返回 `LlmFileUploadBody(bytes, contentType)`。未接入的 dialect 在认证前明确报错，不因兼容同一种生成协议而推定支持文件 API。
 
@@ -906,7 +922,7 @@ LlmFileApi 增加 decodeUpload(value)，缺省调用 decodeFile；Gemini 上传�
 
 Interactions 的 MediaSource.FileReference 也接受 URI 引用对象；发送时从实际 ContentPart 和显式 MIME 补齐缺省 type／mime_type。原始引用若已声明这两个字段，继续检查其与请求一致；其他原生内容原样保留，拒绝同时包含 data 的引用。完整输出历史的已有 typed media 引用仍按原文使用。此规则让同一文件 URI 能由调用方明确作为图片、文档、音频或视频使用，不自动推断模型 capability。
 
-LlmClient.registerFiles(endpoint, uris: Array<String>, options = LlmCallOptions()) 显式登记已有 GCS URI，返回 LlmFileListResult。支持这一实际操作的 fileApi 实现 LlmFileRegistration 的 registerUrl／encodeRegistration，使用 POST /files:register 和 {uris: [...]}，复用 decodeList；不支持时在认证前报错。URI 字符串按调用方原值提交，服务端决定授权及可接受的 URI；不创建、复制或管理 GCS 对象。
+LlmClient.registerFiles(endpoint, uris: Array<String>, options = llmCallOptions()) 显式登记已有 GCS URI，返回 LlmFileListResult。支持这一实际操作的 fileApi 实现 LlmFileRegistration 的 registerUrl／encodeRegistration，使用 POST /files:register 和 {uris: [...]}，复用 decodeList；不支持时在认证前报错。URI 字符串按调用方原值提交，服务端决定授权及可接受的 URI；不创建、复制或管理 GCS 对象。
 
 Gemini Files 没有公布按 file ID 下载已上传文件的操作，downloadFile 在认证前明确报错；服务端实际提供的 downloadUri 保持 native 原值，不从 name 拼造下载 URL，也不自动访问它。所有已接入操作复用现有认证、重试、时间戳、关闭和完成通知。普通测试使用本地 mock；真实验证默认忽略、要求 Google key，并只上传少量合成文本、读取和删除，不触发生成或自动处理状态轮询。
 
@@ -936,7 +952,7 @@ GeminiLiveContent 保存同一消息内的全部有序文本、reasoning、媒�
 
 ## 51. Gemini Live 持久连接与消息计时
 
-LlmClient.openGeminiLiveSession(model, setup = GeminiLiveSetup(), openingOptions = LlmCallOptions(), webSocketOptions = httpWebSocketOptions()) 返回 GeminiLiveSession；withGeminiLiveSession 在同一参数后接受 suspend block，组合原入口与 useAsync。协议、模型与 setup 固定于本连接，不提供中途改模型或重发 setup 的入口。缺省 setup 只含明确的 model ID。打开先检查 BidiGenerateContentProtocol、realtime capability、setup 的通用参数／system／工具能力，并编码完整配置；这些错误在认证与 I/O 前返回。
+LlmClient.openGeminiLiveSession(model, setup = GeminiLiveSetup(), openingOptions = llmCallOptions(), webSocketOptions = httpWebSocketOptions()) 返回 GeminiLiveSession；withGeminiLiveSession 在同一参数后接受 suspend block，组合原入口与 useAsync。协议、模型与 setup 固定于本连接，不提供中途改模型或重发 setup 的入口。缺省 setup 只含明确的 model ID。打开先检查 BidiGenerateContentProtocol、realtime capability、setup 的通用参数／system／工具能力，并编码完整配置；这些错误在认证与 I/O 前返回。
 
 成功升级后先发送 setup，读取首个服务端消息并要求 SetupComplete，才交付会话；缺失确认、提前正常关闭、非法 JSON 或错误核心字段均为打开失败，原消息或原文本仍在异常中。客户端发送文本 JSON；Live 服务端的文本帧或二进制帧均按 UTF-8 JSON 解码，非法 UTF-8 作为协议错误。setupComplete 同条消息里的用量、voiceActivity 和其他字段完整保留。初始化不消耗确认之后的消息，不执行模型生成或工具。HTTP 的明确拒绝沿既有 dialect 规则重试，升级后 setup 失败不重连、不重放。
 
@@ -990,7 +1006,7 @@ error 事件保留原始错误对象并正常交付，不能仅因服务端 erro
 
 ## 54. OpenAI Realtime 持久会话与消息计时
 
-LlmClient.openRealtimeSession(model, configuration = RealtimeConfiguration(), openingOptions = LlmCallOptions(), webSocketOptions = httpWebSocketOptions()) 返回 RealtimeSession；withRealtimeSession 使用同一入口与 useAsync 资源合同。打开前检查所选协议、realtime capability、显式配置与 model ID，然后按已编码 URL 认证并升级。首条消息必须为 session.created，原始记录保存在 sessionCreated；若 configuration 编码后只有固定 type，直接采用服务端默认值，否则发送 session.update 并等待 session.updated，分别保存 configurationSent 和 configurationUpdated。初始化期间的服务端 error 抛出 RealtimeSessionRejectedException(received)，保留带实际接收时间的 RealtimeReceived，不伪造成 HTTP 错误或格式错误；提前关闭或非预期消息也导致打开失败并完成清理，不自动重发已升级连接上的命令。
+LlmClient.openRealtimeSession(model, configuration = RealtimeConfiguration(), openingOptions = llmCallOptions(), webSocketOptions = httpWebSocketOptions()) 返回 RealtimeSession；withRealtimeSession 使用同一入口与 useAsync 资源合同。打开前检查所选协议、realtime capability、显式配置与 model ID，然后按已编码 URL 认证并升级。首条消息必须为 session.created，原始记录保存在 sessionCreated；若 configuration 编码后只有固定 type，直接采用服务端默认值，否则发送 session.update 并等待 session.updated，分别保存 configurationSent 和 configurationUpdated。初始化期间的服务端 error 抛出 RealtimeSessionRejectedException(received)，保留带实际接收时间的 RealtimeReceived，不伪造成 HTTP 错误或格式错误；提前关闭或非预期消息也导致打开失败并完成清理，不自动重发已升级连接上的命令。
 
 openingOptions 的 total 包含升级与初始化确认，onFinished 仅在打开过程结束时调用一次。opening 保存该次 HTTP 调用记录，消息时间与用量不写入 HTTP attempt。RealtimeSent(sessionId, command, timing) 和 RealtimeReceived(sessionId, message, received) 可保存，使用共享 WebSocket 的实际 UTC／单调时间采样；时间轴从 session.startedAt 开始，不代表服务端接受或播放完成。session.id 与记录中的 sessionId 是本地调用标识，服务端 id 保留在 sessionCreated 的消息原文中。
 
@@ -1016,7 +1032,7 @@ GptLiveMessage 保存 dialect、type、可选 eventId／clientEventId、事件�
 
 response.event 保留可选 delegation_id 与完整嵌套事件。该协议的 Responses 生命周期快照会清空 output，因此不把它交给要求完整快照的普通 Responses reducer，也不从空 output 推断没有工具或内容；应用按实际嵌套事件处理工具结果并显式发送 response.create。库不运行 delegation、Decision、Agent 或工具循环。协议定义的 error 保留原文；未知事件不改变连接状态。
 
-LlmClient.openGptLiveSession(model, setup = GptLiveSetup(), openingOptions = LlmCallOptions(), webSocketOptions = httpWebSocketOptions()) 在认证前检查专用协议、realtime capability、显式文本输入及配置编码；升级后发送 session.start，等待 session.started。withGptLiveSession 使用相同参数加 useAsync。初始化错误、EOF、超时或取消先清理连接再返回；有效 error 使用 GptLiveSessionRejectedException，其 received 保存原文与实际接收时刻。会话公开 model、setup、protocol、opening、startSent、sessionStarted，以及共享连接的 id／startedAt／url／isClosed／failure。
+LlmClient.openGptLiveSession(model, setup = GptLiveSetup(), openingOptions = llmCallOptions(), webSocketOptions = httpWebSocketOptions()) 在认证前检查专用协议、realtime capability、显式文本输入及配置编码；升级后发送 session.start，等待 session.started。withGptLiveSession 使用相同参数加 useAsync。初始化错误、EOF、超时或取消先清理连接再返回；有效 error 使用 GptLiveSessionRejectedException，其 received 保存原文与实际接收时刻。会话公开 model、setup、protocol、opening、startSent、sessionStarted，以及共享连接的 id／startedAt／url／isClosed／failure。
 
 会话发送与纯协议入口一一对应，返回 GptLiveSent；receive 返回 GptLiveReceived 或正常关闭的 None。记录可保存实际发送／完成／接收的 UTC 与单调时间，sessionId 是本地调用 ID，服务器 session ID 保留在 sessionStarted 原文中。sendAudioAppend(bytes, mimeType, eventId = None) 要求调用者声明与服务器启动配置一致的 raw mono PCM16LE（16／24 kHz）、PCMU 或 PCMA（8 kHz）；编码为 Base64，不采集设备、转码、加容器或等待虚构的音频确认。显式 MIME 与已知 input.audio capability 在发送前检查，PCM bytes 必须为完整的 16 位 sample。
 

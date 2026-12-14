@@ -47,7 +47,7 @@ private class ChatStreamTextTest {
         assertEquals(Some("r1"), response.id)
         assertEquals(Some("m"), response.model)
         assertEquals(Some(Instant.fromEpochSeconds(42L)), response.createdAt)
-        assertEquals("hi", response.text)
+        assertEquals("hi", response.candidate(3L).text)
         assertEquals("other", response.candidate(7L).text)
         assertEquals("think more", streamHistory(response, 3L)["reasoning_content"]!!.asString())
         assertTrue(
@@ -57,7 +57,10 @@ private class ChatStreamTextTest {
             }
         )
         assertEquals(0L, response.nativeEvents.size)
-        assertEquals("hi", Json.decodeFromString<LlmResponse>(Json.encodeToString(response)).text)
+        assertEquals(
+            "hi",
+            Json.decodeFromString<LlmResponse>(Json.encodeToString(response)).candidate(3L).text
+        )
         val restored = Json.decodeFromString<LlmStreamUpdate>(Json.encodeToString(reasoning))
         assertTrue(restored.hasOutput)
         assertFalse(restored.hasText)

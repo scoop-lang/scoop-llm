@@ -2,13 +2,23 @@ package scoop.examples
 
 import scoop.json.*
 import scoop.llm.client.*
+import scoop.time.Duration
 
 fun main() {
+    val capabilities = ModelCapabilities(streaming = Supported(Unit))
+    val model = LlmEndpoint(Providers.openAiChat(), LlmAuth.none())
+        .model("example-model", capabilities)
+    val options = llmCallOptions {
+        timeouts { total = Some(Duration.seconds(10L)) }
+        retries { maxRetries = 0L }
+    }
+    if (model.capabilities !== capabilities || options.retries.maxRetries != 0L)
+        throw IllegalStateException(Some("public configuration did not retain explicit settings"))
     val request = LlmRequest([Message([Text("Say hello.")])])
     val saved = Json.encodeToString(request)
     val restored = Json.decodeFromString<LlmRequest>(saved)
     val protocol = ChatProtocol(OpenAiChatDialect())
-    val wire = protocol.encodeRequest("example-model", restored, stream = false)
+    val wire = protocol.encodeRequest(model.id, restored, stream = false)
     println(Json.stringify(wire))
 
     val raw = Json

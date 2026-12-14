@@ -13,7 +13,9 @@ private class LlmStreamFailureTest {
             val stream = client
                 .openStream(
                     model, sampleRequest,
-                    LlmCallOptions(onFinished = Some(suspend { value -> finished.record(value) })),
+                    llmCallOptions {
+                        this.onFinished = Some(suspend { value -> finished.record(value) })
+                    },
                     StreamRetention.Result
                 )
             expectLlmFailure<LlmStreamProtocolException> suspend {
@@ -35,7 +37,7 @@ private class LlmStreamFailureTest {
     fun `stream body limit uses the existing read limit failure`() {
         withStreamReply(streamReply) suspend { client, model ->
             val stream = client
-                .openStream(model, sampleRequest, LlmCallOptions(maxResponseBytes = 5L))
+                .openStream(model, sampleRequest, llmCallOptions { this.maxResponseBytes = 5L })
             val error = expectLlmFailure<ReadLimitException> suspend {
                 stream.useAsync suspend { opened -> drainStream(opened) }
             }
@@ -51,11 +53,11 @@ private class LlmStreamFailureTest {
                 .openStream(
                     model,
                     sampleRequest,
-                    LlmCallOptions(
-                        onFinished = Some(
+                    llmCallOptions {
+                        this.onFinished = Some(
                             suspend { _ -> throw IllegalStateException(Some("callback")) }
                         )
-                    )
+                    }
                 )
             val error = expectLlmFailure<ResourceUseException> suspend {
                 stream.useAsync suspend { opened -> drainStream(opened) }
@@ -74,7 +76,7 @@ private class LlmStreamFailureTest {
                 .openStream(
                     model,
                     sampleRequest,
-                    LlmCallOptions(onFinished = Some(suspend { _ -> saved[0L].close() }))
+                    llmCallOptions { this.onFinished = Some(suspend { _ -> saved[0L].close() }) }
                 )
             saved.add(stream)
             val error = expectLlmFailure<IllegalStateException> suspend {

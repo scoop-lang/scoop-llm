@@ -26,11 +26,12 @@ public class LlmEndpoint public constructor(
         if (this.baseUrl.encodedFragment != None)
             throw IllegalArgumentException(Some("LLM endpoint URL must not contain a fragment"))
     }
-    public fun model(id: String, capabilities: ModelCapabilities? = None): LlmModel = LlmModel(
-        this,
-        id,
-        capabilities ?: ModelCapabilities()
-    )
+    public fun model(id: String, capabilities: ModelCapabilities = ModelCapabilities()): LlmModel =
+        LlmModel(
+            this,
+            id,
+            capabilities
+        )
 }
 
 private fun bindLlmFields(protocol: Array<HttpField>, configured: Array<HttpField>): Array<

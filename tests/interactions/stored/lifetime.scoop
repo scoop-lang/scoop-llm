@@ -53,11 +53,11 @@ private class StoredInteractionsLifetimeTest {
                                                 LlmAuth.none(),
                                                 Some(original.baseUrl)
                                             ), "id",
-                                            LlmCallOptions(
-                                                onFinished = Some(
+                                            llmCallOptions {
+                                                this.onFinished = Some(
                                                     suspend { value -> finished.record(value) }
                                                 )
-                                            )
+                                            }
                                         );
                                     Unit
                                 }

@@ -30,11 +30,11 @@ private class LlmBindingTest {
                 .toString()
         )
         assertFailsWith<IllegalArgumentException> {
-            val invalid = endpoint.model("");
+            val _ = endpoint.model("");
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val invalid = LlmEndpoint(
+            val _ = LlmEndpoint(
                 provider,
                 LlmAuth.none(),
                 Some(Url.parse("https://example.test/v1#fragment"))
@@ -42,7 +42,7 @@ private class LlmBindingTest {
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val invalid = LlmEndpoint(
+            val _ = LlmEndpoint(
                 LlmProvider("custom", ChatProtocol(OpenAiChatDialect())),
                 LlmAuth.none()
             );
@@ -99,18 +99,18 @@ private class LlmBindingTest {
                     for ((capabilities, request, path) in cases) {
                         val auth = RecordingAuth()
                         val model = LlmEndpoint(Providers.openAiChat(), auth)
-                            .model("arbitrary", Some(capabilities))
+                            .model("arbitrary", capabilities)
                         val finished = FinishedCalls()
                         val error = expectLlmFailure<LlmRequestException> suspend {
                             client
                                 .generate(
                                     model,
                                     request,
-                                    LlmCallOptions(
-                                        onFinished = Some(
+                                    llmCallOptions {
+                                        this.onFinished = Some(
                                             suspend { value -> finished.record(value) }
                                         )
-                                    )
+                                    }
                                 );
                             Unit
                         }
@@ -146,7 +146,7 @@ private class LlmBindingTest {
                 withLlmClient suspend { client ->
                     val auth = RecordingAuth()
                     val model = LlmEndpoint(Providers.openAiChat(), auth)
-                        .model("m", Some(capabilities))
+                        .model("m", capabilities)
                     for (
                         request in [
                             LlmRequest([Message([large])]),

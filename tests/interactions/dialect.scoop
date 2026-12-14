@@ -23,7 +23,7 @@ private class InteractionsDialectTest {
         assertEquals(None, truncated.code)
         assertEquals(body.size, truncated.body.size)
         assertFailsWith<IllegalArgumentException> {
-            val protocol = InteractionsProtocol(ForeignInteractionsDialect());
+            val _ = InteractionsProtocol(ForeignInteractionsDialect());
             Unit
         }
     }

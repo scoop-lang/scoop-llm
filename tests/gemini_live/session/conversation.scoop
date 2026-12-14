@@ -52,9 +52,11 @@ private class GeminiLiveSessionConversationTest {
                     client
                         .withGeminiLiveSession(
                             endpoint.model("arbitrary"), GeminiLiveSetup(tools = liveTools),
-                            LlmCallOptions(
-                                onFinished = Some(suspend { metadata -> finished.record(metadata) })
-                            )
+                            llmCallOptions {
+                                this.onFinished = Some(
+                                    suspend { metadata -> finished.record(metadata) }
+                                )
+                            }
                         ) suspend { session ->
                             val after = SystemClock.now()
                             assertEquals(1L, finished.values.size)

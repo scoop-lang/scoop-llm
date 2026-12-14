@@ -33,10 +33,12 @@ private class LlmLifetimeTest {
                             .generate(
                                 model,
                                 sampleRequest,
-                                LlmCallOptions(
-                                    timeouts = LlmTimeouts(total = Some(limit)),
-                                    onFinished = Some(suspend { value -> finished.record(value) })
-                                )
+                                llmCallOptions {
+                                    this.timeouts { this.total = Some(limit) }
+                                    this.onFinished = Some(
+                                        suspend { value -> finished.record(value) }
+                                    )
+                                }
                             );
                         Unit
                     }
@@ -69,11 +71,11 @@ private class LlmLifetimeTest {
                                     .generate(
                                         LlmEndpoint(Providers.openAiChat(), auth).model("m"),
                                         sampleRequest,
-                                        LlmCallOptions(
-                                            onFinished = Some(
+                                        llmCallOptions {
+                                            this.onFinished = Some(
                                                 suspend { value -> finished.record(value) }
                                             )
-                                        )
+                                        }
                                     );
                                 Unit
                             }
@@ -109,15 +111,15 @@ private class LlmLifetimeTest {
                                         .generate(
                                             LlmEndpoint(Providers.openAiChat(), auth).model("m"),
                                             sampleRequest,
-                                            LlmCallOptions(
-                                                onFinished = Some(
+                                            llmCallOptions {
+                                                this.onFinished = Some(
                                                     suspend { metadata ->
                                                         finished.record(metadata);
                                                         entered.signal();
                                                         release.await()
                                                     }
                                                 )
-                                            )
+                                            }
                                         );
                                     Unit
                                 }
@@ -150,10 +152,8 @@ private class LlmLifetimeTest {
                     val model = LlmEndpoint(Providers.openAiChat(), LlmAuth.none())
                         .model(
                             "m",
-                            Some(
-                                ModelCapabilities(
-                                    input = InputCapabilities(text = Unsupported("no text"))
-                                )
+                            ModelCapabilities(
+                                input = InputCapabilities(text = Unsupported("no text"))
                             )
                         )
                     val error = expectLlmFailure<ResourceUseException> suspend {
@@ -161,14 +161,14 @@ private class LlmLifetimeTest {
                             .generate(
                                 model,
                                 sampleRequest,
-                                LlmCallOptions(
-                                    onFinished = Some(
+                                llmCallOptions {
+                                    this.onFinished = Some(
                                         suspend { metadata ->
                                             finished.record(metadata);
                                             client.close()
                                         }
                                     )
-                                )
+                                }
                             );
                         Unit
                     }

@@ -18,9 +18,9 @@ private class RealtimeProviderTest {
                         .model("custom/realtime:model")
                     for (stream in [false, true]) {
                         val finished = FinishedCalls()
-                        val options = LlmCallOptions(
-                            onFinished = Some(suspend { value -> finished.record(value) })
-                        )
+                        val options = llmCallOptions {
+                            this.onFinished = Some(suspend { value -> finished.record(value) })
+                        }
                         val error = expectLlmFailure<LlmRequestException> suspend {
                             if (stream)
                                 client

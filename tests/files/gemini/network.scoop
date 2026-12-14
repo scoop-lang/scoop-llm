@@ -179,10 +179,14 @@ private class GeminiFileNetworkTest {
                     }
                 val finished = FinishedCalls()
                 withLlmClient suspend { client ->
-                    val options = LlmCallOptions(
-                        retries = LlmRetryOptions(maxRetries = 1L, initialDelay = Duration.ZERO),
-                        onFinished = Some(suspend { value -> finished.record(value) })
-                    )
+                    val options = llmCallOptions {
+                        this
+                            .retries {
+                                this.maxRetries = 1L
+                                this.initialDelay = Duration.ZERO
+                            }
+                        this.onFinished = Some(suspend { value -> finished.record(value) })
+                    }
                     val uploaded = Json
                         .decodeFromString<LlmFileResult>(
                             Json
@@ -265,9 +269,9 @@ private class GeminiFileNetworkTest {
                         )
                     )
                     val finished = FinishedCalls()
-                    val options = LlmCallOptions(
-                        onFinished = Some(suspend { value -> finished.record(value) })
-                    )
+                    val options = llmCallOptions {
+                        this.onFinished = Some(suspend { value -> finished.record(value) })
+                    }
                     val error = expectLlmFailure<LlmRequestException> suspend {
                         if (operation == 0L)
                             client.downloadFile(endpoint, "files/x", options)

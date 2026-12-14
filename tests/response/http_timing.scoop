@@ -40,11 +40,11 @@ private class ResponseHttpTimingTest {
     @Test
     fun `HTTP timing rejects impossible phase offsets without requiring an unobserved completion`() {
         assertFailsWith<IllegalArgumentException> {
-            val value = LlmPhaseTiming(Duration.milliseconds(-1L));
+            val _ = LlmPhaseTiming(Duration.milliseconds(-1L));
             Unit
         }
         assertFailsWith<IllegalArgumentException> {
-            val value = LlmPhaseTiming(Duration.seconds(2L), Some(Duration.seconds(1L)));
+            val _ = LlmPhaseTiming(Duration.seconds(2L), Some(Duration.seconds(1L)));
             Unit
         }
         assertEquals(None, LlmPhaseTiming(Duration.ZERO).finished)

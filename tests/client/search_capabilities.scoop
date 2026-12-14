@@ -156,11 +156,9 @@ private class WebSearchCapabilityTest {
                     val model = LlmEndpoint(Providers.openAiChat(), auth)
                         .model(
                             "m",
-                            Some(
-                                ModelCapabilities(
-                                    serverTools = ServerToolCapabilities(
-                                        webSearch = Unsupported("search disabled")
-                                    )
+                            ModelCapabilities(
+                                serverTools = ServerToolCapabilities(
+                                    webSearch = Unsupported("search disabled")
                                 )
                             )
                         )
@@ -172,9 +170,11 @@ private class WebSearchCapabilityTest {
                                     sampleRequest.input,
                                     tools = [Server(ToolKey("web"), WebSearch())]
                                 ),
-                                LlmCallOptions(
-                                    onFinished = Some(suspend { value -> finished.record(value) })
-                                )
+                                llmCallOptions {
+                                    this.onFinished = Some(
+                                        suspend { value -> finished.record(value) }
+                                    )
+                                }
                             );
                         Unit
                     }

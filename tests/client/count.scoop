@@ -117,12 +117,12 @@ private class TokenCountClientTest {
                                 .countTokens(
                                     LlmEndpoint(provider, auth, Some(endpoint.baseUrl))
                                         .model("example"), sampleRequest,
-                                    LlmCallOptions(
-                                        retries = LlmRetryOptions(initialDelay = Duration.ZERO),
-                                        onFinished = Some(
+                                    llmCallOptions {
+                                        this.retries { this.initialDelay = Duration.ZERO }
+                                        this.onFinished = Some(
                                             suspend { value -> finished.record(value) }
                                         )
-                                    )
+                                    }
                                 )
                             val restored = Json
                                 .decodeFromString<LlmTokenCountResult>(Json.encodeToString(result))

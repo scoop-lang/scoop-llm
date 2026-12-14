@@ -64,7 +64,18 @@ private class ResponseSelectionTest {
             responseDialect(),
             [textCandidate(7L, "{\"count\":7}"), textCandidate(3L, "{\"count\":3}")]
         )
-        assertEquals("{\"count\":7}", response.text)
+        assertEquals("{\"count\":7}", response.candidate(7L).text)
+        val views: Array<() -> Unit> = [
+            { val _ = response.text },
+            { val _ = response.clientToolCalls },
+            { val _ = response.serverToolActivities }
+        ]
+        for (view in views) {
+            assertEquals(
+                LlmOutputFailure.AmbiguousCandidate,
+                assertFailsWith<LlmOutputException> { view() }.reason
+            )
+        }
         assertEquals(
             LlmOutputFailure.AmbiguousCandidate,
             assertFailsWith<LlmOutputException> {
