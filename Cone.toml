@@ -3,7 +3,7 @@ schema = 1
 [cone]
 group = "scoop"
 name = "scoop.llm.client"
-version = "0.1.1"
+version = "0.1.2"
 kind = "library"
 description = "支持多种大模型协议的 Scoop 客户端，提供流式响应、工具调用和实时会话"
 categories = ["ai", "network"]
@@ -12,6 +12,9 @@ authors = [{ name = "Scoop contributors", url = "https://github.com/scoop-lang" 
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/scoop-lang/scoop-llm"
 documentation = "https://github.com/scoop-lang/scoop-llm/blob/main/docs/USAGE.md"
+
+[publish]
+include = ["src", "tests", "examples", "docs", "README.md", "LICENSE-APACHE", "LICENSE-MIT"]
 
 [dependencies]
 "scoop:scoop.asyncio" = "0.1.1"

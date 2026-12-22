@@ -1,6 +1,6 @@
 # scoop-llm
 
-Scoop 语言的 LLM API 客户端。库的 Cone 坐标是 `scoop:scoop.llm.client:0.1.1`，源码包名是 `scoop.llm.client`。
+Scoop 语言的 LLM API 客户端。库的 Cone 坐标是 `scoop:scoop.llm.client:0.1.2`，源码包名是 `scoop.llm.client`。
 
 提供类型化请求、普通与流式响应、工具调用数据、可保存的历史、结构化结果解码、token 用量和实际调用计时。协议适配包括 Chat Completions、Responses、Messages、Gemini generateContent／Interactions、Bedrock Converse、Cohere Chat v2、Ollama Chat，以及 Gemini Live、OpenAI Realtime 和 GPT-Live 会话。具体方言、辅助 API 与限制见[覆盖矩阵](docs/COVERAGE.md)。
 
@@ -14,7 +14,7 @@ Scoop 语言的 LLM API 客户端。库的 Cone 坐标是 `scoop:scoop.llm.clien
 
 ```toml
 [dependencies]
-"scoop:scoop.llm.client" = "0.1.1"
+"scoop:scoop.llm.client" = "0.1.2"
 "scoop:scoop.asyncio" = "0.1.1"
 ```
 
@@ -95,21 +95,21 @@ scoop run --example protocol --release --frozen
 
 ## CI 与 registry 发布
 
-[CI](.github/workflows/ci.yml) 和 [Release](.github/workflows/release.yml) 每次运行都从[官方发行索引](https://release.scoop-lang.org/latest.toml)读取一次最新版本。三平台测试、打包、发布和 registry 写入脚本共用这次选定的 Scoop 版本。
+[CI](https://github.com/scoop-lang/scoop-llm/blob/main/.github/workflows/ci.yml) 和 [Release](https://github.com/scoop-lang/scoop-llm/blob/main/.github/workflows/release.yml) 每次运行都从[官方发行索引](https://release.scoop-lang.org/latest.toml)读取一次最新版本。三平台测试、打包、发布和 registry 写入脚本共用这次选定的 Scoop 版本。
 
 CI 在 PR 和推送到 `main` 时运行，在 Linux x86-64、macOS ARM64 和 Windows x64 上检查格式与源码、构建 release 库、运行独立 protocol 示例及完整普通测试。各平台先用 `pm resolve` 解析宿主机生成器和依赖，再用 `pm fetch --locked` 获取锁定的源码及原生库，后续构建使用 `--frozen`。真实服务用例保持默认忽略。
 
-CI 使用 Scoop PM 打包并生成 registry 索引，复用 `scoop-base-cones` 的脚本验证本地 S3 发布、重试和冲突。Actions 中的 `registry-candidate` artifact 包含候选源码包和索引。
+CI 将项目和发布工具签出到并列目录。Scoop PM 按根目录 `Cone.toml` 的 `[publish]` 清单打包源码、测试、示例、文档和许可证。CI 检查候选归档中没有 `tools/` 或 `compiler/`，再用 `scoop-base-cones` 的脚本验证本地 S3 发布、重试和冲突。Actions 中的 `registry-candidate` artifact 包含候选源码包和索引。
 
-[Release](.github/workflows/release.yml) 沿用 `scoop-video` 的流程。手动运行时选择 Git ref 并输入 `scoop/scoop.llm.client/vVERSION`，只生成与标签坐标一致的候选，不读取发布凭据或上传 R2。正式发布由推送版本标签触发；流程复用同一提交在 `main` 上成功的 push CI，未找到时重新运行三平台检查和测试。
+手动运行 Release 时选择 Git ref 并输入 `scoop/scoop.llm.client/vVERSION`，只生成与标签坐标一致的候选，不读取发布凭据或上传 R2。正式发布由推送版本标签触发；流程复用同一提交在 `main` 上成功的 push CI，未找到时重新运行三平台检查和测试。
 
 发布作业读取已配置的 secrets `R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`，以及 variables `R2_ENDPOINT_URL`、`R2_BUCKET_NAME`，上传本次验证过的候选，更新包索引和 registry 首页。相同版本、相同内容可重试，内容冲突时停止。
 
 发布前更新根 `Cone.toml` 的版本，重新解析锁文件并合入 `main`，在对应提交上推送匹配的标签，例如：
 
 ```sh
-git tag scoop/scoop.llm.client/v0.1.1
-git push origin refs/tags/scoop/scoop.llm.client/v0.1.1
+git tag scoop/scoop.llm.client/v0.1.2
+git push origin refs/tags/scoop/scoop.llm.client/v0.1.2
 ```
 
 ## 文档与来源
