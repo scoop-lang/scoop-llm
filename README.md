@@ -1,6 +1,6 @@
 # scoop-llm
 
-Scoop 语言的 LLM API 客户端。库的 Cone 坐标是 `scoop:scoop.llm.client:0.1.0`，源码包名是 `scoop.llm.client`。
+Scoop 语言的 LLM API 客户端。库的 Cone 坐标是 `scoop:scoop.llm.client:0.1.1`，源码包名是 `scoop.llm.client`。
 
 提供类型化请求、普通与流式响应、工具调用数据、可保存的历史、结构化结果解码、token 用量和实际调用计时。协议适配包括 Chat Completions、Responses、Messages、Gemini generateContent／Interactions、Bedrock Converse、Cohere Chat v2、Ollama Chat，以及 Gemini Live、OpenAI Realtime 和 GPT-Live 会话。具体方言、辅助 API 与限制见[覆盖矩阵](docs/COVERAGE.md)。
 
@@ -8,17 +8,17 @@ Scoop 语言的 LLM API 客户端。库的 Cone 坐标是 `scoop:scoop.llm.clien
 
 ## 环境与依赖
 
-使用 Scoop `0.1.0-alpha.3` 及其配套预编译系统库、`scoop.codec` 生成器。asyncio、concurrent、crypto、HTTP／client／asyncio 和 URL 的最低版本已更新到 registry 的 `0.1.1`；core、std、platform、test 保持工具链的 `0.1.0`，JSON 使用 registry 的 `0.1.0`。仓库提交 `Cone.lock`，锁定 macOS ARM64、Linux x86-64 GNU 和 Windows x64 的生产、测试及示例依赖。Windows 将下文的 `scoop` 命令替换为 `sco`。
+请使用最新正式版 Scoop 及其配套系统库。根目录 [Cone.toml](Cone.toml) 在 `[build-dependencies]` 中声明了 `scoop:scoop-codec-generator`。构建本库时，Scoop 会自动获取并在宿主机上构建 `scoop.codec` 生成器，应用无需额外声明或全局安装。Windows 将下文的 `scoop` 命令替换为 `sco`。
 
-本仓库是独立的普通 Cone。应用在自己的 `Cone.toml` 中指定来源，例如应用与本仓库并列时：
+应用可以在自己的 `Cone.toml` 中直接引用 registry 包。
 
 ```toml
 [dependencies]
-"scoop:scoop.llm.client" = { path = "../scoop-llm" }
+"scoop:scoop.llm.client" = "0.1.1"
 "scoop:scoop.asyncio" = "0.1.1"
 ```
 
-应用使用其他系统库时，按实际 import 增加直接依赖；库自身的系统依赖已列在根目录 [Cone.toml](Cone.toml)。编译器与系统库由同一 Scoop 安装提供，无需把本库放回编译器仓库或复制 sysroot。
+本地联调时，如果应用与本仓库并列，可将上面的客户端版本改为 `{ path = "../scoop-llm" }`。应用使用其他库时，按实际 import 增加直接依赖。
 
 ## 最小调用
 
@@ -71,9 +71,12 @@ val result = client.generate(model, request, options)
 
 ## 开发与验证
 
-在本仓库根目录执行：
+仓库提交了 macOS ARM64、Linux x86-64 GNU 和 Windows x64 的生产、测试及示例依赖锁。生成器按构建宿主机解析。在本仓库根目录执行以下命令。
 
 ```sh
+scoop pm resolve
+scoop pm resolve --purpose test
+scoop pm resolve --example protocol
 scoop pm fetch --locked
 scoop pm fetch --locked --purpose test
 scoop pm fetch --locked --example protocol
@@ -92,7 +95,9 @@ scoop run --example protocol --release --frozen
 
 ## CI 与 registry 发布
 
-[CI](.github/workflows/ci.yml) 在 PR 和推送到 `main` 时运行，使用 Scoop `0.1.0-alpha.3`，在 Linux x86-64、macOS ARM64 和 Windows x64 上检查格式与源码、构建 release 库、运行独立 protocol 示例及完整普通测试。Git 按 `.gitattributes` 将 Scoop 源码统一签出为 LF，避免 Windows 的换行转换影响格式检查。依赖先按 `Cone.lock` 获取，后续构建使用 `--frozen`。真实服务用例保持默认忽略。
+[CI](.github/workflows/ci.yml) 和 [Release](.github/workflows/release.yml) 每次运行都从[官方发行索引](https://release.scoop-lang.org/latest.toml)读取一次最新版本。三平台测试、打包、发布和 registry 写入脚本共用这次选定的 Scoop 版本。
+
+CI 在 PR 和推送到 `main` 时运行，在 Linux x86-64、macOS ARM64 和 Windows x64 上检查格式与源码、构建 release 库、运行独立 protocol 示例及完整普通测试。各平台先用 `pm resolve` 解析宿主机生成器和依赖，再用 `pm fetch --locked` 获取锁定的源码及原生库，后续构建使用 `--frozen`。真实服务用例保持默认忽略。
 
 CI 使用 Scoop PM 打包并生成 registry 索引，复用 `scoop-base-cones` 的脚本验证本地 S3 发布、重试和冲突。Actions 中的 `registry-candidate` artifact 包含候选源码包和索引。
 
@@ -103,8 +108,8 @@ CI 使用 Scoop PM 打包并生成 registry 索引，复用 `scoop-base-cones` �
 发布前更新根 `Cone.toml` 的版本，重新解析锁文件并合入 `main`，在对应提交上推送匹配的标签，例如：
 
 ```sh
-git tag scoop/scoop.llm.client/v0.1.0
-git push origin refs/tags/scoop/scoop.llm.client/v0.1.0
+git tag scoop/scoop.llm.client/v0.1.1
+git push origin refs/tags/scoop/scoop.llm.client/v0.1.1
 ```
 
 ## 文档与来源
