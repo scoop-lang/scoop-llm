@@ -4,9 +4,9 @@
 
 ## 0. 工具链与资源边界
 
-本库使用 Scoop `0.1.0-alpha.3` 的显式模式绑定（`case Some(val value)`）、receiver 协程作用域、`eventLoop()` 工厂和 `jsonObject`／`jsonArray`、`Url.copy`、HTTP 配置 DSL。core、std、platform 和测试库使用工具链配套的 `0.1.0`，JSON 使用 registry 的 `0.1.0`；asyncio、concurrent、crypto、HTTP 及其 client／asyncio 适配、URL 的最低依赖版本为 registry 的 `0.1.1`。普通构建不读取编译器仓库或重建系统库。应用通过显式 registry、path 或 Git 来源依赖本 Cone，不能假定它是 sysroot 的内置库。仓库提交 `Cone.lock`，按目标分别锁定生产、测试和已登记的 protocol 示例。
+本库使用支持 `[build-dependencies]` 的 Scoop 工具链，采用显式模式绑定（`case Some(val value)`）、receiver 协程作用域、`eventLoop()` 工厂和 `jsonObject`／`jsonArray`、`Url.copy`、HTTP 配置 DSL。普通依赖及版本要求见根目录 [Cone.toml](../../Cone.toml)。普通构建不读取编译器仓库或重建系统库。应用通过显式 registry、path 或 Git 来源依赖本 Cone，不能假定它是 sysroot 的内置库。仓库提交 `Cone.lock`，按目标分别锁定生产、测试和已登记的 protocol 示例。
 
-可保存类型的 companion 显式声明 codec 接口，并用 `@GenerateWith("scoop.codec", [...])` 生成对应方法；泛型类型保留实际的条件接口约束。生成器属于 Scoop 工具链，不在本仓库复制编译器或另建序列化实现。
+可保存类型的 companion 显式声明 codec 接口，并用 `@GenerateWith("scoop.codec", [...])` 生成对应方法。泛型类型保留实际的条件接口约束。本 Cone 在 `[build-dependencies]` 中声明 `scoop:scoop-codec-generator`。生成器在构建宿主机上运行，无需全局安装，也不参与应用链接。
 
 `ModelCapabilities` 的 20 个默认字段使用普通 `ValueDecoder` 的逐字段读取实现，避免当前生成器为构造器默认参数展开全部组合；编码仍由 `scoop.codec` 生成。解码保持同一记录格式、字段检查与声明默认值，不增加另一套 wire 表示或兼容入口。
 
