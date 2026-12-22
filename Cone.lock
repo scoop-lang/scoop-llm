@@ -4,7 +4,7 @@ format = 2
 root = "."
 purpose = "production"
 target = "aarch64-apple-darwin"
-root-coordinate = "scoop:scoop.llm.client:0.1.1"
+root-coordinate = "scoop:scoop.llm.client:0.1.2"
 
 [[resolutions.nodes]]
 coordinate = "scoop:scoop.asyncio:0.1.1"
@@ -207,7 +207,7 @@ archive = "archives/scoop/scoop.json/0.1.0.tar.zst"
 sha256 = "1f257e191d18dff46d8ed6d057aa5f1171d78166a32fc2acf30bd5be6bc8e01e"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.1"
+coordinate = "scoop:scoop.llm.client:0.1.2"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.1",
@@ -422,7 +422,7 @@ sha256 = "140c8c7e1ec41640d4124232bc345aad807b1a6f2bd0e18aaf855197d3b336c4"
 root = "."
 purpose = "production"
 target = "x86_64-pc-windows-msvc-ucrt"
-root-coordinate = "scoop:scoop.llm.client:0.1.1"
+root-coordinate = "scoop:scoop.llm.client:0.1.2"
 
 [[resolutions.nodes]]
 coordinate = "scoop:scoop.asyncio:0.1.1"
@@ -625,7 +625,7 @@ archive = "archives/scoop/scoop.json/0.1.0.tar.zst"
 sha256 = "1f257e191d18dff46d8ed6d057aa5f1171d78166a32fc2acf30bd5be6bc8e01e"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.1"
+coordinate = "scoop:scoop.llm.client:0.1.2"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.1",
@@ -644,7 +644,7 @@ test-dependencies = []
 
 [resolutions.nodes.source]
 kind = "path"
-path = "../../../Users/chenxu/repos/scoop-llm"
+path = "."
 
 [resolutions.nodes.build-dependencies."scoop.codec"]
 root = "."
@@ -840,7 +840,7 @@ sha256 = "140c8c7e1ec41640d4124232bc345aad807b1a6f2bd0e18aaf855197d3b336c4"
 root = "."
 purpose = "production"
 target = "x86_64-unknown-linux-gnu"
-root-coordinate = "scoop:scoop.llm.client:0.1.1"
+root-coordinate = "scoop:scoop.llm.client:0.1.2"
 
 [[resolutions.nodes]]
 coordinate = "scoop:scoop.asyncio:0.1.1"
@@ -1043,7 +1043,7 @@ archive = "archives/scoop/scoop.json/0.1.0.tar.zst"
 sha256 = "1f257e191d18dff46d8ed6d057aa5f1171d78166a32fc2acf30bd5be6bc8e01e"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.1"
+coordinate = "scoop:scoop.llm.client:0.1.2"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.1",
@@ -1062,7 +1062,7 @@ test-dependencies = []
 
 [resolutions.nodes.source]
 kind = "path"
-path = "../../../Users/chenxu/repos/scoop-llm"
+path = "."
 
 [resolutions.nodes.build-dependencies."scoop.codec"]
 root = "."
@@ -1258,7 +1258,7 @@ sha256 = "140c8c7e1ec41640d4124232bc345aad807b1a6f2bd0e18aaf855197d3b336c4"
 root = "."
 purpose = "test"
 target = "aarch64-apple-darwin"
-root-coordinate = "scoop:scoop.llm.client:0.1.1"
+root-coordinate = "scoop:scoop.llm.client:0.1.2"
 
 [[resolutions.nodes]]
 coordinate = "scoop:scoop.asyncio:0.1.1"
@@ -1461,7 +1461,7 @@ archive = "archives/scoop/scoop.json/0.1.0.tar.zst"
 sha256 = "1f257e191d18dff46d8ed6d057aa5f1171d78166a32fc2acf30bd5be6bc8e01e"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.1"
+coordinate = "scoop:scoop.llm.client:0.1.2"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.1",
@@ -1686,7 +1686,7 @@ sha256 = "140c8c7e1ec41640d4124232bc345aad807b1a6f2bd0e18aaf855197d3b336c4"
 root = "."
 purpose = "test"
 target = "x86_64-pc-windows-msvc-ucrt"
-root-coordinate = "scoop:scoop.llm.client:0.1.1"
+root-coordinate = "scoop:scoop.llm.client:0.1.2"
 
 [[resolutions.nodes]]
 coordinate = "scoop:scoop.asyncio:0.1.1"
@@ -1889,7 +1889,7 @@ archive = "archives/scoop/scoop.json/0.1.0.tar.zst"
 sha256 = "1f257e191d18dff46d8ed6d057aa5f1171d78166a32fc2acf30bd5be6bc8e01e"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.1"
+coordinate = "scoop:scoop.llm.client:0.1.2"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.1",
@@ -1908,7 +1908,7 @@ test-dependencies = ["scoop:scoop.test:0.1.0"]
 
 [resolutions.nodes.source]
 kind = "path"
-path = "../../../Users/chenxu/repos/scoop-llm"
+path = "."
 
 [resolutions.nodes.build-dependencies."scoop.codec"]
 root = "."
@@ -2114,7 +2114,7 @@ sha256 = "140c8c7e1ec41640d4124232bc345aad807b1a6f2bd0e18aaf855197d3b336c4"
 root = "."
 purpose = "test"
 target = "x86_64-unknown-linux-gnu"
-root-coordinate = "scoop:scoop.llm.client:0.1.1"
+root-coordinate = "scoop:scoop.llm.client:0.1.2"
 
 [[resolutions.nodes]]
 coordinate = "scoop:scoop.asyncio:0.1.1"
@@ -2317,7 +2317,7 @@ archive = "archives/scoop/scoop.json/0.1.0.tar.zst"
 sha256 = "1f257e191d18dff46d8ed6d057aa5f1171d78166a32fc2acf30bd5be6bc8e01e"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.1"
+coordinate = "scoop:scoop.llm.client:0.1.2"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.1",
@@ -2336,7 +2336,7 @@ test-dependencies = ["scoop:scoop.test:0.1.0"]
 
 [resolutions.nodes.source]
 kind = "path"
-path = "../../../Users/chenxu/repos/scoop-llm"
+path = "."
 
 [resolutions.nodes.build-dependencies."scoop.codec"]
 root = "."
@@ -2550,7 +2550,7 @@ kind = "executable"
 dependencies = [
     "scoop:scoop.core:0.1.0",
     "scoop:scoop.json:0.1.0",
-    "scoop:scoop.llm.client:0.1.1",
+    "scoop:scoop.llm.client:0.1.2",
     "scoop:scoop.std:0.1.2",
 ]
 test-dependencies = []
@@ -2760,7 +2760,7 @@ archive = "archives/scoop/scoop.json/0.1.0.tar.zst"
 sha256 = "1f257e191d18dff46d8ed6d057aa5f1171d78166a32fc2acf30bd5be6bc8e01e"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.1"
+coordinate = "scoop:scoop.llm.client:0.1.2"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.1",
@@ -2983,14 +2983,14 @@ kind = "executable"
 dependencies = [
     "scoop:scoop.core:0.1.0",
     "scoop:scoop.json:0.1.0",
-    "scoop:scoop.llm.client:0.1.1",
+    "scoop:scoop.llm.client:0.1.2",
     "scoop:scoop.std:0.1.2",
 ]
 test-dependencies = []
 
 [resolutions.nodes.source]
 kind = "path"
-path = "../../../Users/chenxu/repos/scoop-llm/examples/protocol"
+path = "examples/protocol"
 
 [[resolutions.nodes]]
 coordinate = "scoop:scoop.asyncio:0.1.1"
@@ -3193,7 +3193,7 @@ archive = "archives/scoop/scoop.json/0.1.0.tar.zst"
 sha256 = "1f257e191d18dff46d8ed6d057aa5f1171d78166a32fc2acf30bd5be6bc8e01e"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.1"
+coordinate = "scoop:scoop.llm.client:0.1.2"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.1",
@@ -3212,7 +3212,7 @@ test-dependencies = []
 
 [resolutions.nodes.source]
 kind = "path"
-path = "../../../Users/chenxu/repos/scoop-llm"
+path = "."
 
 [resolutions.nodes.build-dependencies."scoop.codec"]
 root = "."
@@ -3416,14 +3416,14 @@ kind = "executable"
 dependencies = [
     "scoop:scoop.core:0.1.0",
     "scoop:scoop.json:0.1.0",
-    "scoop:scoop.llm.client:0.1.1",
+    "scoop:scoop.llm.client:0.1.2",
     "scoop:scoop.std:0.1.2",
 ]
 test-dependencies = []
 
 [resolutions.nodes.source]
 kind = "path"
-path = "../../../Users/chenxu/repos/scoop-llm/examples/protocol"
+path = "examples/protocol"
 
 [[resolutions.nodes]]
 coordinate = "scoop:scoop.asyncio:0.1.1"
@@ -3626,7 +3626,7 @@ archive = "archives/scoop/scoop.json/0.1.0.tar.zst"
 sha256 = "1f257e191d18dff46d8ed6d057aa5f1171d78166a32fc2acf30bd5be6bc8e01e"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.1"
+coordinate = "scoop:scoop.llm.client:0.1.2"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.1",
@@ -3645,7 +3645,7 @@ test-dependencies = []
 
 [resolutions.nodes.source]
 kind = "path"
-path = "../../../Users/chenxu/repos/scoop-llm"
+path = "."
 
 [resolutions.nodes.build-dependencies."scoop.codec"]
 root = "."

@@ -94,18 +94,26 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          path: project
           persist-credentials: false
-      - uses: ./.github/actions/setup-registry
+      - uses: ./project/.github/actions/setup-registry
         with:
           version: ${{ needs.scoop.outputs.version }}
-      - name: Package the Cone and check its release tag
+      - name: Package the Cone and check its contents and release tag
         env:
           TAG: ${{ inputs.tag }}
         run: |
-          scoop-pm package --offline --target-dir "$RUNNER_TEMP/packages"
+          scoop-pm package project --offline --target-dir "$RUNNER_TEMP/packages"
           scoop-pm registry init --root candidate
           scoop-pm registry add --root candidate "$RUNNER_TEMP"/packages/package/scoop/scoop.llm.client/*.tar.zst
-          expected=$(jq -r '"\(.group)/\(.name)/v\(.versions[0].version)"' candidate/packages/scoop/scoop.llm.client.json)
+          index=candidate/packages/scoop/scoop.llm.client.json
+          archive=$(jq -er '.versions[0].archive' "$index")
+          tar -tf "candidate/$archive" > "$RUNNER_TEMP/members.txt"
+          if grep -E '^(compiler|tools)(/|$)' "$RUNNER_TEMP/members.txt"; then
+            echo "::error::Registry tooling was bundled in the client archive"
+            exit 1
+          fi
+          expected=$(jq -r '"\(.group)/\(.name)/v\(.versions[0].version)"' "$index")
           echo "Packaged $expected"
           if [[ -n "$TAG" && "$TAG" != "$expected" ]]; then
             echo "::error::Expected release tag $expected"
