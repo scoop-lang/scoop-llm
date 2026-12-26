@@ -3,7 +3,7 @@ schema = 1
 [cone]
 group = "scoop"
 name = "scoop.llm.client"
-version = "0.1.2"
+version = "0.1.3"
 kind = "library"
 description = "支持多种大模型协议的 Scoop 客户端，提供流式响应、工具调用和实时会话"
 categories = ["ai", "network"]
@@ -14,18 +14,101 @@ repository = "https://github.com/scoop-lang/scoop-llm"
 documentation = "https://github.com/scoop-lang/scoop-llm/blob/main/docs/USAGE.md"
 
 [publish]
-include = ["src", "tests", "examples", "docs", "README.md", "LICENSE-APACHE", "LICENSE-MIT"]
+include = ["src", "platform", "test-web", "tests", "examples", "docs", "README.md", "LICENSE-APACHE", "LICENSE-MIT"]
+
+[[sources]]
+path = "src/client"
+
+[[sources]]
+path = "src/count"
+
+[[sources]]
+path = "src/files"
+
+[[sources]]
+path = "src/metrics"
+
+[[sources]]
+path = "src/model"
+
+[[sources]]
+path = "src/models"
+
+[[sources]]
+path = "src/protocol"
+
+[[sources]]
+path = "src/request"
+
+[[sources]]
+path = "src/response"
+
+[[sources]]
+path = "src/stream"
+
+[[sources]]
+path = "src/endpoint/authentication.scoop"
+
+[[sources]]
+path = "src/endpoint/endpoint.scoop"
+
+[[sources]]
+path = "src/endpoint/provider.scoop"
+
+[[sources]]
+path = "src/endpoint/aws"
+when = { os = ["darwin", "ios", "linux", "hmos", "android", "windows"] }
+
+[[sources]]
+path = "src/session"
+when = { os = ["darwin", "ios", "linux", "hmos", "android", "windows"] }
+
+[[sources]]
+path = "platform/native"
+when = { os = ["darwin", "ios", "linux", "hmos", "android", "windows"] }
+
+[[sources]]
+path = "platform/wasmgc"
+when = { env = "wasmgc" }
+
+[[test.sources]]
+path = "tests"
+when = { os = ["darwin", "ios", "linux", "hmos", "android", "windows"] }
+
+[[test.sources]]
+path = "tests/protocol_support.scoop"
+when = { env = "wasmgc" }
+
+[[test.sources]]
+path = "tests/capability"
+when = { env = "wasmgc" }
+
+[[test.sources]]
+path = "tests/request"
+when = { env = "wasmgc" }
+
+[[test.sources]]
+path = "tests/response"
+when = { env = "wasmgc" }
+
+[[test.sources]]
+path = "tests/metrics"
+when = { env = "wasmgc" }
+
+[[test.sources]]
+path = "tests/stream"
+when = { env = "wasmgc" }
 
 [dependencies]
-"scoop:scoop.asyncio" = "0.1.1"
+"scoop:scoop.asyncio" = "0.1.10"
 "scoop:scoop.core" = "0.1.0"
 "scoop:scoop.concurrent" = "0.1.1"
-"scoop:scoop.crypto" = "0.1.1"
-"scoop:scoop.http" = "0.1.1"
-"scoop:scoop.http.client" = "0.1.1"
-"scoop:scoop.http.asyncio" = "0.1.1"
+"scoop:scoop.crypto" = { version = "0.1.1", when = { os = ["darwin", "ios", "linux", "hmos", "android", "windows"] } }
+"scoop:scoop.http" = "0.1.6"
+"scoop:scoop.http.client" = "0.1.4"
+"scoop:scoop.http.asyncio" = "0.1.4"
 "scoop:scoop.json" = "0.1.0"
-"scoop:scoop.platform" = "0.1.0"
+"scoop:scoop.platform" = "0.1.9"
 "scoop:scoop.std" = "0.1.0"
 "scoop:scoop.url" = "0.1.1"
 
@@ -37,3 +120,7 @@ include = ["src", "tests", "examples", "docs", "README.md", "LICENSE-APACHE", "L
 
 [[examples]]
 path = "examples/protocol"
+
+[[test-cones]]
+path = "test-web"
+when = { env = "wasmgc" }

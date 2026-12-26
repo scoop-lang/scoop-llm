@@ -1,12 +1,18 @@
 # LLM client 架构设计
 
-更新：2026-12-14。实现入口见[覆盖矩阵](COVERAGE.md)，分批验证见[实施记录](PROGRESS.md)。本文确定 `scoop.llm.client` 的协议、方言、provider、模型能力、服务端工具、计时与 token 统计边界；服务商附加信息原样保留并由具体 dialect 提供访问。协议覆盖调查见 [INVESTIGATION.md](INVESTIGATION.md)，传输细节见 [HTTP client 评审](HTTP-CLIENT-REVIEW.md)，具体调用与缺省参数见[使用示例](USAGE.md)。相关架构表述以本文为准，正式 API 合同在实现前写入[库规范](specs/SCOOP-LLM-CLIENT-SPEC.md)。
+更新：2026-12-26。实现入口见[覆盖矩阵](COVERAGE.md)，分批验证见[实施记录](PROGRESS.md)。本文确定 `scoop.llm.client` 的协议、方言、provider、模型能力、服务端工具、计时与 token 统计边界；服务商附加信息原样保留并由具体 dialect 提供访问。协议覆盖调查见 [INVESTIGATION.md](INVESTIGATION.md)，传输细节见 [HTTP client 评审](HTTP-CLIENT-REVIEW.md)，具体调用与缺省参数见[使用示例](USAGE.md)。相关架构表述以本文为准，正式 API 合同在实现前写入[库规范](specs/SCOOP-LLM-CLIENT-SPEC.md)。
 
 本库负责一次生成或显式会话的请求、响应、流、取消和协议数据回传。模型选择、自动切换、工具执行、Agent 循环和会话存储由应用承担。本库作为独立仓库的普通 Scoop Cone，使用配套工具链的序列化和 HTTP 能力，不改变语言、编译 pipeline 或 runtime。
 
 交付范围到既定 LLM API 与相关辅助 API 的封装为止，包括文件、模型查询、token count 和生成任务操作。不得扩展为部署、云资源或账号管理层；供应商与地区的地址由调用方提供，库只处理所选协议必需的请求路径和正文。调研中的独立推理产品不自动成为本任务待办。
 
 [Vercel AI SDK 对照评审](AI-SDK-REVIEW.md)补充了原生客户端工具、按位置的方言扩展、流的读取视图和结构化输出用法；下文已纳入这些调整。
+
+## HTTP 客户端与目标选择
+
+`Cone.toml` 按目标选择 `platform/native` 或 `platform/wasmgc`。两者都从 `LlmClient.open` 进入共享的所有权管理，`LlmHttpClient` 提供 HTTP 操作，原生 `LlmClient` 额外提供依赖 WebSocket 的会话方法。密钥回调、协议编码、重试、流式解码和清理都在共享代码内完成。只有原生签名代码依赖 `scoop.crypto`。
+
+原生 HTTP 的观察者将指标转换为调用相对时间。Fetch 只在收到响应头时记录状态与时间，缺失的精细阶段保留为空。两端将相同的调用时限交给 LLM 层，HTTP 层按平台负责可观测的单次尝试时限。具体差异见[规范](specs/SCOOP-LLM-CLIENT-SPEC.md#01-目标平台)。
 
 ## 1. 核心对象与关系
 

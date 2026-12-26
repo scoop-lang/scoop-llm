@@ -1,0 +1,45 @@
+package scoop.llm.client
+
+import scoop.http.client.HttpAttemptMetrics
+import scoop.http.client.HttpPhaseTiming
+import scoop.time.Instant
+import scoop.time.TimeMark
+
+internal fun LlmAttemptState.observe(metrics: HttpAttemptMetrics) {
+    fun observedPoint(mark: TimeMark?, at: Instant?): LlmTimePoint? {
+        val elapsed = (mark ?: return None) - call.started
+        return Some(LlmTimePoint(at ?: return None, elapsed))
+    }
+    observe(
+        LlmHttpObservation(
+            observedPoint(metrics.requestHeadersAt, metrics.requestHeadersAtUtc),
+            observedPoint(metrics.finalResponseHeadersAt, metrics.finalResponseHeadersAtUtc),
+            metrics.status,
+            readLlmHttpTiming(metrics, call.started)
+        )
+    )
+}
+
+private fun readLlmHttpTiming(metrics: HttpAttemptMetrics, origin: TimeMark): LlmHttpTiming {
+    return LlmHttpTiming(
+        queue = readLlmHttpPhase(metrics.queue, origin),
+        resolve = readLlmHttpPhase(metrics.resolve, origin),
+        connect = readLlmHttpPhase(metrics.connect, origin),
+        proxyTls = readLlmHttpPhase(metrics.proxyTls, origin),
+        proxyHandshake = readLlmHttpPhase(metrics.proxyHandshake, origin),
+        originTls = readLlmHttpPhase(metrics.originTls, origin)
+    )
+}
+
+private fun readLlmHttpPhase(phase: HttpPhaseTiming?, origin: TimeMark): LlmPhaseTiming? {
+    val actual = phase ?: return None
+    return Some(
+        LlmPhaseTiming(
+            actual.startedAt - origin,
+            when (actual.finishedAt) {
+                case Some(val end) -> Some(end - origin)
+                case None -> None
+            }
+        )
+    )
+}

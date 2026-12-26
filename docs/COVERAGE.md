@@ -2,6 +2,15 @@
 
 本页对照当前公开入口、所属 Cone 的测试和[迁移与验证记录](PROGRESS.md)，说明当前交付范围。API 合同见[库规范](specs/SCOOP-LLM-CLIENT-SPEC.md)，调用方式见[使用示例](USAGE.md)。
 
+## 目标平台
+
+| 目标 | 传输与限制 | 验收入口 |
+| --- | --- | --- |
+| Linux、macOS、Windows | 原生 HTTP、WebSocket、SigV4 | 协议测试与原生回环服务 |
+| Wasm GC | Fetch HTTP、SSE、NDJSON、AWS EventStream、内存 multipart。无 WebSocket 会话和内置 SigV4 | 可移植数据与流测试、protocol 示例、[Fetch 应用](../test-web) |
+
+下表按协议说明能力，Web 端另受[宿主限制](USAGE.md#wasm-gc-与-fetch)。回环应用覆盖 Chat Completions 的 429 重试、认证刷新、SSE 增量和用量、文件上传、提前关闭、重定向拒绝与超时，同时校验 Ollama NDJSON 和 ConverseStream 的二进制帧及用量。真实服务验证范围见[验证记录](PROGRESS.md)。
+
 ## 协议与方言
 
 Provider 固定一种 protocol／dialect；模型 ID、URL、认证和 capability 由调用方明确绑定。同一供应商的不同 API 使用不同 provider，不按模型名称切换协议。下表的功能描述的是已实现的适配入口，不宣称任意模型或账号都支持相同能力。

@@ -1,5 +1,16 @@
 # 更新与验证记录
 
+## 2026-12-26  Wasm GC 与 Fetch
+
+使用 Scoop 0.1.14 和 release 配置。Wasm GC 通过 `scoop.http.client` 使用 Fetch。先用基础库候选包联调，发布后将四个目标的依赖锁定至 registry 版本。浏览器使用独立临时应用验证。
+
+| 验证范围 | 结果 |
+| --- | --- |
+| macOS ARM64 | 758 条通过，2 条需要单独指定的真实服务用例忽略 |
+| Wasm GC，Emscripten 7.0.5 和 Node 26 | 76 条通过，protocol 示例通过 |
+| Node 和 Chrome 回环 | Chat 重试与 SSE、Ollama NDJSON、ConverseStream、multipart、取消、超时和重定向策略通过。Chrome 另验证跨域预检与响应头可见性 |
+| 本地部署的 Chat Completions 兼容服务 | macOS ARM64 和 Wasm GC（Node）分别完成列模型、普通生成、流式生成。均读取到用量，文本增量拼接与最终结果一致 |
+
 ## 2026-12-14：工具链、API 与发布流程
 
 使用 `scoop 0.1.0-alpha.3`（`8efe3a6de68016df351e22d29d31375db304005c`），本机目标 `aarch64-apple-darwin`，普通验证全部为 release，不启用 GC stress。相关 API 的问题与替换入口见[审查记录](REVIEW.md)。

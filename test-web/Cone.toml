@@ -1,0 +1,15 @@
+schema = 1
+
+[cone]
+group = "scoop.tests"
+name = "llmfetch"
+version = "0.1.0"
+kind = "executable"
+
+[dependencies]
+"scoop:scoop.llm.client" = { path = ".." }
+"scoop:scoop.core" = "0.1.0"
+"scoop:scoop.std" = "0.1.0"
+"scoop:scoop.asyncio" = "0.1.10"
+"scoop:scoop.http.client" = "0.1.4"
+"scoop:scoop.url" = "0.1.1"

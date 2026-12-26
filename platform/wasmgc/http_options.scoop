@@ -1,0 +1,18 @@
+package scoop.llm.client
+
+import scoop.http.client.*
+
+internal fun llmHttpCallOptions(
+    http: HttpClient,
+    options: LlmCallOptions,
+    attempt: LlmAttemptState
+): HttpCallOptions = httpCallOptions {
+    this.redirect = Some(HttpFetchRedirect.Error)
+    this.useCookies = false
+    this.timeouts = Some(
+        httpTimeoutOptions {
+            this.responseHeaders = options.timeouts.responseHeaders
+            this.readIdle = options.timeouts.readIdle
+        }
+    )
+}

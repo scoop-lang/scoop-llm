@@ -1,0 +1,21 @@
+package scoop.llm.client
+
+import scoop.http.HttpField
+
+public interface LlmAuth {
+    public suspend fun fields(request: LlmAuthRequest): Array<HttpField>
+    public companion object {
+        public fun none(): LlmAuth = NoLlmAuth()
+        public fun bearer(token: String): LlmAuth = BearerLlmAuth(token)
+        public fun bearer(token: suspend () -> String): LlmAuth = CallbackHeaderLlmAuth(
+            "Authorization",
+            token,
+            "Bearer "
+        )
+        public fun header(name: String, value: String): LlmAuth = HeaderLlmAuth(name, value)
+        public fun header(name: String, value: suspend () -> String): LlmAuth =
+            CallbackHeaderLlmAuth(name, value)
+    }
+}
+
+internal val llmAuthNeverIndex: Boolean = false
