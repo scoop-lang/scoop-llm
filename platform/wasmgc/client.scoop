@@ -1,0 +1,12 @@
+package scoop.llm.client
+
+import scoop.asyncio.*
+import scoop.http.client.HttpClient
+
+/** A reusable generation client with explicit ownership of calls and optional HTTP transport. */
+public class LlmClient private constructor(state: LlmClientState) : LlmHttpClient(state) {
+    public companion object {
+        public suspend fun open(scope: CoroutineScope, httpClient: HttpClient? = None): LlmClient =
+            LlmClient(openLlmClientState(scope, httpClient))
+    }
+}

@@ -88,6 +88,53 @@ jobs:
       - name: Run protocol and loopback network tests
         run: '"$DRIVER" test . --release --frozen'
 
+  wasm:
+    needs: scoop
+    if: ${{ !inputs.skip-tests }}
+    name: wasm32-unknown-wasmgc
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    env:
+      TARGET: wasm32-unknown-wasmgc
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+      - uses: scoop-lang/scoop-base-cones/.github/actions/install-scoop@151c2248196a7ef5790cd40433bb9788330a51d84f6126f37c95fb919e4df7b3
+        with:
+          version: ${{ needs.scoop.outputs.version }}
+          target: ${{ env.TARGET }}
+      - name: Install the host SDK for the codec generator
+        run: scoopup target add x86_64-unknown-linux-gnu --skip-docs
+      - uses: scoop-lang/scoop-base-cones/.github/actions/install-emscripten@151c2248196a7ef5790cd40433bb9788330a51d84f6126f37c95fb919e4df7b3
+      - name: Resolve the WebAssembly library, tests and consumers
+        run: |
+          prepare_dependencies() {
+            for delay in 0 5 15; do
+              sleep "$delay"
+              if scoop pm resolve --target "$TARGET" "$@" && scoop pm fetch --locked --target "$TARGET" "$@"; then
+                return 0
+              fi
+            done
+            return 1
+          }
+          prepare_dependencies
+          prepare_dependencies --purpose test
+          prepare_dependencies --example protocol
+          prepare_dependencies --test-cone test-web
+      - name: Test portable protocols and the public example
+        run: |
+          scoop fmt --check --test-cones
+          scoop test . --target "$TARGET" --release --frozen
+          scoop run --example protocol --target "$TARGET" --release --frozen
+      - name: Run the Fetch client against a loopback server
+        run: |
+          scoop build --test-cone test-web --target "$TARGET" --release --frozen
+          node test-web/run.mjs
+
   candidate:
     needs: scoop
     runs-on: ubuntu-26.04

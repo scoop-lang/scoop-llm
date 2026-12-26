@@ -1,0 +1,35 @@
+package scoop.llm.client
+
+import scoop.http.client.*
+
+internal fun llmHttpCallOptions(
+    http: HttpClient,
+    options: LlmCallOptions,
+    attempt: LlmAttemptState
+): HttpCallOptions {
+    val base = http.defaultTimeouts
+    val timeouts = httpTimeoutOptions {
+        this.total = None
+        this.poolAcquire = base.poolAcquire
+        this.responseHeaders = options
+            .timeouts
+            .responseHeaders
+        this.resolve = base.resolve
+        this.connect = base.connect
+        this.tlsHandshake = base.tlsHandshake
+        this.readIdle = options.timeouts.readIdle
+        this.writeIdle = options.timeouts.writeIdle
+        this.proxyHandshake = base.proxyHandshake
+    }
+    return httpCallOptions {
+        this.timeouts = Some(timeouts)
+        this.redirects = Some(httpRedirectOptions { this.enabled = false })
+        this.retries = Some(httpRetryOptions { this.maxRetries = 0L })
+        this.authentication = Some(
+            httpAuthenticationOptions()
+        )
+        this.useCookies = false
+        this.cacheMode = HttpCacheMode.Bypass
+        this.observer = Some(HttpObserver(suspend { event -> attempt.observe(event.metrics) }))
+    }
+}

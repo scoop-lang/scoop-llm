@@ -1,0 +1,150 @@
+package scoop.tests.llmfetch
+
+import scoop.asyncio.*
+import scoop.http.client.*
+import scoop.llm.client.*
+import scoop.time.Duration
+import scoop.url.Url
+
+private fun expect(ok: Boolean, detail: String) {
+    if (!ok) throw IllegalStateException(Some(detail))
+}
+
+private fun <T> present(value: T?): Boolean = when (value) {
+    case Some(_) -> true
+    case None -> false
+}
+
+private suspend fun <E : Throwable> failure(block: suspend () -> Unit): E {
+    try {
+        block()
+    } catch (error: Throwable) {
+        if (error is E) return error
+        throw error
+    }
+    throw IllegalStateException(Some("expected failure"))
+}
+
+private class Tokens {
+    var count = 0L
+    fun next(): String {
+        count += 1L
+        return "test-" + count.toString()
+    }
+}
+
+private suspend fun generation(client: LlmClient, base: Url, request: LlmRequest) {
+    val tokens = Tokens()
+    val endpoint = LlmEndpoint(
+        Providers.openAiChat(),
+        LlmAuth.bearer(suspend { tokens.next() }),
+        Some(base)
+    )
+    val model = endpoint.model("retry")
+    val finished = ArrayList<LlmCallMetadata>()
+    val options = llmCallOptions {
+        this.onFinished = Some(
+            suspend { metadata ->
+                finished.add(metadata);
+                Unit
+            }
+        )
+    }
+    val result = client.generate(model, request, options)
+    expect(result.text == "你好" && tokens.count == 2L, "retried generation")
+    expect(
+        finished.size == 1L && finished[0L].outcome == LlmCallOutcome.Completed,
+        "completion callback"
+    )
+    val attempts = result.metadata.attempts
+    expect(attempts.size == 2L && attempts[0L].status == Some(429U), "service rejection")
+    val last = attempts[1L]
+    expect(last.status == Some(200U) && last.requestId == Some("req-2"), "response metadata")
+    expect(
+        !present(last.request.sent) && !present(last.http.connect),
+        "unobservable network phases"
+    )
+    expect(present(last.response.received) && present(last.response.completed), "response timing")
+
+    val streamed = verifyStream(client, endpoint.model("stream"), request)
+    expect(streamed.metadata.callId != result.metadata.callId, "unique calls")
+    expect(streamed.response.usage.tokens.totalTokens == Some(7L), "usage tail")
+    val ollama = LlmEndpoint(Providers.ollamaChat(), LlmAuth.none(), Some(base))
+    verifyStream(client, ollama.model("ndjson"), request)
+    val converse = LlmEndpoint(Providers.bedrockConverse(), LlmAuth.bearer("test"), Some(base))
+    verifyStream(client, converse.model("binary"), request)
+}
+
+private suspend fun verifyStream(
+    client: LlmClient,
+    model: LlmModel,
+    request: LlmRequest
+): LlmResult {
+    val stream = client.openStream(model, request, retention = StreamRetention.Result)
+    val text = stream
+        .useAsync suspend { opened ->
+            val deltas = opened.textDeltas()
+            var content = ""
+            while (true) {
+                val delta = deltas.next() ?: break
+                content = content + delta.text
+            }
+            content
+        }
+    val complete = stream.result()
+    expect(text == "你好" && text == complete.text, "stream result for " + model.id)
+    expect(complete.response.usage.tokens.outputTokens == Some(2L), "stream usage for " + model.id)
+    expect(present(complete.metadata.attempts[0L].response.firstText), "first text")
+    return complete
+}
+
+private suspend fun lifetime(client: LlmClient, base: Url, request: LlmRequest) {
+    val endpoint = LlmEndpoint(
+        Providers.openAiChat(),
+        LlmAuth.header("api-key", "test"),
+        Some(base)
+    )
+    val upload = LlmFileUpload("data.bin", [0.toByte(), 255.toByte(), 42.toByte()])
+    expect(client.uploadFile(endpoint, upload).file.id == "file-1", "multipart upload")
+    val stream = client.openStream(endpoint.model("cancel"), request)
+    expect(stream.textDeltas().next()!!.text == "你", "incremental read before EOF")
+    stream.close()
+    stream.close()
+    expect(stream.metadata.outcome == LlmCallOutcome.Cancelled, "early stream close")
+
+    failure<HttpFetchException> { client.generate(endpoint.model("redirect"), request) }
+    val timeout = failure<HttpTimeoutException> {
+        client
+            .generate(
+                endpoint.model("stall"),
+                request,
+                llmCallOptions {
+                    timeouts { this.responseHeaders = Some(Duration.milliseconds(250L)) }
+                }
+            )
+    }
+    expect(timeout.phase == HttpTimeoutPhase.ResponseHeaders, "header deadline")
+    val idle = failure<HttpTimeoutException> {
+        client
+            .generate(
+                endpoint.model("idle"),
+                request,
+                llmCallOptions { timeouts { this.readIdle = Some(Duration.milliseconds(250L)) } }
+            )
+    }
+    expect(idle.phase == HttpTimeoutPhase.ReadIdle, "body deadline")
+}
+
+fun main(args: Array<String>) {
+    val base = Url.parse(args[1L])
+    val request = LlmRequest([Message([Text("问候")])])
+    eventLoop()
+        .run {
+            withLlmClient suspend { client -> generation(client, base, request) }
+            withHttpClient(httpClientConfig { this.redirect = HttpFetchRedirect.Follow }) { http ->
+                withLlmClient(Some(http)) suspend { client -> lifetime(client, base, request) }
+                expect(!http.isClosed, "borrowed transport")
+            }
+            println("LLM Fetch passed")
+        }
+}

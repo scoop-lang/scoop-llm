@@ -14,6 +14,14 @@
 
 服务商附加信息（包括计费字段）全部保留在对应响应、usage 或事件的原生 JsonValue 中，由具体 dialect 按需提供只读访问。保留原始字段、数字 token、未知内容及缺失／null／零的区别，不推算或归一化这些信息，不为其增加公共数据模型、生成流程或统一扩展接口。缓存相关附加信息同样只保留原文，不推导 TTL、刷新规则、到期时间或有效性。实际 LLM 协议内容、token 统计与客户端计时仍按各自合同处理。
 
+### 0.1 目标平台
+
+原生目标和 `wasm32-unknown-wasmgc` 共用 `LlmClient.open`、`withLlmClient` 和可关闭的 HTTP 操作基类 `LlmHttpClient`。生成、流式生成、token 计数、模型、文件、已存响应和交互等操作沿用同一组调用签名、协议编解码、调用所有权、重试和结果保留规则。WebSocket 会话及内置 `LlmAuth.awsSigV4` 签名只在原生目标提供。Wasm GC 仍可用自定义认证访问兼容的 Converse 和 ConverseStream 端点。
+
+Wasm GC 由 `scoop.http.client` 调用宿主 Fetch。每次请求都拒绝重定向并省略浏览器凭据，包括借用设置了自动跟随的 HTTP 客户端时。内置 bearer 与 header 认证显式提供字段。原生端设置 `neverIndex`，Fetch 的压缩策略由宿主控制，应用显式要求 `neverIndex` 时由 HTTP 库拒绝。可用请求头、可读响应头以及跨域请求均遵循宿主限制。
+
+Wasm GC 的总时限覆盖完整调用，响应头时限覆盖发起 Fetch 至返回 Response，读空闲时限约束每次等待正文数据的时间。Fetch 一次提交请求字节，无法单独观测或控制写空闲，`writeIdle` 只在原生端生效。收到 Response 时记录收到响应头的时间与状态码，发送时刻和连接阶段保持 None。请求 ID 只读取宿主公开的字段。客户端调用 ID 和 multipart 边界使用宿主提供的安全随机数。
+
 ## 1. 公共 token 用量
 
 `TokenUsage` 是不可变的归一化计数快照。以下构造参数均为 `Long?`，缺省 None：

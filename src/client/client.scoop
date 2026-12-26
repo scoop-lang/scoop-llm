@@ -2,41 +2,11 @@ package scoop.llm.client
 
 import scoop.asyncio.*
 import scoop.http.client.HttpClient
-import scoop.http.client.HttpWebSocketOptions
-import scoop.http.client.httpWebSocketOptions
 import scoop.url.UrlQuery
 
-/** A reusable generation client with explicit ownership of calls and optional HTTP transport. */
-public class LlmClient private constructor(internal val state: LlmClientState) : AsyncCloseable {
-    public companion object {
-        public suspend fun open(scope: CoroutineScope, httpClient: HttpClient? = None): LlmClient {
-            scope.job.ensureActive()
-            ensureActive()
-            val http = httpClient ?: HttpClient.open(scope)
-            val owned = when (httpClient) {
-                case None -> true;
-                case Some(_) -> false
-            }
-            val state = LlmClientState(currentEventLoop(), http, owned)
-            try {
-                startLlmOwner(state, scope)
-                scope.job.ensureActive()
-                ensureActive()
-                if (!state.lock.withLock { state.adopted }) throw LlmClientClosedException()
-                return LlmClient(state)
-            } catch (error: Throwable) {
-                try {
-                    if (state.lock.withLock { state.adopted })
-                        closeLlmClient(state)
-                    else if (owned) http.close()
-                } catch (cleanup: Throwable) {
-                    throw ResourceUseException(error, cleanup)
-                }
-                throw error
-            }
-        }
-    }
-
+/** HTTP operations shared by the native and Fetch clients. */
+public abstract class LlmHttpClient internal constructor(internal val state: LlmClientState) :
+    AsyncCloseable {
     public val isClosed: Boolean get() = state.lock.withLock { state.closed }
 
     public suspend fun generate(
@@ -202,88 +172,6 @@ public class LlmClient private constructor(internal val state: LlmClientState) :
         block: suspend (LlmStream) -> T
     ): T = openStream(model, request, options, retention).useAsync(block)
 
-    public suspend fun openResponsesSession(
-        endpoint: LlmEndpoint,
-        handshakeOptions: LlmCallOptions = llmCallOptions(),
-        webSocketOptions: HttpWebSocketOptions = httpWebSocketOptions()
-    ): ResponsesSession = openResponsesSessionState(
-        state,
-        endpoint,
-        handshakeOptions,
-        webSocketOptions
-    )
-
-    public suspend fun <T> withResponsesSession(
-        endpoint: LlmEndpoint,
-        handshakeOptions: LlmCallOptions = llmCallOptions(),
-        webSocketOptions: HttpWebSocketOptions = httpWebSocketOptions(),
-        block: suspend (ResponsesSession) -> T
-    ): T = openResponsesSession(endpoint, handshakeOptions, webSocketOptions).useAsync(block)
-
-    public suspend fun openGeminiLiveSession(
-        model: LlmModel,
-        setup: GeminiLiveSetup = GeminiLiveSetup(),
-        openingOptions: LlmCallOptions = llmCallOptions(),
-        webSocketOptions: HttpWebSocketOptions = httpWebSocketOptions()
-    ): GeminiLiveSession = openGeminiLiveSessionState(
-        state,
-        model,
-        setup,
-        openingOptions,
-        webSocketOptions
-    )
-
-    public suspend fun <T> withGeminiLiveSession(
-        model: LlmModel,
-        setup: GeminiLiveSetup = GeminiLiveSetup(),
-        openingOptions: LlmCallOptions = llmCallOptions(),
-        webSocketOptions: HttpWebSocketOptions = httpWebSocketOptions(),
-        block: suspend (GeminiLiveSession) -> T
-    ): T = openGeminiLiveSession(model, setup, openingOptions, webSocketOptions).useAsync(block)
-
-    public suspend fun openRealtimeSession(
-        model: LlmModel,
-        configuration: RealtimeConfiguration = RealtimeConfiguration(),
-        openingOptions: LlmCallOptions = llmCallOptions(),
-        webSocketOptions: HttpWebSocketOptions = httpWebSocketOptions()
-    ): RealtimeSession = openRealtimeSessionState(
-        state,
-        model,
-        configuration,
-        openingOptions,
-        webSocketOptions
-    )
-
-    public suspend fun <T> withRealtimeSession(
-        model: LlmModel,
-        configuration: RealtimeConfiguration = RealtimeConfiguration(),
-        openingOptions: LlmCallOptions = llmCallOptions(),
-        webSocketOptions: HttpWebSocketOptions = httpWebSocketOptions(),
-        block: suspend (RealtimeSession) -> T
-    ): T = openRealtimeSession(model, configuration, openingOptions, webSocketOptions)
-        .useAsync(block)
-
-    public suspend fun openGptLiveSession(
-        model: LlmModel,
-        setup: GptLiveSetup = GptLiveSetup(),
-        openingOptions: LlmCallOptions = llmCallOptions(),
-        webSocketOptions: HttpWebSocketOptions = httpWebSocketOptions()
-    ): GptLiveSession = openGptLiveSessionState(
-        state,
-        model,
-        setup,
-        openingOptions,
-        webSocketOptions
-    )
-
-    public suspend fun <T> withGptLiveSession(
-        model: LlmModel,
-        setup: GptLiveSetup = GptLiveSetup(),
-        openingOptions: LlmCallOptions = llmCallOptions(),
-        webSocketOptions: HttpWebSocketOptions = httpWebSocketOptions(),
-        block: suspend (GptLiveSession) -> T
-    ): T = openGptLiveSession(model, setup, openingOptions, webSocketOptions).useAsync(block)
-
     public override suspend fun close() {
         closeLlmClient(state)
     }
@@ -296,4 +184,34 @@ public suspend fun <T> withLlmClient(
 ): T = coroutineScope suspend {
     val scope = this
     LlmClient.open(scope, httpClient).useAsync(block)
+}
+
+internal suspend fun openLlmClientState(
+    scope: CoroutineScope,
+    httpClient: HttpClient?
+): LlmClientState {
+    scope.job.ensureActive()
+    ensureActive()
+    val http = httpClient ?: HttpClient.open(scope)
+    val owned = when (httpClient) {
+        case None -> true;
+        case Some(_) -> false
+    }
+    val state = LlmClientState(currentEventLoop(), http, owned)
+    try {
+        startLlmOwner(state, scope)
+        scope.job.ensureActive()
+        ensureActive()
+        if (!state.lock.withLock { state.adopted }) throw LlmClientClosedException()
+        return state
+    } catch (error: Throwable) {
+        try {
+            if (state.lock.withLock { state.adopted })
+                closeLlmClient(state)
+            else if (owned) http.close()
+        } catch (cleanup: Throwable) {
+            throw ResourceUseException(error, cleanup)
+        }
+        throw error
+    }
 }

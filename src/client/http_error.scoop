@@ -12,6 +12,7 @@ internal suspend fun readLlmRejection(
     options: LlmCallOptions,
     attempt: LlmAttemptState
 ): LlmServiceException? {
+    attempt.receiveHeaders(response.status)
     identifyLlmRequest(response.fields, attempt)
     if (response.status >= 200U && response.status < 300U) return None
     attempt.retryAfter = llmRetryAfter(response.fields)
