@@ -1,6 +1,6 @@
 # scoop-llm
 
-Scoop 语言的 LLM API 客户端。库的 Cone 坐标是 `scoop:scoop.llm.client:0.1.3`，源码包名是 `scoop.llm.client`。
+Scoop 语言的 LLM API 客户端。库的 Cone 坐标是 `scoop:scoop.llm.client:0.1.4`，源码包名是 `scoop.llm.client`。
 
 提供类型化请求、普通与流式响应、工具调用数据、可保存的历史、结构化结果解码、token 用量和实际调用计时。协议适配包括 Chat Completions、Responses、Messages、Gemini generateContent／Interactions、Bedrock Converse、Cohere Chat v2、Ollama Chat，以及 Gemini Live、OpenAI Realtime 和 GPT-Live 会话。具体方言、辅助 API 与限制见[覆盖矩阵](docs/COVERAGE.md)。
 
@@ -14,7 +14,7 @@ Scoop 语言的 LLM API 客户端。库的 Cone 坐标是 `scoop:scoop.llm.clien
 
 ```toml
 [dependencies]
-"scoop:scoop.llm.client" = "0.1.3"
+"scoop:scoop.llm.client" = "0.1.4"
 "scoop:scoop.asyncio" = "0.1.10"
 ```
 
@@ -121,8 +121,8 @@ CI 将项目和发布工具签出到并列目录。Scoop PM 按根目录 `Cone.t
 发布前更新根 `Cone.toml` 的版本，重新解析锁文件并合入 `main`，在对应提交上推送匹配的标签，例如：
 
 ```sh
-git tag scoop/scoop.llm.client/v0.1.3
-git push origin refs/tags/scoop/scoop.llm.client/v0.1.3
+git tag scoop/scoop.llm.client/v0.1.4
+git push origin refs/tags/scoop/scoop.llm.client/v0.1.4
 ```
 
 ## 文档与来源

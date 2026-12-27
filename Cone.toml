@@ -3,7 +3,7 @@ schema = 1
 [cone]
 group = "scoop"
 name = "scoop.llm.client"
-version = "0.1.3"
+version = "0.1.4"
 kind = "library"
 description = "支持多种大模型协议的 Scoop 客户端，提供流式响应、工具调用和实时会话"
 categories = ["ai", "network"]

@@ -272,6 +272,8 @@ suspend fun collectStreaming(client: LlmClient, model: LlmModel): LlmResult {
 
 ## 5. 客户端工具与服务端搜索、保存后继续
 
+Messages 流式调用无参数工具时，服务可能在 `input: {}` 后发送空字符串片段。客户端保留空对象和调用 ID，供后续请求回传工具结果。请等候选完成后再使用 `clientToolCalls`，不要在收到参数片段时执行工具。
+
 工具都在同一个 tools 数组中；服务端工具不要求一个假的执行函数。下例假定 model 支持这两类工具的组合，应用只执行自己声明的 `lookup_weather`，完成一轮客户端工具回传。
 
 供应商定义格式、应用执行的 shell 等工具使用 ClientNative；它与 ClientFunction／ClientCustom 一样返回客户端调用。只有真正由服务端执行的工具才使用 Server。原生工具配置由 dialect 提供，库不自动执行任何客户端工具。
