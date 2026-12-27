@@ -7,6 +7,44 @@ import scoop.test.*
 @Test
 private class MessagesStreamToolTest {
     @Test
+    fun `Messages empty input deltas preserve a no-argument tool call and its history`() {
+        for (retention in [StreamRetention.Result, StreamRetention.EventsOnly]) {
+            val decoder = messagesStream(retention, [messagesStreamFunction()])
+            messagesStartBlock(
+                decoder,
+                0L,
+                "{\"type\":\"tool_use\",\"id\":\"read\",\"name\":\"lookup\",\"input\":{}}"
+            )
+            val delta = messagesInputDelta(decoder, 0L, "")
+            when (delta.events[0L]) {
+                case ToolInputDelta(val value) -> assertEquals(Some("read"), value.reference!!.id)
+                else -> fail()
+            }
+            assertEquals(0L, messagesStopBlock(decoder, 0L).events.size)
+            val final = messagesFinish(decoder, "tool_use")
+            when (final.events[0L]) {
+                case ClientToolCall(_, val call) -> {
+                    assertTrue(call.isExecutable)
+                    assertEquals(Some("read"), call.reference.id)
+                    when (call.input) {
+                        case JsonArguments(val args) -> assertEquals("{}", args.rawText)
+                        else -> fail()
+                    }
+                }
+
+                else -> fail()
+            }
+            if (retention == StreamRetention.Result) {
+                val response = decoder.response()
+                assertEquals(1L, response.clientToolCalls.size)
+                val block = messagesHistory(response)["content"]!![0L]
+                assertEquals("read", block["id"]!!.asString())
+                assertEquals("{}", Json.stringify(block["input"]!!))
+            }
+        }
+    }
+
+    @Test
     fun `Messages completed client input waits for candidate completion in both retention modes`() {
         for (retention in [StreamRetention.Result, StreamRetention.EventsOnly]) {
             val decoder = messagesStream(retention, [messagesStreamFunction()])
@@ -20,7 +58,9 @@ private class MessagesStreamToolTest {
                 case ToolInputDelta(val value) -> assertEquals(Some("c1"), value.reference!!.id);
                 else -> fail()
             }
+            messagesInputDelta(decoder, 0L, "")
             messagesInputDelta(decoder, 0L, "2}")
+            messagesInputDelta(decoder, 0L, "")
             assertEquals(0L, messagesStopBlock(decoder, 0L).events.size)
             val final = messagesFinish(decoder, "tool_use")
             when (final.events[0L]) {
@@ -59,6 +99,8 @@ private class MessagesStreamToolTest {
         for (
             (input, reason) in [
                 ("{\"count\":", "tool_use"),
+                (" ", "tool_use"),
+                ("", "max_tokens"),
                 ("{\"count\":", "max_tokens"),
                 ("[]", "tool_use"),
                 ("{\"count\":1}", "pause_turn")
@@ -84,7 +126,7 @@ private class MessagesStreamToolTest {
 
                         case Incomplete(val raw) -> {
                             assertTrue(reason != "tool_use");
-                            assertEquals(input, raw)
+                            assertEquals(if (input == "") "{}" else input, raw)
                         }
 
                         else -> fail()

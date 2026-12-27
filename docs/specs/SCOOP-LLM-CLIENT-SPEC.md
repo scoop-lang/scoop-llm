@@ -353,7 +353,9 @@ MessagesProtocol 实现 LlmSseProtocol，沿用第 11 节的网络寿命、读�
 
 text_delta、thinking_delta、signature_delta 分别拼接相应字段，签名保持不透明；citations_delta 逐项追加 citation。新增 LlmEvent.Citation(location, partIndex, citation) 与 ServerToolActivity(location, activity)，使引用与服务端活动在 EventsOnly 下也能读取。初始 block 内已有的文本与引用同样交付，签名／redacted thinking 通过 Native 事件可见。搜索调用与结果沿第 12 节分别交付共享 ID 的活动，不进入客户端工具执行列表。
 
-tool_use／server_tool_use 的 input_json_delta 拼接 partial_json；初始 input={} 是流式参数的占位起点，有 delta 时用拼接结果替换，而非与 `{}` 连接。非空初始 input 不得同时追加流式参数。客户端调用在 block_stop 后保留必要参数，直到 message_delta 给出最终 stop_reason 才交付 ClientToolCall，防止随后 max_tokens／pause_turn 被误报为可执行调用。有效 JSON object 沿普通响应规则解释，损坏 JSON 为 Invalid，非完整候选为 Incomplete；无效原文通过事件和 ClientToolInput 保存，不能伪造合法 history。服务端输入不能解释为 object 时按协议错误报告。
+tool_use／server_tool_use 的 input_json_delta 按顺序拼接 partial_json。初始 input={} 时，若所有片段均为空字符串或没有片段，保留原始空对象。空片段照常交付增量事件。只要出现过非空片段，就用拼接结果替换初始对象，空白字符也参与拼接。非空初始 input 不得同时追加流式参数。
+
+客户端调用在 block_stop 后保留必要参数，直到 message_delta 给出最终 stop_reason 才交付 ClientToolCall，防止随后 max_tokens／pause_turn 被误报为可执行调用。有效 JSON object 沿普通响应规则解释，损坏 JSON 为 Invalid，非完整候选为 Incomplete。无效原文通过事件和 ClientToolInput 保存，不能伪造合法 history。服务端输入不能解释为 object 时按协议错误报告。
 
 message_delta 的 usage 是累计快照，与 message_start 按字段递归合并；未出现或 null 不擦除前值，不把快照相加。首次非 null stop_reason 要求所有 block 已结束；之后仅允许相同停止原因与尾部 usage／元数据。CandidateFinished 在该点交付，usage 仍为 Partial，只有 message_stop 才标 Final 并结束流。没有 block 的正常零输出响应也合法。重复 start／stop、停止原因变化、结束后内容、错误事件或缺失 message_stop 的 EOF 均失败，不自动重试或接续。
 

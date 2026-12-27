@@ -21,7 +21,8 @@ internal class MessagesStreamTool public constructor(
         if (call.input.kind != JsonValueKind.Object || call.input.size != 0L)
             throw DecodingException(path, "streamed tool input requires an initial empty object")
         val fragment = messagesStreamString(delta, "partial_json", path)
-        streamed = true
+        // Empty deltas still produce events, but leave an initial {} intact.
+        if (fragment != "") streamed = true
         input.append(fragment)
         if (server)
             batch.native("messages.server_tool.input", delta, Some(location), false)

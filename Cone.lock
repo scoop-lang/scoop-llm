@@ -4,7 +4,7 @@ format = 2
 root = "."
 purpose = "production"
 target = "aarch64-apple-darwin"
-root-coordinate = "scoop:scoop.llm.client:0.1.3"
+root-coordinate = "scoop:scoop.llm.client:0.1.4"
 
 [[resolutions.nodes]]
 coordinate = "scoop:scoop.asyncio:0.1.10"
@@ -207,7 +207,7 @@ archive = "archives/scoop/scoop.json/0.1.4.tar.zst"
 sha256 = "0462afa71d085945307aba6d008fa7454700357b8b117cb20893f8f2e7aa962b"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.3"
+coordinate = "scoop:scoop.llm.client:0.1.4"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.10",
@@ -422,7 +422,7 @@ sha256 = "761a13013978c6c0cc5ab1e79f51aae17f7d0b4bfb4a5a94964f37a06a0446fa"
 root = "."
 purpose = "production"
 target = "wasm32-unknown-wasmgc"
-root-coordinate = "scoop:scoop.llm.client:0.1.3"
+root-coordinate = "scoop:scoop.llm.client:0.1.4"
 
 [[resolutions.nodes]]
 coordinate = "scoop:scoop.asyncio:0.1.10"
@@ -574,7 +574,7 @@ archive = "archives/scoop/scoop.json/0.1.4.tar.zst"
 sha256 = "0462afa71d085945307aba6d008fa7454700357b8b117cb20893f8f2e7aa962b"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.3"
+coordinate = "scoop:scoop.llm.client:0.1.4"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.10",
@@ -748,7 +748,7 @@ sha256 = "761a13013978c6c0cc5ab1e79f51aae17f7d0b4bfb4a5a94964f37a06a0446fa"
 root = "."
 purpose = "production"
 target = "x86_64-pc-windows-msvc-ucrt"
-root-coordinate = "scoop:scoop.llm.client:0.1.3"
+root-coordinate = "scoop:scoop.llm.client:0.1.4"
 
 [[resolutions.nodes]]
 coordinate = "scoop:scoop.asyncio:0.1.10"
@@ -951,7 +951,7 @@ archive = "archives/scoop/scoop.json/0.1.4.tar.zst"
 sha256 = "0462afa71d085945307aba6d008fa7454700357b8b117cb20893f8f2e7aa962b"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.3"
+coordinate = "scoop:scoop.llm.client:0.1.4"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.10",
@@ -1166,7 +1166,7 @@ sha256 = "761a13013978c6c0cc5ab1e79f51aae17f7d0b4bfb4a5a94964f37a06a0446fa"
 root = "."
 purpose = "production"
 target = "x86_64-unknown-linux-gnu"
-root-coordinate = "scoop:scoop.llm.client:0.1.3"
+root-coordinate = "scoop:scoop.llm.client:0.1.4"
 
 [[resolutions.nodes]]
 coordinate = "scoop:scoop.asyncio:0.1.10"
@@ -1369,7 +1369,7 @@ archive = "archives/scoop/scoop.json/0.1.4.tar.zst"
 sha256 = "0462afa71d085945307aba6d008fa7454700357b8b117cb20893f8f2e7aa962b"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.3"
+coordinate = "scoop:scoop.llm.client:0.1.4"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.10",
@@ -1584,7 +1584,7 @@ sha256 = "761a13013978c6c0cc5ab1e79f51aae17f7d0b4bfb4a5a94964f37a06a0446fa"
 root = "."
 purpose = "test"
 target = "aarch64-apple-darwin"
-root-coordinate = "scoop:scoop.llm.client:0.1.3"
+root-coordinate = "scoop:scoop.llm.client:0.1.4"
 
 [[resolutions.nodes]]
 coordinate = "scoop:scoop.asyncio:0.1.10"
@@ -1787,7 +1787,7 @@ archive = "archives/scoop/scoop.json/0.1.4.tar.zst"
 sha256 = "0462afa71d085945307aba6d008fa7454700357b8b117cb20893f8f2e7aa962b"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.3"
+coordinate = "scoop:scoop.llm.client:0.1.4"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.10",
@@ -2012,7 +2012,7 @@ sha256 = "761a13013978c6c0cc5ab1e79f51aae17f7d0b4bfb4a5a94964f37a06a0446fa"
 root = "."
 purpose = "test"
 target = "wasm32-unknown-wasmgc"
-root-coordinate = "scoop:scoop.llm.client:0.1.3"
+root-coordinate = "scoop:scoop.llm.client:0.1.4"
 
 [[resolutions.nodes]]
 coordinate = "scoop:scoop.asyncio:0.1.10"
@@ -2164,7 +2164,7 @@ archive = "archives/scoop/scoop.json/0.1.4.tar.zst"
 sha256 = "0462afa71d085945307aba6d008fa7454700357b8b117cb20893f8f2e7aa962b"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.3"
+coordinate = "scoop:scoop.llm.client:0.1.4"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.10",
@@ -2348,7 +2348,7 @@ sha256 = "761a13013978c6c0cc5ab1e79f51aae17f7d0b4bfb4a5a94964f37a06a0446fa"
 root = "."
 purpose = "test"
 target = "x86_64-pc-windows-msvc-ucrt"
-root-coordinate = "scoop:scoop.llm.client:0.1.3"
+root-coordinate = "scoop:scoop.llm.client:0.1.4"
 
 [[resolutions.nodes]]
 coordinate = "scoop:scoop.asyncio:0.1.10"
@@ -2551,7 +2551,7 @@ archive = "archives/scoop/scoop.json/0.1.4.tar.zst"
 sha256 = "0462afa71d085945307aba6d008fa7454700357b8b117cb20893f8f2e7aa962b"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.3"
+coordinate = "scoop:scoop.llm.client:0.1.4"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.10",
@@ -2776,7 +2776,7 @@ sha256 = "761a13013978c6c0cc5ab1e79f51aae17f7d0b4bfb4a5a94964f37a06a0446fa"
 root = "."
 purpose = "test"
 target = "x86_64-unknown-linux-gnu"
-root-coordinate = "scoop:scoop.llm.client:0.1.3"
+root-coordinate = "scoop:scoop.llm.client:0.1.4"
 
 [[resolutions.nodes]]
 coordinate = "scoop:scoop.asyncio:0.1.10"
@@ -2979,7 +2979,7 @@ archive = "archives/scoop/scoop.json/0.1.4.tar.zst"
 sha256 = "0462afa71d085945307aba6d008fa7454700357b8b117cb20893f8f2e7aa962b"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.3"
+coordinate = "scoop:scoop.llm.client:0.1.4"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.10",
@@ -3212,7 +3212,7 @@ kind = "executable"
 dependencies = [
     "scoop:scoop.core:0.1.0",
     "scoop:scoop.json:0.1.4",
-    "scoop:scoop.llm.client:0.1.3",
+    "scoop:scoop.llm.client:0.1.4",
     "scoop:scoop.std:0.1.2",
 ]
 test-dependencies = []
@@ -3422,7 +3422,7 @@ archive = "archives/scoop/scoop.json/0.1.4.tar.zst"
 sha256 = "0462afa71d085945307aba6d008fa7454700357b8b117cb20893f8f2e7aa962b"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.3"
+coordinate = "scoop:scoop.llm.client:0.1.4"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.10",
@@ -3645,7 +3645,7 @@ kind = "executable"
 dependencies = [
     "scoop:scoop.core:0.1.0",
     "scoop:scoop.json:0.1.4",
-    "scoop:scoop.llm.client:0.1.3",
+    "scoop:scoop.llm.client:0.1.4",
     "scoop:scoop.std:0.1.2",
 ]
 test-dependencies = []
@@ -3804,7 +3804,7 @@ archive = "archives/scoop/scoop.json/0.1.4.tar.zst"
 sha256 = "0462afa71d085945307aba6d008fa7454700357b8b117cb20893f8f2e7aa962b"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.3"
+coordinate = "scoop:scoop.llm.client:0.1.4"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.10",
@@ -3986,7 +3986,7 @@ kind = "executable"
 dependencies = [
     "scoop:scoop.core:0.1.0",
     "scoop:scoop.json:0.1.4",
-    "scoop:scoop.llm.client:0.1.3",
+    "scoop:scoop.llm.client:0.1.4",
     "scoop:scoop.std:0.1.2",
 ]
 test-dependencies = []
@@ -4196,7 +4196,7 @@ archive = "archives/scoop/scoop.json/0.1.4.tar.zst"
 sha256 = "0462afa71d085945307aba6d008fa7454700357b8b117cb20893f8f2e7aa962b"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.3"
+coordinate = "scoop:scoop.llm.client:0.1.4"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.10",
@@ -4419,7 +4419,7 @@ kind = "executable"
 dependencies = [
     "scoop:scoop.core:0.1.0",
     "scoop:scoop.json:0.1.4",
-    "scoop:scoop.llm.client:0.1.3",
+    "scoop:scoop.llm.client:0.1.4",
     "scoop:scoop.std:0.1.2",
 ]
 test-dependencies = []
@@ -4629,7 +4629,7 @@ archive = "archives/scoop/scoop.json/0.1.4.tar.zst"
 sha256 = "0462afa71d085945307aba6d008fa7454700357b8b117cb20893f8f2e7aa962b"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.3"
+coordinate = "scoop:scoop.llm.client:0.1.4"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.10",
@@ -4853,7 +4853,7 @@ dependencies = [
     "scoop:scoop.asyncio:0.1.10",
     "scoop:scoop.core:0.1.0",
     "scoop:scoop.http.client:0.1.4",
-    "scoop:scoop.llm.client:0.1.3",
+    "scoop:scoop.llm.client:0.1.4",
     "scoop:scoop.std:0.1.2",
     "scoop:scoop.url:0.1.5",
 ]
@@ -5013,7 +5013,7 @@ archive = "archives/scoop/scoop.json/0.1.4.tar.zst"
 sha256 = "0462afa71d085945307aba6d008fa7454700357b8b117cb20893f8f2e7aa962b"
 
 [[resolutions.nodes]]
-coordinate = "scoop:scoop.llm.client:0.1.3"
+coordinate = "scoop:scoop.llm.client:0.1.4"
 kind = "library"
 dependencies = [
     "scoop:scoop.asyncio:0.1.10",
