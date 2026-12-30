@@ -61,6 +61,6 @@ OpenAI／Anthropic 文件操作包括上传、列表、元数据、下载和删�
 
 [tests/live](../tests/live) 中两个真实服务测试均标记 `@Ignore`，默认不执行。显式选择并启用 `--ignored` 时需要相应的 Google key／model 环境变量；缺少配置会报错。库本身不读取环境变量。
 
-2026-12-14 本机 macOS ARM64 使用 `0.1.0-alpha.3` 完成 release 构建、758 项普通测试和独立协议示例，两个真实用例按预期忽略。三平台 CI 的实际运行结果见 [GitHub Actions](https://github.com/scoop-lang/scoop-llm/actions)。本轮没有执行供应商真实请求；旧分支的真实服务与跨主机记录可以在 Git 历史中查阅，不能据此宣称本次提交已经完成全部供应商互通。表中的适配入口不保证任意模型、账号或服务版本都支持相同能力。
+CI 覆盖 Linux、macOS、Windows 和 Wasm GC，实际运行结果见 [GitHub Actions](https://github.com/scoop-lang/scoop-llm/actions)。本轮没有执行供应商真实请求。旧分支的真实服务与跨主机记录可在 Git 历史中查阅。表中的适配入口不保证任意模型、账号或服务版本都支持相同能力。
 
 范围到上述 LLM API 及相关辅助操作为止。模型选择、工具执行、Agent 循环、设备音频处理、云部署、账号管理、计费计算与缓存寿命判断由库外承担。

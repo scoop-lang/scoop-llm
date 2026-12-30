@@ -10,7 +10,7 @@
 | Wasm GC，Emscripten 7.0.5 与 Node 26 | 76 项测试、protocol 示例、Node Fetch 回环通过 |
 | Linux 和 Windows | 本地仅执行依赖解析 |
 
-以上验证使用按新基础库重建的临时 codec 生成器。当前正式 `scoop-codec-generator 0.1.0` 的宿主依赖仍会解析到 `scoop.std 0.1.2`，新编译器在其集合接口覆写处报告 `E1135`。两个示例入口会报告潜在未处理异常警告 `W1130`。本轮未调用真实供应商。
+迁移初期为排查旧宿主依赖的 `E1135`，曾在仓库外构建生成器。发布配置已锁定注册表中的 `scoop-codec-generator 0.2.0` 和 `scoop.generator 0.2.0`。13 组锁记录中的两个生成器归档校验值均与官方索引一致。发布验证使用 `--frozen`，无需显式指定生成器。protocol 和 Fetch 示例入口会报告潜在未处理异常警告 `W1130`。本轮未调用真实供应商。
 
 ## 2026-12-26  Wasm GC 与 Fetch
 

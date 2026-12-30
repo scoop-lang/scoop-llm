@@ -8,7 +8,9 @@ Scoop 语言的 LLM API 客户端。库的 Cone 坐标是 `scoop:scoop.llm.clien
 
 ## 环境与依赖
 
-本版使用 Scoop `0.2.0-alpha.1`、配套系统库和 `0.2.0` 基础库，支持静态效应检查。自定义认证和完成通知的回调签名见[效应与调用作用域](docs/USAGE.md#效应与调用作用域)。根目录 [Cone.toml](Cone.toml) 在 `[build-dependencies]` 中声明了 `scoop:scoop-codec-generator`。构建本库时，Scoop 会自动获取并在宿主机上构建 `scoop.codec` 生成器，应用无需额外声明或全局安装。Windows 将下文的 `scoop` 命令替换为 `sco`。
+本版使用 Scoop `0.2.0-alpha.1`、配套系统库和 `0.2.0` 基础库，支持静态效应检查。自定义认证和完成通知的回调签名见[效应与调用作用域](docs/USAGE.md#效应与调用作用域)。
+
+根目录 [Cone.toml](Cone.toml) 在 `[build-dependencies]` 中声明了 `scoop:scoop-codec-generator:0.2.0`。构建本库时，Scoop 会自动获取并在宿主机上构建 `scoop.codec` 生成器，应用无需额外声明或全局安装。Windows 将下文的 `scoop` 命令替换为 `sco`。
 
 应用可以在自己的 `Cone.toml` 中直接引用 registry 包。
 
