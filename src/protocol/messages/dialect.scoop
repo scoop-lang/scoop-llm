@@ -12,14 +12,18 @@ public interface MessagesDialect {
     public fun modelCatalog(): LlmModelCatalog? = None
     public fun tokenCounter(): LlmTokenCounter? = None
     public val id: DialectId
+        get() !{}
     public val defaultMaxOutputTokens: ULong
-    public fun requestFields(): Array<HttpField>
-    public fun encodeOptions(request: LlmRequest): JsonValue
+        get() !{}
+    public fun requestFields(): Array<HttpField> !{Throw<Throwable>}
+    public fun encodeOptions(request: LlmRequest): JsonValue !{Throw<Throwable>}
     public fun encodeContent(content: Array<ContentPart>, role: String, path: String): JsonValue
-    public fun readReasoning(block: JsonValue, path: String): Array<OutputPart>
-    public fun readUsage(usage: JsonValue): TokenUsage
-    public fun historyMessage(message: JsonValue, path: String): JsonValue
+        !{Throw<Throwable>}
+    public fun readReasoning(block: JsonValue, path: String): Array<OutputPart> !{Throw<Throwable>}
+    public fun readUsage(usage: JsonValue): TokenUsage !{Throw<Throwable>}
+    public fun historyMessage(message: JsonValue, path: String): JsonValue !{Throw<Throwable>}
     public fun decodeError(status: UInt, body: Array<Byte>, truncated: Boolean): LlmServiceException
+        !{Throw<Throwable>}
 }
 
 public enum AnthropicMessagesVersion {

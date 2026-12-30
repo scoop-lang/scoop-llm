@@ -4,9 +4,13 @@
 
 ## 0. 工具链与资源边界
 
+0.2 系列采用 Scoop 0.2.0-alpha.1 的静态效应与任务绑定，使用 0.2.0 基础库。一次调用的活动状态由客户端私有的载荷效应提供。普通 HTTP 操作、流和 WebSocket 在各自拥有调用的任务内建立绑定，离开作用域时恢复原环境。检查关闭重入时使用可选查询，未绑定是正常状态。调用者无需提供客户端的内部绑定。
+
+只读协议属性使用 `get() !{}`，可失败的协议方法声明 `!{Throw<Throwable>}`。`LlmAuth.fields`、动态凭据和 `onFinished` 等保存的回调使用 `!{Context<EventLoop>, Throw<Throwable>}`。回调需要的额外任务绑定应在应用自己的适配器内提供。直接传入的作用域操作保持调用点的效应关系。效应注解不改变错误交付、重试、取消、回调次数或资源所有权。
+
 本库使用支持 `[build-dependencies]` 的 Scoop 工具链，采用显式模式绑定（`case Some(val value)`）、receiver 协程作用域、`eventLoop()` 工厂和 `jsonObject`／`jsonArray`、`Url.copy`、HTTP 配置 DSL。普通依赖及版本要求见根目录 [Cone.toml](../../Cone.toml)。普通构建不读取编译器仓库或重建系统库。应用通过显式 registry、path 或 Git 来源依赖本 Cone，不能假定它是 sysroot 的内置库。仓库提交 `Cone.lock`，按目标分别锁定生产、测试和已登记的 protocol 示例。
 
-可保存类型的 companion 显式声明 codec 接口，并用 `@GenerateWith("scoop.codec", [...])` 生成对应方法。泛型类型保留实际的条件接口约束。本 Cone 在 `[build-dependencies]` 中声明 `scoop:scoop-codec-generator`。生成器在构建宿主机上运行，无需全局安装，也不参与应用链接。
+可保存类型的 companion 显式声明 codec 接口，并用 `@GenerateWith("scoop.codec", [...])` 生成对应方法。泛型类型保留实际的条件接口约束。本 Cone 在 `[build-dependencies]` 中声明 `scoop:scoop-codec-generator:0.2.0`。生成器在构建宿主机上运行，无需全局安装，也不参与应用链接。
 
 `ModelCapabilities` 的 20 个默认字段使用普通 `ValueDecoder` 的逐字段读取实现，避免当前生成器为构造器默认参数展开全部组合；编码仍由 `scoop.codec` 生成。解码保持同一记录格式、字段检查与声明默认值，不增加另一套 wire 表示或兼容入口。
 
@@ -724,7 +728,7 @@ Messages 使用 /messages/count_tokens，相同部署、认证和版本头。正
 
 ## 35. AWS SigV4 请求认证
 
-LlmAuth.awsSigV4(region, credentials: suspend () -> AwsSigV4Credentials, service = "bedrock") 返回现有 LlmAuth 的实现。region 显式提供，service 缺省适用于 Bedrock Runtime；其他实际 AWS LLM 部署可显式指定其签名服务名。AwsSigV4Credentials(accessKeyId, secretAccessKey, sessionToken = None) 是一次凭据快照，不提供 codec，不进入模型、请求内容或调用 metadata。凭据源由应用提供，每次实际尝试调用一次，可挂起并返回更新后的临时凭据；库不自动查找环境、文件、实例角色或登录账号，不建立凭据缓存与刷新状态机。来源异常与取消沿既有认证路径传播，未提交时不产生发送时间戳。
+LlmAuth.awsSigV4(region, credentials: suspend () -> AwsSigV4Credentials !{Context<EventLoop>, Throw<Throwable>}, service = "bedrock") 返回现有 LlmAuth 的实现。region 显式提供，service 缺省适用于 Bedrock Runtime；其他实际 AWS LLM 部署可显式指定其签名服务名。AwsSigV4Credentials(accessKeyId, secretAccessKey, sessionToken = None) 是一次凭据快照，不提供 codec，不进入模型、请求内容或调用 metadata。凭据源由应用提供，每次实际尝试调用一次，可挂起并返回更新后的临时凭据；库不自动查找环境、文件、实例角色或登录账号，不建立凭据缓存与刷新状态机。来源异常与取消沿既有认证路径传播，未提交时不产生发送时间戳。
 
 签名复用最终 LlmAuthRequest 的 method、URL、headers 和准确 body 字节，使用 scoop.crypto 的 SHA-256 与 HMAC；不重新编码请求。凭据取得后读取当前 UTC，生成 X-Amz-Date、可选 X-Amz-Security-Token 及 Authorization；敏感认证字段使用 neverIndex。Host 由最终 URL 按 HTTP client 相同的 authority 规则推导（包括显式端口），只参与签名，仍由 HTTP 传输生成。路径按 SigV4 的非 S3 规则规范化并再次编码路径段；query 使用最终 URL 中已编码的键和值排序，保留重复项与空值。header 名小写并排序，同名值按原顺序以逗号连接，去除首尾 SP／HTAB 并折叠中间空白，保留其余原始字节。传输生成或易变的 content-length、hop-by-hop、user-agent 和追踪字段不参与签名；其他显式字段包括 x-amz-* 参与签名。请求已有 Authorization、X-Amz-Date、X-Amz-Security-Token 时明确拒绝冲突；显式 X-Amz-Content-Sha256 必须与实际 body 摘要一致，不接受 UNSIGNED-PAYLOAD。
 
@@ -850,7 +854,7 @@ compaction 与 result 的 `toInput()` 返回包含完整 output 的同 dialect L
 
 LlmEndpoint 只接收已有 API 的 baseUrl、headers 与认证，不包含部署类型、资源创建或按 model ID 选择云部署的规则。应用负责给出地址中的资源路径与 api-version 等 query；protocol 只追加该 API 的操作路径。Azure v1 与旧版 Chat 均可通过显式 URL 使用现有 provider，无需独立部署抽象。服务商过滤细节等附加字段继续保留原文，不解释其内容或有效性。
 
-`LlmAuth.bearer(token: suspend () -> String)` 与 `LlmAuth.header(name, value: suspend () -> String)` 是已有静态工厂的回调重载。每次实际尝试在最终 URL／body 确定后调用一次，构造 auth 或 model 时不调用；每次重试重新取得值。空值和非法 HTTP 字段仍报错，认证字段标记 neverIndex；异常与取消沿现有调用寿命传播，未发送不产生 sentAt。库不缓存或自动刷新 token、不执行登录或读取环境；回调负责取得可用凭据，需要请求签名时继续实现公开 LlmAuth 接口。
+`LlmAuth.bearer(token: suspend () -> String !{Context<EventLoop>, Throw<Throwable>})` 与 `LlmAuth.header(name, value: suspend () -> String !{Context<EventLoop>, Throw<Throwable>})` 是已有静态工厂的回调重载。每次实际尝试在最终 URL／body 确定后调用一次，构造 auth 或 model 时不调用；每次重试重新取得值。空值和非法 HTTP 字段仍报错，认证字段标记 neverIndex；异常与取消沿现有调用寿命传播，未发送不产生 sentAt。库不缓存或自动刷新 token、不执行登录或读取环境；回调负责取得可用凭据，需要请求签名时继续实现公开 LlmAuth 接口。
 
 普通 scoop.test 使用本地 mock 验证显式路径／query、原始模型名、工具历史与 SSE、动态认证及失败边界、实际收发时间。附加字段仅验证存在／缺失／形状变化不阻断核心结果；没有凭据时不请求真实服务。Azure URL 示例依据：[v1 API](https://learn.microsoft.com/en-us/azure/foundry/openai/api-version-lifecycle)、[旧版路径与认证](https://learn.microsoft.com/en-us/azure/foundry/openai/reference#rest-api-versioning)。
 

@@ -8,9 +8,8 @@ import scoop.llm.client.*
 import scoop.platform.memory.NativeByteBuffer
 import scoop.test.*
 
-internal val streamFields = [
-    HttpField("Content-Type".toByteArray(), "text/event-stream".toByteArray())
-]
+internal val streamFields: Array<HttpField>
+    get() = [HttpField("Content-Type".toByteArray(), "text/event-stream".toByteArray())]
 
 internal val streamPrefix =
     "data: {\"id\":\"s-1\",\"choices\":[{\"index\":2,\"delta\":{\"role\":\"assistant\",\"content\":\"hello\"}}]}\n\n"

@@ -6,9 +6,11 @@ import scoop.json.JsonValue
 public interface CohereDialect {
     public fun modelCatalog(): LlmModelCatalog? = None
     public val id: DialectId
-    public fun encodeOptions(request: LlmRequest): JsonValue
-    public fun readUsage(value: JsonValue): TokenUsage
+        get() !{}
+    public fun encodeOptions(request: LlmRequest): JsonValue !{Throw<Throwable>}
+    public fun readUsage(value: JsonValue): TokenUsage !{Throw<Throwable>}
     public fun decodeError(status: UInt, body: Array<Byte>, truncated: Boolean): LlmServiceException
+        !{Throw<Throwable>}
 }
 
 public class CohereChatDialect public constructor() : CohereDialect {

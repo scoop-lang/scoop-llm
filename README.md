@@ -1,6 +1,6 @@
 # scoop-llm
 
-Scoop 语言的 LLM API 客户端。库的 Cone 坐标是 `scoop:scoop.llm.client:0.1.4`，源码包名是 `scoop.llm.client`。
+Scoop 语言的 LLM API 客户端。库的 Cone 坐标是 `scoop:scoop.llm.client:0.2.0`，源码包名是 `scoop.llm.client`。
 
 提供类型化请求、普通与流式响应、工具调用数据、可保存的历史、结构化结果解码、token 用量和实际调用计时。协议适配包括 Chat Completions、Responses、Messages、Gemini generateContent／Interactions、Bedrock Converse、Cohere Chat v2、Ollama Chat，以及 Gemini Live、OpenAI Realtime 和 GPT-Live 会话。具体方言、辅助 API 与限制见[覆盖矩阵](docs/COVERAGE.md)。
 
@@ -8,14 +8,16 @@ Scoop 语言的 LLM API 客户端。库的 Cone 坐标是 `scoop:scoop.llm.clien
 
 ## 环境与依赖
 
-请使用最新正式版 Scoop 及其配套系统库。根目录 [Cone.toml](Cone.toml) 在 `[build-dependencies]` 中声明了 `scoop:scoop-codec-generator`。构建本库时，Scoop 会自动获取并在宿主机上构建 `scoop.codec` 生成器，应用无需额外声明或全局安装。Windows 将下文的 `scoop` 命令替换为 `sco`。
+本版使用 Scoop `0.2.0-alpha.1`、配套系统库和 `0.2.0` 基础库，支持静态效应检查。自定义认证和完成通知的回调签名见[效应与调用作用域](docs/USAGE.md#效应与调用作用域)。
+
+根目录 [Cone.toml](Cone.toml) 在 `[build-dependencies]` 中声明了 `scoop:scoop-codec-generator:0.2.0`。构建本库时，Scoop 会自动获取并在宿主机上构建 `scoop.codec` 生成器，应用无需额外声明或全局安装。Windows 将下文的 `scoop` 命令替换为 `sco`。
 
 应用可以在自己的 `Cone.toml` 中直接引用 registry 包。
 
 ```toml
 [dependencies]
-"scoop:scoop.llm.client" = "0.1.4"
-"scoop:scoop.asyncio" = "0.1.10"
+"scoop:scoop.llm.client" = "0.2.0"
+"scoop:scoop.asyncio" = "0.2.0"
 ```
 
 本地联调时，如果应用与本仓库并列，可将上面的客户端版本改为 `{ path = "../scoop-llm" }`。应用使用其他库时，按实际 import 增加直接依赖。
@@ -78,6 +80,7 @@ val result = client.generate(model, request, options)
 ```sh
 scoopup target add wasm32-unknown-wasmgc --skip-docs
 scoop test . --target wasm32-unknown-wasmgc --release
+scoop check --test-cone test-web --target wasm32-unknown-wasmgc --release
 scoop build --test-cone test-web --target wasm32-unknown-wasmgc --release
 node test-web/run.mjs
 ```
@@ -121,8 +124,8 @@ CI 将项目和发布工具签出到并列目录。Scoop PM 按根目录 `Cone.t
 发布前更新根 `Cone.toml` 的版本，重新解析锁文件并合入 `main`，在对应提交上推送匹配的标签，例如：
 
 ```sh
-git tag scoop/scoop.llm.client/v0.1.4
-git push origin refs/tags/scoop/scoop.llm.client/v0.1.4
+git tag scoop/scoop.llm.client/v0.2.0
+git push origin refs/tags/scoop/scoop.llm.client/v0.2.0
 ```
 
 ## 文档与来源

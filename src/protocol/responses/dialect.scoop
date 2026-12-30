@@ -7,20 +7,23 @@ public interface ResponsesDialect {
     public fun fileApi(): LlmFileApi? = None
     public fun modelCatalog(): LlmModelCatalog? = None
     public val id: DialectId
+        get() !{}
     public val supportsWebSocket: Boolean
+        get() !{}
     public val supportsStoredResponses: Boolean get() = false
     public val supportsCompaction: Boolean get() = false
     public fun tokenCounter(): LlmTokenCounter? = None
-    public fun encodeOptions(request: LlmRequest): JsonValue
+    public fun encodeOptions(request: LlmRequest): JsonValue !{Throw<Throwable>}
     public fun encodeContent(
         content: Array<ContentPart>,
         path: String,
         role: String? = None
-    ): JsonValue
-    public fun readReasoning(item: JsonValue, path: String): Array<OutputPart>
-    public fun readUsage(usage: JsonValue): TokenUsage
-    public fun historyItems(items: Array<JsonValue>): Array<JsonValue>
+    ): JsonValue !{Throw<Throwable>}
+    public fun readReasoning(item: JsonValue, path: String): Array<OutputPart> !{Throw<Throwable>}
+    public fun readUsage(usage: JsonValue): TokenUsage !{Throw<Throwable>}
+    public fun historyItems(items: Array<JsonValue>): Array<JsonValue> !{Throw<Throwable>}
     public fun decodeError(status: UInt, body: Array<Byte>, truncated: Boolean): LlmServiceException
+        !{Throw<Throwable>}
 }
 
 public class OpenAiResponsesDialect public constructor() : ResponsesDialect {

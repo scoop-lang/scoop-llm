@@ -14,11 +14,12 @@ internal val gptDialect = OpenAiGptLiveDialect()
 
 internal val gptProtocol = GptLiveProtocol(gptDialect)
 
-internal val gptFunction: ToolDefinition = ClientFunction(
-    ToolKey("lookup"),
-    "lookup",
-    Json.parse("{\"type\":\"object\"}")
-)
+internal val gptFunction: ToolDefinition
+    get() = ClientFunction(
+        ToolKey("lookup"),
+        "lookup",
+        Json.parse("{\"type\":\"object\"}")
+    )
 
 internal val gptSearch: ToolDefinition = Server(ToolKey("search"), WebSearch())
 

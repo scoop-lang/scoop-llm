@@ -4,10 +4,12 @@ import scoop.json.*
 
 public interface GptLiveDialect {
     public val id: DialectId
-    public fun encodeSetup(modelId: String, setup: GptLiveSetup): JsonValue
-    public fun encodeUpdate(extensions: Array<DialectExtension>): JsonValue
-    public fun encodeResponseItem(item: LlmInputItem): JsonValue
+        get() !{}
+    public fun encodeSetup(modelId: String, setup: GptLiveSetup): JsonValue !{Throw<Throwable>}
+    public fun encodeUpdate(extensions: Array<DialectExtension>): JsonValue !{Throw<Throwable>}
+    public fun encodeResponseItem(item: LlmInputItem): JsonValue !{Throw<Throwable>}
     public fun decodeError(status: UInt, body: Array<Byte>, truncated: Boolean): LlmServiceException
+        !{Throw<Throwable>}
 }
 
 public class OpenAiGptLiveDialect public constructor() : GptLiveDialect {

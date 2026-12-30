@@ -4,10 +4,11 @@ import scoop.json.*
 import scoop.llm.client.*
 import scoop.test.*
 
-internal val storedResponseTools: Array<ToolDefinition> = [
-    ClientFunction(ToolKey("count"), "count", Json.parse("{}")),
-    Server(ToolKey("search"), WebSearch())
-]
+internal val storedResponseTools: Array<ToolDefinition>
+    get() = [
+        ClientFunction(ToolKey("count"), "count", Json.parse("{}")),
+        Server(ToolKey("search"), WebSearch())
+    ]
 
 internal val storedResponseOutput = "[" +
     "{\"type\":\"reasoning\",\"id\":\"reason\",\"summary\":[],\"encrypted_content\":\"opaque\"}," +

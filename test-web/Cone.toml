@@ -9,7 +9,7 @@ kind = "executable"
 [dependencies]
 "scoop:scoop.llm.client" = { path = ".." }
 "scoop:scoop.core" = "0.1.0"
-"scoop:scoop.std" = "0.1.0"
-"scoop:scoop.asyncio" = "0.1.10"
-"scoop:scoop.http.client" = "0.1.4"
-"scoop:scoop.url" = "0.1.1"
+"scoop:scoop.std" = "0.2.0"
+"scoop:scoop.asyncio" = "0.2.0"
+"scoop:scoop.http.client" = "0.2.0"
+"scoop:scoop.url" = "0.2.0"

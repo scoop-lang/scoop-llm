@@ -6,12 +6,13 @@ import scoop.time.Instant
 import scoop.url.Url
 
 // Public AWS test-suite credentials, not usable account credentials.
-internal val awsExampleCredentials = AwsSigV4Credentials(
-    "AKIDEXAMPLE",
-    "wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY"
-)
+internal val awsExampleCredentials: AwsSigV4Credentials
+    get() = AwsSigV4Credentials(
+        "AKIDEXAMPLE",
+        "wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY"
+    )
 
-internal val awsExampleTime = Instant.parse("2015-08-30T12:36:00Z")
+internal val awsExampleTime: Instant get() = Instant.parse("2015-08-30T12:36:00Z")
 
 internal fun awsTestField(name: String, value: String): HttpField = HttpField(
     name.toByteArray(),

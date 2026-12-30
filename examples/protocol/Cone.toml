@@ -8,5 +8,5 @@ kind = "executable"
 
 [dependencies]
 "scoop:scoop.llm.client" = { path = "../.." }
-"scoop:scoop.json" = "0.1.0"
-"scoop:scoop.std" = "0.1.0"
+"scoop:scoop.json" = "0.2.0"
+"scoop:scoop.std" = "0.2.0"

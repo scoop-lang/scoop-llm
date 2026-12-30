@@ -1,5 +1,17 @@
 # 更新与验证记录
 
+## 2026-12-30  静态效应与调用绑定
+
+使用 Scoop `0.2.0-alpha.1`、配套系统库和 registry 的 `0.2.0` 基础库。调用状态迁移为内部载荷效应，补全协议接口、凭据供应器与完成通知的效应行。新测试验证内外层调用身份及应用绑定的恢复。四个目标分别锁定生产、测试和 protocol 示例，另为 Wasm GC 的 Fetch 应用锁定构建和测试两种用途。
+
+| 验证范围 | 结果 |
+| --- | --- |
+| macOS ARM64，release | 生产与测试源码检查、构建、protocol 示例通过。760 项普通测试通过，2 项真实服务用例忽略 |
+| Wasm GC，Emscripten 7.0.5 与 Node 26 | 76 项测试、protocol 示例、Node Fetch 回环通过 |
+| Linux 和 Windows | 本地仅执行依赖解析 |
+
+迁移初期为排查旧宿主依赖的 `E1135`，曾在仓库外构建生成器。发布配置已锁定注册表中的 `scoop-codec-generator 0.2.0` 和 `scoop.generator 0.2.0`。14 组锁记录中的两个生成器归档校验值均与官方索引一致。发布验证使用 `--frozen`，无需显式指定生成器。protocol 和 Fetch 示例入口会报告潜在未处理异常警告 `W1130`。本轮未调用真实供应商。
+
 ## 2026-12-26  Wasm GC 与 Fetch
 
 使用 Scoop 0.1.14 和 release 配置。Wasm GC 通过 `scoop.http.client` 使用 Fetch。先用基础库候选包联调，发布后将四个目标的依赖锁定至 registry 版本。浏览器使用独立临时应用验证。

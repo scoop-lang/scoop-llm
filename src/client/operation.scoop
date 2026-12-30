@@ -13,7 +13,7 @@ internal suspend fun <T> executeLlmCall(
         val lifetime = this
 
         val call = LlmCallState(client, lifetime.job)
-        context(call) {
+        handle(ActiveLlmCall(call)) {
             try {
                 return@nonCancellableScope runLlmCall(call, caller, options, operation)
             } finally {

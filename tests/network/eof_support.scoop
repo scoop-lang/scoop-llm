@@ -39,12 +39,13 @@ private class MockEofDecoder(
     val mode: MockEofMode,
     val retention: StreamRetention
 ) : LlmSseDecoder {
+    private val emptyUsage = LlmUsage(completeness = Final)
     private var emptyFinished = false
     public override val isFinished: Boolean
         get() = if (mode == Empty) emptyFinished else inner.isFinished
     public override val responseId: String? get() = inner.responseId
     public override val usage: LlmUsage
-        get() = if (emptyFinished) LlmUsage(completeness = Final) else inner.usage
+        get() = if (emptyFinished) emptyUsage else inner.usage
     public override fun accept(event: String, data: String): LlmStreamUpdate = inner
         .accept(event, data)
     public override fun endInput(): LlmStreamUpdate {

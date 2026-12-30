@@ -2,6 +2,10 @@
 
 本页对照当前公开入口、所属 Cone 的测试和[迁移与验证记录](PROGRESS.md)，说明当前交付范围。API 合同见[库规范](specs/SCOOP-LLM-CLIENT-SPEC.md)，调用方式见[使用示例](USAGE.md)。
 
+## 静态效应
+
+`tests/client/effects.scoop` 验证失败回调中的嵌套调用、独立调用标识、外层状态恢复和应用载荷绑定的保留。认证、生命周期、流及 WebSocket 继续使用各自的回环测试。实际工具链与结果见[验证记录](PROGRESS.md)。
+
 ## 目标平台
 
 | 目标 | 传输与限制 | 验收入口 |
@@ -57,6 +61,6 @@ OpenAI／Anthropic 文件操作包括上传、列表、元数据、下载和删�
 
 [tests/live](../tests/live) 中两个真实服务测试均标记 `@Ignore`，默认不执行。显式选择并启用 `--ignored` 时需要相应的 Google key／model 环境变量；缺少配置会报错。库本身不读取环境变量。
 
-2026-12-14 本机 macOS ARM64 使用 `0.1.0-alpha.3` 完成 release 构建、758 项普通测试和独立协议示例，两个真实用例按预期忽略。三平台 CI 的实际运行结果见 [GitHub Actions](https://github.com/scoop-lang/scoop-llm/actions)。本轮没有执行供应商真实请求；旧分支的真实服务与跨主机记录可以在 Git 历史中查阅，不能据此宣称本次提交已经完成全部供应商互通。表中的适配入口不保证任意模型、账号或服务版本都支持相同能力。
+CI 覆盖 Linux、macOS、Windows 和 Wasm GC，实际运行结果见 [GitHub Actions](https://github.com/scoop-lang/scoop-llm/actions)。本轮没有执行供应商真实请求。旧分支的真实服务与跨主机记录可在 Git 历史中查阅。表中的适配入口不保证任意模型、账号或服务版本都支持相同能力。
 
 范围到上述 LLM API 及相关辅助操作为止。模型选择、工具执行、Agent 循环、设备音频处理、云部署、账号管理、计费计算与缓存寿命判断由库外承担。

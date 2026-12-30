@@ -7,13 +7,14 @@ import scoop.url.Url
 /** Ordinary HTTP JSON generation. Streaming and persistent sessions have separate contracts. */
 public interface LlmGenerationProtocol : LlmApiProtocol {
     public override fun requestFields(): Array<HttpField> = generationFields()
-    public fun generationFields(): Array<HttpField> = []
+    public fun generationFields(): Array<HttpField> !{Throw<Throwable>} = []
     public fun defaultMaxOutputTokens(): ULong? = None
-    public fun generationUrl(baseUrl: Url, modelId: String): Url
+    public fun generationUrl(baseUrl: Url, modelId: String): Url !{Throw<Throwable>}
     public fun encodeRequest(
         modelId: String,
         request: LlmRequest,
         stream: Boolean = false
-    ): JsonValue
+    ): JsonValue !{Throw<Throwable>}
     public fun decodeResponse(value: JsonValue, request: LlmRequest): LlmResponse
+        !{Throw<Throwable>}
 }

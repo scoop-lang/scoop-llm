@@ -6,21 +6,21 @@ import scoop.url.UrlQuery
 
 /** Explicit file operations for a dialect; generation never invokes these automatically. */
 public interface LlmFileApi {
-    public fun listUrl(baseUrl: Url, query: UrlQuery = UrlQuery()): Url
+    public fun listUrl(baseUrl: Url, query: UrlQuery = UrlQuery()): Url !{Throw<Throwable>}
     public fun uploadUrl(baseUrl: Url): Url = listUrl(baseUrl)
-    public fun retrieveUrl(baseUrl: Url, fileId: String): Url
+    public fun retrieveUrl(baseUrl: Url, fileId: String): Url !{Throw<Throwable>}
     public fun deleteUrl(baseUrl: Url, fileId: String): Url = retrieveUrl(baseUrl, fileId)
-    public fun downloadUrl(baseUrl: Url, fileId: String): Url
-    public fun encodeUpload(upload: LlmFileUpload): LlmFileUploadBody
+    public fun downloadUrl(baseUrl: Url, fileId: String): Url !{Throw<Throwable>}
+    public fun encodeUpload(upload: LlmFileUpload): LlmFileUploadBody !{Throw<Throwable>}
     public fun decodeUpload(value: JsonValue): LlmFileInfo = decodeFile(value)
-    public fun decodeFile(value: JsonValue): LlmFileInfo
-    public fun decodeList(value: JsonValue): LlmFilePage
+    public fun decodeFile(value: JsonValue): LlmFileInfo !{Throw<Throwable>}
+    public fun decodeList(value: JsonValue): LlmFilePage !{Throw<Throwable>}
 }
 
 /** Registers caller-provided URIs with a service that exposes this file operation. */
 public interface LlmFileRegistration : LlmFileApi {
-    public fun registerUrl(baseUrl: Url): Url
-    public fun encodeRegistration(uris: Array<String>): JsonValue
+    public fun registerUrl(baseUrl: Url): Url !{Throw<Throwable>}
+    public fun encodeRegistration(uris: Array<String>): JsonValue !{Throw<Throwable>}
 }
 
 /** Already available bytes; reading a local file is the caller's explicit operation. */

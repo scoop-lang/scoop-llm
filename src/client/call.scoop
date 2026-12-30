@@ -9,7 +9,8 @@ import scoop.uuid.Uuid
 
 internal interface LlmOwnedCall {
     val lifetime: Job
-    fun stop(error: Throwable)
+        get() !{}
+    fun stop(error: Throwable) !{Throw<Throwable>}
 }
 
 internal class LlmCallState(val client: LlmClientState, public override val lifetime: Job) :
@@ -79,14 +80,9 @@ internal class LlmCallState(val client: LlmClientState, public override val life
         }
 }
 
-context(call: LlmCallState)
-private fun boundLlmCall(): LlmCallState = call
+internal effect ActiveLlmCall(LlmCallState) { internal handle }
 
-internal fun currentLlmCall(): LlmCallState? = try {
-    Some(boundLlmCall())
-} catch (_: MissingContextException) {
-    None
-}
+internal fun currentLlmCall(): LlmCallState? = askOrNone<ActiveLlmCall>()
 
 internal fun checkLlmCloseContext(client: LlmClientState) {
     var call = currentLlmCall()
