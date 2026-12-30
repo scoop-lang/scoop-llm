@@ -3,7 +3,7 @@ schema = 1
 [cone]
 group = "scoop"
 name = "scoop.llm.client"
-version = "0.1.4"
+version = "0.2.0"
 kind = "library"
 description = "支持多种大模型协议的 Scoop 客户端，提供流式响应、工具调用和实时会话"
 categories = ["ai", "network"]
@@ -100,17 +100,17 @@ path = "tests/stream"
 when = { env = "wasmgc" }
 
 [dependencies]
-"scoop:scoop.asyncio" = "0.1.10"
+"scoop:scoop.asyncio" = "0.2.0"
 "scoop:scoop.core" = "0.1.0"
-"scoop:scoop.concurrent" = "0.1.1"
-"scoop:scoop.crypto" = { version = "0.1.1", when = { os = ["darwin", "ios", "linux", "hmos", "android", "windows"] } }
-"scoop:scoop.http" = "0.1.6"
-"scoop:scoop.http.client" = "0.1.4"
-"scoop:scoop.http.asyncio" = "0.1.4"
-"scoop:scoop.json" = "0.1.0"
-"scoop:scoop.platform" = "0.1.9"
-"scoop:scoop.std" = "0.1.0"
-"scoop:scoop.url" = "0.1.1"
+"scoop:scoop.concurrent" = "0.2.0"
+"scoop:scoop.crypto" = { version = "0.2.0", when = { os = ["darwin", "ios", "linux", "hmos", "android", "windows"] } }
+"scoop:scoop.http" = "0.2.0"
+"scoop:scoop.http.client" = "0.2.0"
+"scoop:scoop.http.asyncio" = "0.2.0"
+"scoop:scoop.json" = "0.2.0"
+"scoop:scoop.platform" = "0.2.0"
+"scoop:scoop.std" = "0.2.0"
+"scoop:scoop.url" = "0.2.0"
 
 [test-dependencies]
 "scoop:scoop.test" = "0.1.0"

@@ -19,42 +19,45 @@ public interface LlmSseProtocol : LlmStreamProtocol {
     public fun createStreamDecoder(
         request: LlmRequest,
         retention: StreamRetention = EventsOnly
-    ): LlmSseDecoder
+    ): LlmSseDecoder !{Throw<Throwable>}
 }
 
 public interface LlmEventStreamProtocol : LlmStreamProtocol {
     public fun createEventStreamDecoder(
         request: LlmRequest,
         retention: StreamRetention = EventsOnly
-    ): LlmEventStreamDecoder
+    ): LlmEventStreamDecoder !{Throw<Throwable>}
 }
 
 public interface LlmNdjsonProtocol : LlmStreamProtocol {
     public fun createNdjsonDecoder(
         request: LlmRequest,
         retention: StreamRetention = EventsOnly
-    ): LlmNdjsonDecoder
+    ): LlmNdjsonDecoder !{Throw<Throwable>}
 }
 
 /** One call's single-consumer protocol state, independent of its wire framing. */
 public interface LlmStreamDecoder {
     public val isFinished: Boolean
+        get() !{}
     public val responseId: String?
+        get() !{}
     public val usage: LlmUsage
-    public fun endInput(): LlmStreamUpdate
-    public fun response(): LlmResponse
+        get() !{}
+    public fun endInput(): LlmStreamUpdate !{Throw<Throwable>}
+    public fun response(): LlmResponse !{Throw<Throwable>}
 }
 
 public interface LlmSseDecoder : LlmStreamDecoder {
-    public fun accept(event: String, data: String): LlmStreamUpdate
+    public fun accept(event: String, data: String): LlmStreamUpdate !{Throw<Throwable>}
 }
 
 public interface LlmEventStreamDecoder : LlmStreamDecoder {
-    public fun accept(message: AwsEventStreamMessage): LlmStreamUpdate
+    public fun accept(message: AwsEventStreamMessage): LlmStreamUpdate !{Throw<Throwable>}
 }
 
 public interface LlmNdjsonDecoder : LlmStreamDecoder {
-    public fun accept(record: String): LlmStreamUpdate
+    public fun accept(record: String): LlmStreamUpdate !{Throw<Throwable>}
 }
 
 /** Framing-level errors can preserve text that is not a JSON value. */

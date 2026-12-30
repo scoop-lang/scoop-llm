@@ -9,7 +9,7 @@ import scoop.platform.net.*
 import scoop.test.*
 import scoop.url.Url
 
-internal val sampleRequest = LlmRequest([Message([Text("hello 世界")])])
+internal val sampleRequest: LlmRequest get() = LlmRequest([Message([Text("hello 世界")])])
 
 internal val sampleReply =
     "{\"id\":\"answer-1\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"hello\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":8,\"completion_tokens\":3,\"total_tokens\":11}}"

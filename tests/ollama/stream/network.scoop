@@ -95,9 +95,10 @@ private class OllamaStreamNetworkTest {
     }
 }
 
-internal val ollamaStreamFields = [
-    HttpField("Content-Type".toByteArray(), "application/x-ndjson; charset=utf-8".toByteArray())
-]
+internal val ollamaStreamFields: Array<HttpField>
+    get() = [
+        HttpField("Content-Type".toByteArray(), "application/x-ndjson; charset=utf-8".toByteArray())
+    ]
 
 internal fun withOllamaStreamReply(
     body: String,

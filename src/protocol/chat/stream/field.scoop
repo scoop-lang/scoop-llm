@@ -5,8 +5,9 @@ import scoop.json.*
 /** One candidate's dialect-owned field group; it occupies one ordered output item. */
 public interface ChatStreamFieldDecoder {
     public val fields: Array<String>
-    public fun accept(delta: JsonValue, path: String): LlmStreamUpdate
-    public fun finish(): ChatStreamFieldResult
+        get() !{}
+    public fun accept(delta: JsonValue, path: String): LlmStreamUpdate !{Throw<Throwable>}
+    public fun finish(): ChatStreamFieldResult !{Throw<Throwable>}
 }
 
 public class ChatStreamFieldResult public constructor(

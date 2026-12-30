@@ -8,24 +8,26 @@ internal val rtProtocol = RealtimeProtocol(OpenAiRealtimeDialect())
 
 internal val rtDialect = OpenAiRealtimeDialect().id
 
-internal val rtFunction: ToolDefinition = ClientFunction(
-    ToolKey("local"),
-    "lookup",
-    Json.parse("{\"type\":\"object\"}")
-)
+internal val rtFunction: ToolDefinition
+    get() = ClientFunction(
+        ToolKey("local"),
+        "lookup",
+        Json.parse("{\"type\":\"object\"}")
+    )
 
-internal val rtMcp: ToolDefinition = Server(
-    ToolKey("remote"),
-    Native(
-        NativeToolDefinition(
-            rtDialect, "mcp",
-            Json
-                .parse(
-                    "{\"server_label\":\"docs\",\"server_url\":\"https://example.test/mcp\",\"require_approval\":\"always\"}"
-                )
+internal val rtMcp: ToolDefinition
+    get() = Server(
+        ToolKey("remote"),
+        Native(
+            NativeToolDefinition(
+                rtDialect, "mcp",
+                Json
+                    .parse(
+                        "{\"server_label\":\"docs\",\"server_url\":\"https://example.test/mcp\",\"require_approval\":\"always\"}"
+                    )
+            )
         )
     )
-)
 
 internal fun rtFailure(path: String, block: () -> Unit) {
     val error = assertFailsWith<LlmRequestException>(block = block)

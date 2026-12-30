@@ -10,9 +10,10 @@ import scoop.platform.memory.NativeByteBuffer
 import scoop.platform.system.PlatformErrorKind
 import scoop.platform.system.PlatformException
 
-internal val converseStreamFields = [
-    HttpField("Content-Type".toByteArray(), "application/vnd.amazon.eventstream".toByteArray())
-]
+internal val converseStreamFields: Array<HttpField>
+    get() = [
+        HttpField("Content-Type".toByteArray(), "application/vnd.amazon.eventstream".toByteArray())
+    ]
 
 internal fun converseStreamBody(): Array<Byte> {
     val bytes = ByteArrayBuilder()

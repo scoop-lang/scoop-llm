@@ -1,5 +1,6 @@
 package scoop.llm.client
 
+import scoop.asyncio.EventLoop
 import scoop.http.HttpField
 import scoop.url.Url
 
@@ -43,7 +44,7 @@ internal class BearerLlmAuth(token: String) : LlmAuth {
 
 internal class CallbackHeaderLlmAuth(
     val name: String,
-    val value: suspend () -> String,
+    val value: suspend () -> String !{Context<EventLoop>, Throw<Throwable>},
     val prefix: String = ""
 ) : LlmAuth {
     public override suspend fun fields(request: LlmAuthRequest): Array<HttpField> {

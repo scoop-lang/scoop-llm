@@ -28,7 +28,7 @@ internal suspend fun openLlmStreamOperation(
 
                     val call = LlmCallState(client, lifetime.job)
                     val state = LlmStreamState(call, retention, opening)
-                    context(call) {
+                    handle(ActiveLlmCall(call)) {
                         try {
                             runLlmStream(state, caller, options, operation)
                         } finally {

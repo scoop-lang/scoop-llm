@@ -28,7 +28,7 @@ internal suspend fun openLlmWebSocket(
 
                     val call = LlmCallState(client, lifetime.job)
                     val state = LlmWebSocketState(call, endpoint, opening, closedError)
-                    context(call) {
+                    handle(ActiveLlmCall(call)) {
                         try {
                             runLlmWebSocket(
                                 state,

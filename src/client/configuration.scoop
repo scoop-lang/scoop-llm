@@ -1,5 +1,6 @@
 package scoop.llm.client
 
+import scoop.asyncio.EventLoop
 import scoop.time.Duration
 
 /** Creates an immutable call policy without opening resources or sending a request. */
@@ -32,7 +33,9 @@ public class LlmCallOptionsBuilder internal constructor() {
     /** Maximum retained error prefix bytes. */
     public var maxErrorBytes: Long = 65536L
     /** Runs once after actual call cleanup, including failure and cancellation. */
-    public var onFinished: (suspend (LlmCallMetadata) -> Unit)? = None
+    public var onFinished: (
+        suspend (LlmCallMetadata) -> Unit !{Context<EventLoop>, Throw<Throwable>}
+    )? = None
 
     /** Updates the current timeout settings; repeated and empty blocks preserve earlier fields. */
     public fun timeouts(configure: LlmTimeoutsBuilder.() -> Unit) {

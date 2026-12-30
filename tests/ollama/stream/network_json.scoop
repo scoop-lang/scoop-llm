@@ -7,9 +7,8 @@ import scoop.json.Json
 import scoop.llm.client.*
 import scoop.test.*
 
-private val ollamaJsonFields = [
-    HttpField("Content-Type".toByteArray(), "application/json".toByteArray())
-]
+private val ollamaJsonFields: Array<HttpField>
+    get() = [HttpField("Content-Type".toByteArray(), "application/json".toByteArray())]
 
 @Test
 private class OllamaStreamJsonNetworkTest {

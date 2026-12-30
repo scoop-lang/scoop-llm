@@ -2,6 +2,10 @@
 
 本页对照当前公开入口、所属 Cone 的测试和[迁移与验证记录](PROGRESS.md)，说明当前交付范围。API 合同见[库规范](specs/SCOOP-LLM-CLIENT-SPEC.md)，调用方式见[使用示例](USAGE.md)。
 
+## 静态效应
+
+`tests/client/effects.scoop` 验证失败回调中的嵌套调用、独立调用标识、外层状态恢复和应用载荷绑定的保留。认证、生命周期、流及 WebSocket 继续使用各自的回环测试。实际工具链与结果见[验证记录](PROGRESS.md)。
+
 ## 目标平台
 
 | 目标 | 传输与限制 | 验收入口 |

@@ -23,7 +23,7 @@ internal class InteractionsEventsDecoder(public val dialect: DialectId) : LlmSse
 
     public override val isFinished: Boolean get() = finished && !failed
     public override val responseId: String? get() = id
-    public override val usage: LlmUsage get() = LlmUsage()
+    public override val usage: LlmUsage = LlmUsage()
 
     public override fun accept(event: String, data: String): LlmStreamUpdate {
         try {

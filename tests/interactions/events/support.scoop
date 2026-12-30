@@ -5,9 +5,8 @@ import scoop.json.*
 import scoop.llm.client.*
 import scoop.test.*
 
-internal val interactionEventFields = [
-    HttpField("Content-Type".toByteArray(), "text/event-stream".toByteArray())
-]
+internal val interactionEventFields: Array<HttpField>
+    get() = [HttpField("Content-Type".toByteArray(), "text/event-stream".toByteArray())]
 
 internal fun interactionEvent(type: String, fields: String): String {
     val body = jsonObject {

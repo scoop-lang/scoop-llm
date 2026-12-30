@@ -8,10 +8,11 @@ internal val liveProtocol = BidiGenerateContentProtocol(GeminiLiveDialect())
 
 internal val liveDialect = GeminiLiveDialect().id
 
-internal val liveTools: Array<ToolDefinition> = [
-    ClientFunction(ToolKey("local"), "lookup", Json.parse("{}")),
-    Server(ToolKey("search"), WebSearch())
-]
+internal val liveTools: Array<ToolDefinition>
+    get() = [
+        ClientFunction(ToolKey("local"), "lookup", Json.parse("{}")),
+        Server(ToolKey("search"), WebSearch())
+    ]
 
 internal fun liveDecode(text: String): GeminiLiveMessage = liveProtocol
     .decodeMessage(Json.parse(text), liveTools)

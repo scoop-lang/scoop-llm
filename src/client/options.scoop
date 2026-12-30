@@ -1,5 +1,6 @@
 package scoop.llm.client
 
+import scoop.asyncio.EventLoop
 import scoop.time.Duration
 
 /** Generation waits are independent of the HTTP client's network and pool defaults. */
@@ -42,7 +43,9 @@ public class LlmCallOptions internal constructor(
     public val retries: LlmRetryOptions = LlmRetryOptions(),
     public val maxResponseBytes: Long = 67108864L,
     public val maxErrorBytes: Long = 65536L,
-    public val onFinished: (suspend (LlmCallMetadata) -> Unit)? = None
+    public val onFinished: (
+        suspend (LlmCallMetadata) -> Unit !{Context<EventLoop>, Throw<Throwable>}
+    )? = None
 ) {
     init {
         if (maxResponseBytes < 0L || maxErrorBytes < 0L)

@@ -1,6 +1,6 @@
 # LLM client 使用示例与缺省参数
 
-更新：2026-12-26。本文展示已实现的普通生成、流式、持久会话和辅助 API；可用入口见[库说明](../README.md)，验证范围见[实施记录](PROGRESS.md)。Converse 已接入同一个 generate／openStream 入口，流式使用 AWS EventStream；Gemini／Messages 的 token 预计数已接入，实际发送／接收时间戳与 token 用量均可读取。服务商附加信息直接保留原文，不设公共计费入口。Messages provider 缺省选择 API 版本 2026-10-21 和 4096 输出上限，沿用相同的 model／request／generate／openStream 入口；版本与默认上限均可显式设置。示例使用现有 Scoop 的数组、enum、Option、挂起函数、作用域及 JSON codec 语法，不新增语言机制。文本投影、结构化输出和按位置的扩展已结合 [AI SDK 对照评审](AI-SDK-REVIEW.md)细化。
+更新于 2026-12-30。本文展示已实现的普通生成、流式、持久会话和辅助 API；可用入口见[库说明](../README.md)，验证范围见[实施记录](PROGRESS.md)。Converse 已接入同一个 generate／openStream 入口，流式使用 AWS EventStream；Gemini／Messages 的 token 预计数已接入，实际发送／接收时间戳与 token 用量均可读取。服务商附加信息直接保留原文，不设公共计费入口。Messages provider 缺省选择 API 版本 2026-10-21 和 4096 输出上限，沿用相同的 model／request／generate／openStream 入口；版本与默认上限均可显式设置。示例使用现有 Scoop 的数组、enum、Option、挂起函数、作用域及 JSON codec 语法，不新增语言机制。文本投影、结构化输出和按位置的扩展已结合 [AI SDK 对照评审](AI-SDK-REVIEW.md)细化。
 
 简单调用和完整调用共用 `generate(model, request, options = llmCallOptions())`。不再保留先前草稿中的 `generate(model, prompt = ...)` 重载，也不增加 `generateText`、`SimpleClient` 或自动选择模型的入口。简单形态直接来自 request、消息和 options 的缺省字段。
 
@@ -56,12 +56,25 @@ import scoop.time.Duration
 import scoop.url.Url
 ```
 
+### 效应与调用作用域
+
+`LlmAuth.fields`、动态 bearer／header、AWS 凭据源和 `onFinished` 的回调行上界为 `!{Context<EventLoop>, Throw<Throwable>}`。只读常量或捕获配置的回调可直接传入。如果应用的凭据服务依赖自定义效应，可在交给客户端的闭包内部绑定它。
+
+```scoop
+private effect RequestToken(String)
+
+private fun tokenAuth(token: String): LlmAuth =
+    LlmAuth.bearer(suspend { handle(RequestToken(token)) { ask<RequestToken>() } })
+```
+
+`withLlmClient`、`withStream` 等作用域函数保留传入操作的效应。嵌套调用会恢复外层调用状态，应用无需创建客户端内部的绑定。自定义协议实现需遵守接口上声明的行，特别是标为 `get() !{}` 的属性应直接读取已准备好的值。
+
 ### Wasm GC 与 Fetch
 
 使用 `--target wasm32-unknown-wasmgc` 编译时，`LlmClient.open` 和 `withLlmClient` 自动使用 Fetch。以下例子选择兼容 Chat Completions 的自定义地址，`base` 包含服务商要求的路径前缀（如 `/v1`），认证回调在每次尝试前求值。
 
 ```scoop
-suspend fun ask(base: Url, modelId: String, token: suspend () -> String): String {
+suspend fun ask(base: Url, modelId: String, token: suspend () -> String !{Context<EventLoop>, Throw<Throwable>}): String {
     val endpoint = LlmEndpoint(Providers.openAiChat(), LlmAuth.bearer(token), Some(base))
     return withLlmClient suspend { client ->
         client.generate(endpoint.model(modelId), LlmRequest([Message([Text("你好")])])).text
@@ -532,7 +545,7 @@ suspend fun useBedrock(
     baseUrl: Url,
     region: String,
     modelId: String,
-    credentials: suspend () -> AwsSigV4Credentials
+    credentials: suspend () -> AwsSigV4Credentials !{Context<EventLoop>, Throw<Throwable>}
 ): LlmResult {
     val endpoint = LlmEndpoint(Providers.bedrockConverse(),
         LlmAuth.awsSigV4(region, credentials), Some(baseUrl))

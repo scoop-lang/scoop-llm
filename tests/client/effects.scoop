@@ -1,0 +1,65 @@
+package scoop.llm.client.tests.client
+
+import scoop.asyncio.*
+import scoop.llm.client.*
+import scoop.test.*
+
+private effect RequestLabel(String)
+
+private fun activeCallId(): String? = when (currentLlmCall()) {
+    case Some(val call) -> Some(call.id)
+    case None -> None
+}
+
+@Test
+private class LlmEffectTests {
+    @Test
+    fun `nested completions restore the outer call and preserve caller bindings`() {
+        eventLoop()
+            .run suspend {
+                val model = LlmEndpoint(Providers.openAiChat(), LlmAuth.none())
+                    .model(
+                        "m",
+                        ModelCapabilities(input = InputCapabilities(text = Unsupported("no text")))
+                    )
+                val seen = FinishedCalls()
+                val inner = llmCallOptions {
+                    onFinished = Some(
+                        suspend { metadata ->
+                            assertEquals(Some(metadata.callId), activeCallId())
+                            seen.record(metadata)
+                        }
+                    )
+                }
+                handle(RequestLabel("outer")) {
+                    withLlmClient suspend { client ->
+                        assertEquals("outer", ask<RequestLabel>())
+                        assertEquals(None, activeCallId())
+                        val outer = llmCallOptions {
+                            onFinished = Some(
+                                suspend { metadata ->
+                                    val before = activeCallId()
+                                    assertEquals(Some(metadata.callId), before)
+                                    expectLlmFailure<LlmRequestException> suspend {
+                                        client.generate(model, sampleRequest, inner)
+                                        Unit
+                                    }
+                                    assertEquals(before, activeCallId())
+                                    seen.record(metadata)
+                                }
+                            )
+                        }
+                        expectLlmFailure<LlmRequestException> suspend {
+                            client.generate(model, sampleRequest, outer)
+                            Unit
+                        }
+                        assertEquals(None, activeCallId())
+                        assertEquals("outer", ask<RequestLabel>())
+                    }
+                }
+                assertEquals(None, askOrNone<RequestLabel>())
+                assertEquals(2L, seen.values.size)
+                assertTrue(seen.values[0L].callId != seen.values[1L].callId)
+            }
+    }
+}
