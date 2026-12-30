@@ -80,6 +80,7 @@ val result = client.generate(model, request, options)
 ```sh
 scoopup target add wasm32-unknown-wasmgc --skip-docs
 scoop test . --target wasm32-unknown-wasmgc --release
+scoop check --test-cone test-web --target wasm32-unknown-wasmgc --release
 scoop build --test-cone test-web --target wasm32-unknown-wasmgc --release
 node test-web/run.mjs
 ```
